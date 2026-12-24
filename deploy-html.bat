@@ -2,7 +2,7 @@
 REM Deploy-Helper: kopiert die aktuelle V18_0 aus dem Vault ins git-Repo
 REM Quelle = Vault-SERVER-Ordner (Single Source of Truth fuer den Deploy-Stand)
 set SRC=C:\Users\Elitebook\Documents\Obsidian Vault\Phoenix Brain\01_BRAIN\PROJEKTE\DARTS\DARTS_APP\SERVER
-set VER=DARTS_APP_V20_3_3.html
+set VER=DARTS_APP_V20_3_4.html
 
 echo Kopiere %VER% ...
 copy /Y "%SRC%\%VER%" "%~dp0%VER%" >nul
@@ -12,7 +12,7 @@ xcopy /Y /E /I "%SRC%\..\VERSIONEN\PWA" "%~dp0public" >nul
 
 if %errorlevel%==0 (
     echo OK aktualisiert: %VER%, public\index.html
-    echo Naechste Schritte: git add public %VER% ^&^& git commit -m "deploy V20.3.3" ^&^& git push
+    echo Naechste Schritte: git add public %VER% ^&^& git commit -m "deploy V20.3.4" ^&^& git push
 ) else (
     echo FEHLER beim Kopieren — pruefe Pfad %SRC%
 )

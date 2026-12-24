@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Phoenix Darts V20.3.3</title>
+<title>Phoenix Darts V20.3.4</title>
 <!-- V20.3.3 (#071): installierbare App. Begleitdateien liegen daneben (manifest.webmanifest, sw.js, icons/) -->
 <link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
 <script>if(location.protocol==='file:') document.getElementById('pwaManifest').remove();</script>
@@ -934,20 +934,20 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 #kratzerSetup button, #kratzerScreen button { margin:0; }
 #kratzerSetup .btn-action, #kratzerScreen .btn-action { width:100%; margin-top:6px; }
 #kratzerSetup .expandable-trigger { margin:4px auto; }
-.k-lbl { font-size:12px; color:var(--text-main); opacity:.65; margin:4px 0; }
-.k-note { font-size:12px; color:var(--text-main); opacity:.65; margin-top:6px; }
+.k-lbl { font-size:12px; color:#f0e6d0; opacity:.65; margin:4px 0; }
+.k-note { font-size:12px; color:#f0e6d0; opacity:.65; margin-top:6px; }
 .k-opts { display:flex; gap:6px; }
 .k-opts .btn-toggle { padding:8px 4px; min-width:0; }
 .k-modes { display:grid; grid-template-columns:repeat(2,1fr); margin-top:8px; }
 .k-step { display:flex; align-items:center; gap:12px; }
 .k-step b { min-width:48px; font-size:24px; }
-.k-select { width:100%; background:var(--bg-deep); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-size:15px; }
+.k-select { width:100%; background:var(--bg-deep); color:#f0e6d0; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:15px; }
 #kratzerScreen.screen { padding-top:8px; }
 .k-head { max-width:360px; margin:0 auto 6px; }
-.k-big { font-size:20px; font-weight:bold; color:var(--text-main); line-height:26px; }
+.k-big { font-size:20px; font-weight:bold; color:#f0e6d0; line-height:26px; }
 .k-big.drawn { color:var(--accent); }
 .k-sub { font-size:14px; color:var(--accent); font-weight:bold; margin-top:2px; }
-.k-row { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; height:52px; box-sizing:border-box; max-width:360px; margin:0 auto 6px; padding:4px 12px; background:var(--bg-card); border:2px solid var(--border); border-radius:10px; text-align:left; }
+.k-row { color:var(--text-main); display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; height:52px; box-sizing:border-box; max-width:360px; margin:0 auto 6px; padding:4px 12px; background:var(--bg-card); border:2px solid var(--border); border-radius:10px; text-align:left; }
 .k-row.starter { border-color:var(--accent); }
 .k-row.out { opacity:.4; }
 .k-row.pick { cursor:pointer; background:var(--btn-inactive-bg); border-color:var(--btn-inactive-border); color:var(--btn-inactive-color); }
@@ -960,6 +960,71 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .k-row.picked .k-lives i { background:currentColor; }
 .k-hint { font-size:14px; font-weight:bold; color:var(--accent); }
 .k-two { display:flex; gap:6px; }
+#kratzerScreen .k-three .btn-action { font-size:12px; }
+/* V20.3.4 (#069): Leitungs-Ansicht — Richtlinie §1: ab 1024 px bis 1200 px breit, nur für Screens mit .k-leitung */
+.k-leitung button { margin:0; }
+.k-leitung.screen { padding-top:8px; }
+.k-leitung .btn-action { width:100%; margin-top:6px; }
+.k-leitung .k-two .btn-action { font-size:14px; padding:0 4px; white-space:nowrap; }
+.k-tabs { display:flex; gap:6px; margin:8px 0; }
+.k-tabs .btn-toggle { padding:8px 4px; min-width:0; }
+.k-pane { display:none; }
+.k-pane.is-open { display:block; }
+.k-pane h3 { display:none; font-size:14px; margin:0 0 6px; text-align:left; }
+.k-auto { margin-bottom:12px; }
+.k-auto-t { font-size:14px; font-weight:bold; text-align:left; margin-bottom:4px; }
+.k-group { background:var(--bg-card); color:var(--text-main); border:2px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:6px; text-align:left; }
+.k-group.laeuft { border-color:var(--accent); }
+.k-group.wartet .k-gn-list, .k-group.fertig .k-gn-list { opacity:.65; }
+.k-gh { display:flex; justify-content:space-between; font-size:13px; font-weight:bold; margin-bottom:4px; }
+.k-gh span:last-child { color:var(--accent); }
+.k-gn-list { display:grid; grid-template-columns:1fr 1fr; gap:2px 10px; font-size:15px; line-height:20px; }
+.k-gn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k-gn.lost { font-weight:bold; color:var(--accent); }
+.k-group .k-pick { min-height:40px; border-radius:8px; font-size:14px; font-weight:bold; padding:0 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--btn-inactive-bg); border:2px solid var(--btn-inactive-border); color:var(--btn-inactive-color); }
+.k-group .k-pick.on { background:var(--btn-active-bg); border-color:var(--btn-active-border); color:var(--btn-active-color); }
+.k-group .k-two .btn-action { min-height:40px; height:40px; font-size:13px; }
+.k-line { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:8px; min-height:34px; padding:0 10px; box-sizing:border-box; background:var(--bg-card); color:var(--text-main); border-radius:6px; margin-bottom:3px; text-align:left; }
+.k-line.out { opacity:.5; }
+.k-line .k-name { font-size:15px; }
+.k-line .k-strokes { grid-column:auto; grid-row:auto; }
+.k-line .k-left { font-size:12px; min-width:42px; text-align:right; }
+.k-line.pick { cursor:pointer; outline:2px solid var(--accent); outline-offset:-2px; }
+.k-hist { background:var(--bg-card); color:var(--text-main); border-radius:10px; padding:8px 10px; margin-bottom:6px; text-align:left; font-size:13px; line-height:19px; }
+.k-hist b { color:var(--accent); }
+.k-area { margin-top:6px; width:100%; box-sizing:border-box; height:170px; background:var(--bg-deep); color:#f0e6d0; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:15px; line-height:20px; font-family:inherit; resize:vertical; }
+.k-wide { display:none; }
+.k-aushang { display:none; position:fixed; inset:0; z-index:900; background:#0f172a; color:#f0e6d0; overflow:auto; padding:.5em .8em; box-sizing:border-box; cursor:pointer; text-align:left; }
+.k-aushang.is-open { display:block; }
+.k-aushang .a-h { font-size:1.3em; font-weight:bold; margin-bottom:.3em; }
+.k-aushang .a-g { display:flex; flex-wrap:wrap; gap:.4em; margin-bottom:.5em; }
+.k-aushang .a-g div { flex:1 1 14em; background:#1e293b; border-left:.2em solid #e8681a; border-radius:.3em; padding:.25em .5em; }
+.k-aushang .a-g b { color:#e8681a; }
+.k-aushang .a-t { display:grid; grid-template-columns:repeat(auto-fill,minmax(12em,1fr)); gap:.1em 1.4em; }
+.k-aushang .a-p { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.5em; border-bottom:1px solid #1e293b; }
+.k-aushang .a-p.out { opacity:.45; }
+.k-aushang .a-p span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k-aushang .k-strokes { grid-column:auto; grid-row:auto; height:1em; width:auto; }
+@media (min-width:1024px) {
+  #app-wrapper.is-leitung { max-width:1200px; }
+  .k-leitung .k-head { max-width:none; }
+  .k-leitung .k-tabs { display:none; }
+  .k-leitung .k-pane, .k-leitung .k-pane h3 { display:block; }
+  .k-leitung .k-wide { display:block; }
+  .k-leitung .k-cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+  .k-leitung #kLVerlauf { grid-column:1 / -1; }
+  .k-leitung #kLVerlauf > div { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:start; }
+  .k-leitung #kLAutos { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; align-items:start; }
+  .k-leitung #kLTafel > div { display:grid; grid-template-columns:repeat(3,1fr); gap:3px 6px; }
+  .k-leitung #kLTafel .k-line { min-height:26px; margin:0; gap:4px; padding:0 6px; }
+  .k-leitung #kLTafel .k-line .k-name { font-size:13px; }
+  .k-leitung #kLTafel .k-line .k-left { font-size:11px; min-width:0; }
+  .k-leitung #kLTafel .k-strokes { height:18px; width:auto; }
+  .k-leitung .k-acts { display:flex; gap:6px; }
+  .k-leitung .k-acts > * { flex:1 1 0; max-width:none; }
+  .k-leitung .k-acts .k-two { flex:2 1 0; }
+  .k-leitung .k-acts .btn-action { max-width:none; font-size:14px; }
+}
 #kratzerScreen .k-two .btn-action { font-size:14px; padding:0 4px; white-space:nowrap; }
 /* V20.1.2 — Phoenix Split Spielvariante */
 .ps-mode-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:6px 0; }
@@ -1852,6 +1917,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div class="g-info"><div class="target-label" id="atcTarget"></div><div class="round-indicator" id="atcDots"></div></div>
   <div class="g-bar">
     <div id="inputToggle-atc" class="g-toggle"></div>
+    <button class="x01-act" onclick="atcUndo()" title="Zurück">↩</button>
     <button class="x01-act x01-act-miss" id="missBtn-atc" onclick="atcMiss()">Miss</button>
   </div>
   <div class="card with-board">
@@ -2448,6 +2514,18 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div id="kRows"></div>
   <div id="kActions"></div>
 </div>
+<!-- V20.3.4 (#069): Leitungs-Ansicht -->
+<div id="kratzerLeitung" class="screen k-leitung">
+  <div class="k-head" id="kLHead"></div>
+  <div class="k-acts" id="kLActs"></div>
+  <div class="k-tabs" id="kLTabs"></div>
+  <div class="k-cols">
+    <section class="k-pane" id="kLRunde"><h3>Runde</h3><div id="kLAutos"></div></section>
+    <section class="k-pane" id="kLTafel"><h3>Tafel</h3><div></div></section>
+    <section class="k-pane" id="kLVerlauf"><h3>Verlauf</h3><div></div></section>
+  </div>
+</div>
+<div id="kAushang" class="k-aushang" role="button" aria-label="Aushang schließen" onclick="kAushangClose()"></div>
 
 </div><!-- /#app-wrapper (V20.2.5: umschließt jetzt auch die Turnier-Screens) -->
 
@@ -2757,6 +2835,7 @@ function show(id){
   if(window._kratzerMatchActive&&!K_GAME_SCREENS.includes(id)) kratzerMatchCleanup();   // V20.3.0: Kratzer-Spiel verlassen → Kontext weg
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  document.getElementById('app-wrapper').classList.toggle('is-leitung',document.getElementById(id).classList.contains('k-leitung'));   // V20.3.4
   // V19.0: Board beim Screen-Wechsel ausblenden — Modus-Renderer bindet es neu
   releaseBoard();
   document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
@@ -2766,7 +2845,7 @@ function show(id){
     'stats':'nav-stats','profil':'nav-profil',
     'x01':'nav-home','x01Setup':'nav-home',
     'cricket':'nav-home','cricketSetup':'nav-home','phoenixSetup':'nav-home','splitscoreSetup':'nav-home','elimination':'nav-home','eliminationSetup':'nav-home',
-    'shanghai':'nav-home','shanghaiSetup':'nav-home','kratzerSetup':'nav-home','kratzerScreen':'nav-home',
+    'shanghai':'nav-home','shanghaiSetup':'nav-home','kratzerSetup':'nav-home','kratzerScreen':'nav-home','kratzerLeitung':'nav-home',
     'atc':'nav-home','atcSetup':'nav-home',
     'b27':'nav-home','checkout':'nav-home'
   };
@@ -3500,7 +3579,7 @@ function x01RenderPlayerCards(){
         if(takeRest<0 || takeRest===1) takeBust=true;
         if(takeRest===0) takeCheckout=true;
       } else if(dartsForDisplay.length > 0){
-        const sum = dartsForDisplay.reduce((a,d)=>a+((d&&d.pts)||0),0);
+        const sum = x01State.inMode!=='single' ? (x01State.currentTurnPoints||0) : dartsForDisplay.reduce((a,d)=>a+((d&&d.pts)||0),0);   // V20.3.4: Pfeile vor dem Öffnen zählen nicht
         takePts  = sum;
         takeRest = beforeT - sum;
       } else if(x01State.currentTurnPoints>0){
@@ -3508,7 +3587,9 @@ function x01RenderPlayerCards(){
         takeRest = score;
       }
       const takeCls = takeBust ? 'bust' : (takeCheckout ? 'checkout' : '');
-      if(takePts != null){
+      if(x01NotOpened(i)){
+        det += '<div class="pc-take">noch nicht geöffnet</div>';
+      } else if(takePts != null){
         det += '<div class="pc-take '+takeCls+'">Aufnahme: <span class="pc-take-pts">'+takePts+'</span> → <span class="pc-take-rest">'+takeRest+'</span></div>';
       } else {
         det += '<div class="pc-take" style="opacity:0.4;">Aufnahme: —</div>';
@@ -3565,6 +3646,8 @@ function x01RenderPlayerCards(){
   }
   grid.innerHTML = html+(multi?'<div class="x01-now">'+nowHtml+'</div>':'');
 }
+// V20.3.4 (#069): Double-/Master-In noch nicht geöffnet → Aufnahme-Summe reicht nicht, die App muss jeden Pfeil sehen
+function x01NotOpened(p){ return x01State.inMode!=='single'&&Array.isArray(x01State.opened)&&!x01State.opened[p]; }
 // einfacher HTML-Escape (Spielernamen)
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -4864,6 +4947,7 @@ function shanHit(id,num,type,fromOnline){
 }
 function shanMiss(fromOnline){
   if(!fromOnline&&!isMyOnlineTurn('shanghai')) return;
+  snapshotPush();   // V20.3.4: auch ein MISS ist einzeln zurücknehmbar
   if(!fromOnline) sendOnlineAction({mode:'shanghai',fn:'miss'});
   shanLastState=JSON.parse(JSON.stringify(shanState));
   flashFeedback(false);shanNextDart();
@@ -4872,7 +4956,7 @@ function shanMiss(fromOnline){
 function shanUndo(){
   // V16.6
   shanBotThinking=false;
-  if(!performUndo()){ if(shanLastState){shanState=shanLastState;shanLastState=null;shanRender();} }
+  if(!undoOverBot(()=>shanState)){ if(shanLastState){shanState=shanLastState;shanLastState=null;shanRender();} }
   updateOnlineTurnLabel();
 }
 function shanNextDart(){
@@ -5045,7 +5129,10 @@ function atcHit(id,num,type){
   }
   atcNextDart();
 }
-function atcMiss(){flashFeedback(false);atcNextDart();}
+function atcMiss(){snapshotPush();flashFeedback(false);atcNextDart();}   // V20.3.4: auch ein MISS ist einzeln zurücknehmbar
+// ↩ gegen den Bot: über seine Pfeile hinweg bis zum letzten eigenen Pfeil, sonst wirft er sofort neu
+function undoOverBot(st){ let ok=performUndo(); while(ok&&undoStack.length&&isBot(st().names[st().turn])) ok=performUndo(); return ok; }
+function atcUndo(){ atcBotThinking=false; undoOverBot(()=>atcState); }
 function atcNextDart(){
   if(atcState.matchDarts)atcState.matchDarts[atcState.turn]=(atcState.matchDarts[atcState.turn]||0)+1;
   atcState.dartCount++;
@@ -6487,15 +6574,30 @@ function snapshotPush(){
     snap.chicagoState = (typeof chicagoState !== 'undefined') ? JSON.parse(JSON.stringify(chicagoState)) : null;
     snap.killerState  = (typeof killerState !== 'undefined')  ? JSON.parse(JSON.stringify(killerState))  : null;
     snap.hsState      = (typeof hsState !== 'undefined')      ? JSON.parse(JSON.stringify(hsState))      : null;
+    if(document.getElementById('x01').classList.contains('active')) snap.x01Stats=x01StatsSnap();   // V20.3.4
   } catch(e){ console.warn('snapshotPush failed', e); return; }
   undoStack.push(snap);
   if(undoStack.length > UNDO_DEPTH) undoStack.shift();
   updateUndoButtons();
 }
 
+// V20.3.4 (#069): X01 schreibt die Profil-Statistik laufend. Der Stand vor dem Pfeil wandert mit in den Snapshot,
+// damit ↩ auch die Statistik zurücknimmt. Verlaufslisten werden nur ergänzt → flache Kopie genügt.
+function x01StatsSnap(){
+  const list=k=>((gameStats[k]||{}).x01||[]).slice();
+  return {profil:profilesData.activeProfileId,x01:JSON.stringify(gameStats.x01),listen:{gameLog:list('gameLog'),gameLogLegs:list('gameLogLegs'),legDetail:list('legDetail')}};
+}
+function x01StatsRestore(st){
+  if(!st||st.profil!==profilesData.activeProfileId) return;
+  gameStats.x01=JSON.parse(st.x01);
+  Object.keys(st.listen).forEach(k=>{ if(gameStats[k]) gameStats[k].x01=st.listen[k]; });
+  saveStats();
+}
 function snapshotRestore(snap){
   if(!snap) return false;
   try {
+    x01StatsRestore(snap.x01Stats);
+    if(snap.x01State) Object.keys(x01State).forEach(k=>{ if(/^match/.test(k)&&!(k in snap.x01State)) delete x01State[k]; });   // Match-Zähler, die erst danach entstanden
     if(snap.x01State!==null  && typeof x01State !== 'undefined')  Object.assign(x01State,  snap.x01State);
     if(snap.cricState!==null && typeof cricState !== 'undefined') Object.assign(cricState, snap.cricState);
     if(snap.elimState!==null && typeof elimState !== 'undefined') Object.assign(elimState, snap.elimState);
@@ -8047,9 +8149,9 @@ function atcBotDart(){
     const r=botSimThrow(25,1);
     if(r.num===0){atcMiss();}else{atcHit('B25',25,'B');}
   } else {
-    const r=botSimThrow(target,1);
-    if(r.num===0||r.num!==target){atcMiss();}
-    else{atcHit('S'+target,target,'S');}
+    const m={single:1,double:2,triple:3}[atcState.variant]||1, r=botSimThrow(target,m);   // V20.3.4: verlangtes Feld
+    if(r.num!==target||(m>1&&r.mult!==m)){atcMiss();}
+    else{const t={1:'S',2:'D',3:'T'}[m];atcHit(t+target,target,t);}
   }
   if(!atcState.gameOver&&isBot(atcState.names[atcState.turn])) setTimeout(atcBotDart,700);
   else atcBotThinking=false;
@@ -8332,7 +8434,7 @@ function x01UpdateInputUI(){
   if(eff==='numpad' && x01State && Array.isArray(x01State.scores)){
     const sc = x01State.scores[x01State.turn];
     const inCheckout = (x01State.outMode!=='single' && sc>0 && sc<=170);
-    const effNp = inCheckout ? 'indiv' : x01NpUserMode;
+    const effNp = (inCheckout||x01NotOpened(x01State.turn)) ? 'indiv' : x01NpUserMode;   // V20.3.4: auch vor dem Öffnen Pflicht
     const npIndivEl = document.getElementById('x01NpIndiv');
     const curNp = (npIndivEl && npIndivEl.style.display!=='none') ? 'indiv' : 'total';
     if(curNp !== effNp) x01SetNpMode(effNp);   // reiner DOM-Toggle, nur bei echtem Wechsel (schützt laufende Eingabe)
@@ -8388,6 +8490,7 @@ function x01ChooseNpMode(mode){
     if(x01State.outMode!=='single' && sc>0 && sc<=170){
       toastInfo('Unter 170: Einzelpfeil-Eingabe (Checkout)'); // Wahl gespeichert, gilt ab >170 wieder
     }
+    else if(x01NotOpened(x01State.turn)) toastInfo('Bis zum Öffnen: Einzelpfeil-Eingabe');   // Wahl gespeichert, gilt danach
   }
   x01UpdateInputUI();
 }
@@ -10828,8 +10931,9 @@ function tournamentClose(){
 }
 
 // ══ V20.3.0 (#066) — KRATZER ═════════════════════════════════════════════════
-// Kneipen-Format an EINEM Automaten: 2–6 Spieler, pro Spiel ein Kratzer für den Verlierer, wer keine Leben hat ist raus.
-// Kratzer/Leben/Plätze werden IMMER aus history abgeleitet (kRecalc) → Zurücknehmen = letzten Eintrag löschen.
+// Kneipen-Format, 2–64 Teilnehmer. Gruppen-Phase (V20.3.4): je Runde neu ausgeloste Gruppen, jede Gruppe vergibt einen Kratzer,
+// raus ist man erst am Rundenende. Passen alle in eine Gruppe → Endphase: Spiel für Spiel wie V20.3.0.
+// Kratzer/Leben/Plätze werden IMMER aus rounds + history + leaves abgeleitet (kRecalc) → Zurücknehmen = letzten Eintrag löschen.
 // Der Kontext window._kratzerContext lebt nur während eines Kratzer-Spiels; ohne ihn verhalten sich alle Modi wie vorher.
 const K_KEY='dartsKratzerSession', K_SETUP_KEY='dartsKratzerSetup';
 const K_GAME_SCREENS=['x01','elimination','hsGame','shanghai','splitscore','atc'];
@@ -10847,31 +10951,51 @@ const K_OPTIONS={
   ]
 };
 let kSession=null, kSetup=null, kPick=null, _kReturnTimer=null, _kDrawTimer=null, _kMatchConfigBackup=null, _kBotBackup=null;
+let kTab='runde', kPickG=null, kLeave=false, _kOver=false;   // Leitungs-Ansicht (V20.3.4); _kOver = Übersicht aus der Endphase geöffnet
 
 // ── Session ─────────────────────────────────────────────────────────────────
 function kSave(){ setupSave(K_KEY,kSession); }
-function kLoad(){ const s=setupLoad(K_KEY,null); return s&&s.schemaVersion===1&&Array.isArray(s.players)?s:null; }
+function kLoad(){ const s=setupLoad(K_KEY,null); 
+  if(!s||!Array.isArray(s.players)||![1,2].includes(s.schemaVersion)) return null;
+  if(s.schemaVersion===1){ delete s.groups; Object.assign(s,{schemaVersion:2,automaten:1,groupSize:6,phase:'final',rounds:[],leaves:[]}); }   // V20.3.0-Abend = reine Endphase
+  return s;
+}
 function kAlive(s){ return s.players.filter(p=>!p.out); }
 function kPlayer(s,id){ return s.players.find(p=>p.id===id); }
+function kOpenRound(s){ const r=s.rounds[s.rounds.length-1]; return r&&!r.closed?r:null; }
+function kRoundLosers(r){ return r.groups.flatMap(g=>g.loserIds); }
 function kRecalc(s){
-  s.players.forEach(p=>{ p.kratzer=0; p.out=false; p.outRound=null; p.place=null; });
-  s.history.forEach(h=>{
-    h.loserIds.forEach(id=>kPlayer(s,id).kratzer++);
+  s.players.forEach(p=>{ p.kratzer=0; p.out=false; p.left=false; p.outRound=null; p.place=null; });
+  let n=0;
+  const leave=()=>s.leaves.filter(l=>l.at===n).forEach(l=>{ const p=kPlayer(s,l.id); p.place=kAlive(s).length; p.out=p.left=true; p.outRound=n; });
+  const apply=ids=>{
+    n++;
+    ids.forEach(id=>kPlayer(s,id).kratzer++);
     const gone=kAlive(s).filter(p=>p.kratzer>=s.lives);
-    gone.forEach(p=>{ p.out=true; p.outRound=h.round; });
+    gone.forEach(p=>{ p.out=true; p.outRound=n; });
     const left=kAlive(s).length;
     gone.forEach(p=>{ p.place=left+1; });       // gleichzeitig raus = gleicher Platz
-  });
-  s.round=s.history.length;
-  const alive=kAlive(s);
+    leave();
+  };
+  leave();
+  s.rounds.filter(r=>r.closed).forEach(r=>apply(kRoundLosers(r)));
+  s.history.forEach(h=>apply(h.loserIds));
+  s.round=n;
+  const open=kOpenRound(s), alive=kAlive(s);
+  if(open){
+    if(!s.aborted) kRoundLosers(open).forEach(id=>kPlayer(s,id).kratzer++);   // Strich sofort sichtbar, raus erst am Rundenende
+    const busy=new Set();                                                    // je Automat läuft die erste offene Gruppe
+    open.groups.forEach(g=>{ g.status=g.loserIds.length?'fertig':busy.has(g.automat)?'wartet':'laeuft'; if(g.status!=='fertig') busy.add(g.automat); });
+  }
   if(alive.length===1) alive[0].place=1;
   s.state=alive.length<=1?'finished':'active';
+  s.phase=!open&&alive.length<=s.groupSize?'final':'gruppen';
 }
 // Nächster Modus + Anwurf. Wird sofort gespeichert, damit ein Reload nicht neu auslost.
 function kPlanNext(s){
-  const last=s.history[s.history.length-1], alive=kAlive(s), n=s.modePool.length;
+  const last=s.history[s.history.length-1], prev=last||s.rounds[s.rounds.length-1], alive=kAlive(s), n=s.modePool.length;
   let modeIdx=0;
-  if(s.modeOrder==='rotate') modeIdx=n?(last?(last.modeIdx+1)%n:0):0;
+  if(s.modeOrder==='rotate') modeIdx=n?(prev?(prev.modeIdx+1)%n:0):0;
   else if(s.modeOrder==='random') modeIdx=Math.floor(Math.random()*Math.max(1,n));
   const after=i=>{ for(let k=0;k<s.players.length;k++){ const p=s.players[(i+k)%s.players.length]; if(!p.out) return p; } };
   let st;
@@ -10881,32 +11005,172 @@ function kPlanNext(s){
   else st=after(s.players.findIndex(p=>p.id===last.starterId)+1);
   s.next={modeIdx,starterId:st.id,fresh:s.modeOrder==='random'&&n>1};
 }
-function kRecord(loserIds,ranking){
+function kAfter(s){ if(s.state==='finished') kLogEnd(s); else kPlanNext(s); kSave(); }
+// g = Gruppen-Index in der offenen Runde; ohne g ein Spiel der Endphase
+function kRecord(loserIds,ranking,g){
   const s=kSession;
+  if(g!=null){
+    Object.assign(kOpenRound(s).groups[g],{loserIds,ranking:ranking||[],playedInApp:!!ranking});
+    if(s.pending&&s.pending.g===g) s.pending=null;
+    kPick=null; kRecalc(s); kSave(); return;
+  }
   const m=s.modePool[s.next.modeIdx];
-  s.history.push({round:s.history.length+1,modus:m?m.modus:null,modeIdx:s.next.modeIdx,starterId:s.next.starterId,loserIds,ranking:ranking||[]});
+  s.history.push({round:s.round+1,modus:m?m.modus:null,modeIdx:s.next.modeIdx,starterId:s.next.starterId,loserIds,ranking:ranking||[]});
   s.pending=null; kPick=null;
-  kRecalc(s);
-  if(s.state==='finished') kLogEnd(s); else kPlanNext(s);
-  kSave();
+  kRecalc(s); kAfter(s);
 }
-function kUndo(){
+async function kUndo(){
   const s=kSession; if(!s) return;
-  if(s.pending){ s.pending=null; }              // Spiel mit offenem Stechen verwerfen
-  else {
-    const h=s.history.pop(); if(!h) return;
+  if(s.pending&&s.pending.g==null){ s.pending=null; }              // Spiel mit offenem Stechen verwerfen
+  else if(s.leaves.some(l=>l.at===s.round)&&!kOpenRound(s)){       // zuletzt wurde jemand abgemeldet
+    const l=s.leaves.pop(); kUnlog(s); s.aborted=false; kRecalc(s);
+    if(!s.next||s.phase==='final') kPlanNext(s);
+    toastInfo(kPlayer(s,l.id).name+' ist wieder dabei');
+  }
+  else if(s.history.length){
+    const h=s.history.pop();
     kUnlog(s); s.aborted=false;
     kRecalc(s);
     s.next={modeIdx:h.modeIdx,starterId:h.starterId,fresh:false};
   }
+  else {
+    const r=s.rounds[s.rounds.length-1]; if(!r) return;
+    if(kRoundLosers(r).length&&!await showConfirm('Auslosung und Ergebnisse von Runde '+r.round+' werden gelöscht.','Runde '+r.round+' zurücknehmen?')) return;
+    if(kSession!==s||s.rounds[s.rounds.length-1]!==r) return;
+    s.rounds.pop(); s.pending=null; kUnlog(s); s.aborted=false;
+    kRecalc(s);
+    s.next={modeIdx:r.modeIdx,starterId:null,fresh:false};
+  }
   kPick=null; kSave(); kRender();
 }
+
+// ── Gruppen-Phase (V20.3.4, #069) ────────────────────────────────────────────
+// Größen ausgeglichen, nie eine Einer-Gruppe (bei Zweier-Gruppen und ungerader Zahl wird eine Gruppe zu dritt).
+function kGroupSizes(n,max){
+  let g=Math.ceil(n/max); while(g>1&&Math.floor(n/g)<2) g--;
+  return Array.from({length:g},(_,i)=>Math.floor(n/g)+(i<n%g?1:0));
+}
+function kDraw(){
+  const s=kSession; if(!s||s.state!=='active'||s.phase!=='gruppen'||kOpenRound(s)) return;
+  const ids=kAlive(s).map(p=>p.id), m=s.modePool[s.next.modeIdx];
+  for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  let at=0;
+  const groups=kGroupSizes(ids.length,s.groupSize).map((k,i)=>{ const playerIds=ids.slice(at,at+=k);
+    return {idx:i,automat:i%s.automaten,welle:Math.floor(i/s.automaten),playerIds,starterId:playerIds[0],status:'wartet',loserIds:[],ranking:[],playedInApp:false}; });
+  s.rounds.push({round:s.rounds.length+1,modus:m?m.modus:null,modeIdx:s.next.modeIdx,groups,closed:false,fresh:true});
+  s.next.fresh=false; kTab='runde'; kLeave=false; kRecalc(s); kSave(); kRender();
+}
+function kRedraw(){ const s=kSession, r=kOpenRound(s); if(!r||kRoundLosers(r).length||s.pending) return; s.rounds.pop(); kRecalc(s); kDraw(); }
+function kDrawDone(){ const r=kOpenRound(kSession); clearInterval(_kDrawTimer); if(r&&r.fresh){ r.fresh=false; kSave(); kRender(); } }
+function kCloseRound(){
+  const s=kSession, r=kOpenRound(s); if(!r||r.groups.some(g=>!g.loserIds.length)) return;
+  r.closed=true; kPick=null; kRecalc(s); kAfter(s); kRender();
+  if(s.state==='active'&&s.phase==='final') toastInfo('Endphase: noch '+kAlive(s).length+' dabei, ab jetzt eine Gruppe');
+}
+function kGroupPick(g){ kPick=new Set(); kPickG=g; kRender(); }
+function kGroupTap(id){ if(!kPick) return; if(kSession.tieRule!=='alle'){ kRecord([id],null,kPickG); kRender(); return; } kPick.has(id)?kPick.delete(id):kPick.add(id); kRender(); }
+function kGroupDone(){ if(!kPick.size){ toastWarn('Bitte Verlierer antippen'); return; } kRecord(kOpenRound(kSession).groups[kPickG].playerIds.filter(id=>kPick.has(id)),null,kPickG); kRender(); }
+function kGroupClear(g){ const s=kSession; Object.assign(kOpenRound(s).groups[g],{loserIds:[],ranking:[],playedInApp:false}); if(s.pending&&s.pending.g===g) s.pending=null; kRecalc(s); kSave(); kRender(); }
+function kLeaveToggle(){
+  if(kOpenRound(kSession)){ toastWarn('Abmelden geht erst, wenn die Runde ausgewertet ist'); return; }
+  kLeave=!kLeave; kTab=kLeave?'tafel':'runde'; kRender();
+}
+async function kLeaveTap(id){
+  const s=kSession, p=kPlayer(s,id); if(!kLeave||p.out||kOpenRound(s)) return;
+  if(!await showConfirm(p.name+' ist dann raus und bekommt Platz '+kAlive(s).length+'.','Abmelden?')) return;
+  if(kSession!==s||p.out||kOpenRound(s)) return;
+  s.leaves.push({id,at:s.round}); kLeave=false; kTab='runde';
+  const keep=s.next; kRecalc(s);
+  if(s.state==='active'&&s.phase==='gruppen'){ s.next=keep; kSave(); } else kAfter(s);
+  kRender();
+}
+function kSetTab(t){ kTab=t; if(t!=='tafel') kLeave=false; kRender(); }
+function kSorted(s){   // Aktive nach Kratzern, dann Ausgeschiedene nach Platz
+  return s.players.slice().sort((a,b)=>(a.out-b.out)||(a.out?a.place-b.place:a.kratzer-b.kratzer));
+}
+function kLeftText(s,p){ return p.left?'abgemeldet':p.out?'raus':p.kratzer>=s.lives?'letzter weg':'noch '+(s.lives-p.kratzer); }
+function kLeitungRender(){
+  const s=kSession, r=kOpenRound(s), b=kBtn, nm=id=>escapeHtml(kPlayer(s,id).name), $=id=>document.getElementById(id);
+  const alive=kAlive(s).length, done=r?r.groups.filter(g=>g.loserIds.length).length:0, last=s.rounds[s.rounds.length-1];
+  const fin=s.state==='finished', final=!fin&&s.phase==='final';
+  const mode=r||!(s.modeOrder==='random'&&s.modePool.length>1)?kModeText(s.modePool[(r||s.next).modeIdx]):'Spiel wird mit ausgelost';
+  $('kLHead').innerHTML='<div class="k-lbl">'+(alive===1?'1 Teilnehmer':alive+' Teilnehmer')+' dabei'+(r?' · '+done+' von '+r.groups.length+' Gruppen fertig':'')+'</div>'
+    +'<div class="k-big">'+(fin?'Abend beendet':final?'Endphase':'Runde '+(s.round+1))+'</div>'+(fin||final?'':'<div class="k-sub">'+escapeHtml(mode)+'</div>');
+  // Aktionen
+  let a='';
+  if(fin||final) a+=b('start',fin?'Zur Siegerliste':'Zurück zum Spiel','_kOver=false;kRender()','kMain');
+  else if(r&&r.fresh) a+=b('neutral','Ziehung überspringen','kDrawDone()','kMain');
+  else {
+    if(!r) a+=b('start','Runde '+(s.round+1)+' auslosen','kDraw()','kMain');
+    else if(done===r.groups.length) a+=b('start','Runde '+r.round+' auswerten','kCloseRound()','kMain');
+    else if(!done&&!s.pending) a+=b('neutral','Neu auslosen','kRedraw()','kRedrawBtn');
+    a+='<div class="k-two">'+(s.rounds.length||s.leaves.length?b('neutral',r?'↩ Auslosung':s.leaves.some(l=>l.at===s.round)?'↩ Abmeldung':'↩ Runde '+last.round,'kUndo()','kUndoBtn'):'')
+      +(r?'':b('neutral',kLeave?'Doch nicht':'Abmelden','kLeaveToggle()','kLeaveBtn'))+b('neutral','Abend beenden','kratzerEndEvening()','kEnd')+'</div>';
+  }
+  $('kLActs').innerHTML=a+'<div class="k-wide">'+b('neutral','Aushang (Vollbild)','kAushangOpen()','kAushangBtn')+'</div>';
+  $('kLTabs').innerHTML=[['runde','Runde'],['tafel','Tafel'],['verlauf','Verlauf']].map(t=>'<button class="btn-toggle '+(kTab===t[0]?'btn-toggle--on':'btn-toggle--off')+'" data-tab="'+t[0]+'" onclick="kSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+  [['runde','kLRunde'],['tafel','kLTafel'],['verlauf','kLVerlauf']].forEach(t=>$(t[1]).classList.toggle('is-open',kTab===t[0]));
+  // Runde
+  let h='';
+  if(r) for(let i=0;i<Math.min(s.automaten,r.groups.length);i++)
+    h+='<div class="k-auto"><div class="k-auto-t">Automat '+(i+1)+'</div>'+r.groups.filter(g=>g.automat===i).map(g=>kGroupHtml(s,r,g,nm)).join('')+'</div>';
+  else if(last&&!fin){
+    const raus=s.players.filter(p=>p.out&&!p.left&&p.outRound===last.round).map(p=>escapeHtml(p.name));
+    h='<div class="k-hist">Runde '+last.round+' ist ausgewertet.<br>'+(raus.length?'Raus: <b>'+raus.join(', ')+'</b>':'Niemand ist raus.')+'</div>';
+  } else if(!fin) h='<div class="k-hist">'+alive+' Teilnehmer, '+kGroupsText(alive,s.groupSize)+'.</div>';
+  $('kLAutos').innerHTML=h;
+  // Tafel
+  $('kLTafel').lastElementChild.innerHTML=(kLeave?'<div class="k-hint" style="grid-column:1/-1">Wer geht? Namen antippen.</div>':'')+kSorted(s).map(p=>{ const can=kLeave&&!p.out;
+    return '<div class="k-line'+(p.out?' out':'')+(can?' pick':'')+'" data-id="'+p.id+'"'+(can?' role="button" onclick="kLeaveTap(\''+p.id+'\')"':'')+'><div class="k-name">'+(p.place?p.place+'. ':'')+escapeHtml(p.name)+'</div>'+kStrokes(p.kratzer)+'<div class="k-left">'+kLeftText(s,p)+'</div></div>'; }).join('');
+  // Verlauf
+  const left=at=>{ const l=s.leaves.filter(x=>x.at===at); return l.length?'<div class="k-hist">Abgemeldet: '+l.map(x=>nm(x.id)).join(', ')+'</div>':''; };
+  const ev=[left(0)];
+  s.rounds.forEach(x=>ev.push('<div class="k-hist">Runde '+x.round+(x.closed?'':' (läuft)')+' · '+escapeHtml(kModeText(s.modePool[x.modeIdx]))+x.groups.map(g=>'<div>Gruppe '+(g.idx+1)+': '+g.playerIds.map(id=>g.loserIds.includes(id)?'<b>'+nm(id)+' ✗</b>':nm(id)).join(', ')+'</div>').join('')+'</div>'+(x.closed?left(x.round):'')));
+  s.history.forEach(x=>ev.push('<div class="k-hist">Endphase, Spiel '+(x.round-s.rounds.length)+' · '+escapeHtml(kModeText(s.modePool[x.modeIdx]))+'<div><b>'+x.loserIds.map(nm).join(', ')+' ✗</b></div></div>'));
+  $('kLVerlauf').lastElementChild.innerHTML=ev.reverse().join('')||'<div class="k-hist">Noch keine Runde gespielt.</div>';
+  if(r&&r.fresh){                                // sichtbare Ziehung; das Ergebnis ist schon gespeichert
+    const names=kAlive(s).map(p=>p.name); let n=0;
+    const roll=()=>document.querySelectorAll('#kLAutos .k-gn').forEach(e=>{ e.textContent=names[Math.floor(Math.random()*names.length)]; });
+    roll(); _kDrawTimer=setInterval(()=>{ if(++n>=14) kDrawDone(); else roll(); },90);
+  }
+  kAushangRender();
+}
+function kGroupHtml(s,r,g,nm){
+  const i=g.idx, b=kBtn, pick=kPick&&kPickG===i&&!r.fresh, pend=s.pending&&s.pending.g===i;
+  let h='<div class="k-group '+g.status+'" data-g="'+i+'"><div class="k-gh"><span>Gruppe '+(i+1)+'</span><span>'+(pend?'Stechen offen':{laeuft:'jetzt',wartet:'danach',fertig:'fertig'}[g.status])+'</span></div><div class="k-gn-list">';
+  if(pick){
+    h+=g.playerIds.map(id=>'<button class="k-pick'+(kPick.has(id)?' on':'')+'" data-id="'+id+'" onclick="kGroupTap(\''+id+'\')">'+nm(id)+'</button>').join('')+'</div>'
+      +'<div class="k-two">'+(s.tieRule==='alle'?b('start','Eintragen','kGroupDone()'):'')+b('neutral','Abbrechen','kPick=null;kRender()')+'</div>';
+  } else {
+    h+=g.playerIds.map(id=>'<div class="k-gn'+(g.loserIds.includes(id)?' lost':'')+'">'+(id===g.starterId&&!g.loserIds.length?'▶ ':'')+nm(id)+(g.loserIds.includes(id)?' ✗':'')+'</div>').join('')+'</div>';
+    const main=g.status==='laeuft'?'start':'neutral';
+    if(!r.fresh) h+='<div class="k-two">'+(pend?b('start','Stechen','kAskStechen()')+b('neutral','Verwerfen','kGroupClear('+i+')')
+      :g.loserIds.length?b('neutral','Korrigieren','kGroupClear('+i+')')
+      :(s.inputKind==='app'?b(main,'In der App spielen','kratzerStartGame('+i+')'):'')+b(s.inputKind==='app'?'neutral':main,'Verlierer eintragen','kGroupPick('+i+')'))+'</div>';
+  }
+  return h+'</div>';
+}
+function kGroupsText(n,max){ const g=kGroupSizes(n,max); return g.length===1?'eine Gruppe':g.length+' Gruppen ('+[...new Set(g)].map(k=>g.filter(x=>x===k).length+'× '+k).join(', ')+')'; }
+// Aushang für Fernseher/Beamer: größte Schrift, mit der alles auf den Bildschirm passt
+function kAushangRender(){
+  const el=document.getElementById('kAushang'), s=kSession; if(!el.classList.contains('is-open')||!s) return;
+  const r=kOpenRound(s), nm=id=>escapeHtml(kPlayer(s,id).name);
+  el.innerHTML='<div class="a-h">Kratzer · '+(s.state==='finished'?'Endstand':s.phase==='final'?'Endphase':'Runde '+(s.round+1))+(r?' · '+escapeHtml(kModeText(s.modePool[r.modeIdx])):'')+'</div>'
+    +(r&&!r.fresh?'<div class="a-g">'+r.groups.filter(g=>g.status==='laeuft').sort((x,y)=>x.automat-y.automat).map(g=>'<div><b>Automat '+(g.automat+1)+'</b> '+g.playerIds.map(nm).join(', ')+'</div>').join('')+'</div>':'')
+    +'<div class="a-t">'+kSorted(s).map(p=>'<div class="a-p'+(p.out?' out':'')+'"><span>'+(p.place?p.place+'. ':'')+escapeHtml(p.name)+'</span>'+kStrokes(p.kratzer)+'</div>').join('')+'</div>';
+  let f=56; do{ el.style.fontSize=f+'px'; }while(el.scrollHeight>el.clientHeight&&--f>9);
+}
+function kAushangOpen(){ const el=document.getElementById('kAushang'); el.classList.add('is-open'); kAushangRender(); if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); }
+function kAushangClose(){ document.getElementById('kAushang').classList.remove('is-open'); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
+document.addEventListener('fullscreenchange',()=>{ if(document.fullscreenElement) kAushangRender(); else kAushangClose(); });
+addEventListener('resize',kAushangRender);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('kAushang').classList.contains('is-open')) kAushangClose(); });
 // Ein Protokoll-Eintrag pro Abend; Zurücknehmen nach dem Ende entfernt ihn wieder.
 function kLogEnd(s){
   const slot=getMyPosition({names:s.players.map(p=>p.name)}), me=s.players[slot];
   const draw=kAlive(s).length===0;
   gameLogAppendV2('kratzer',{won:(me&&!s.aborted)?(me.place===1&&!draw):null, score:me?(me.place||0):0,
-    meta:{platz:me?me.place:null,spieler:s.players.map(p=>({name:p.name,platz:p.place,kratzer:p.kratzer})),runden:s.round,leben:s.lives,abgebrochen:!!s.aborted},
+    meta:{platz:me?me.place:null,spieler:s.players.map(p=>({name:p.name,platz:p.place,kratzer:p.kratzer})),teilnehmer:s.players.length,automaten:s.automaten,gruppenrunden:s.rounds.filter(r=>r.closed).length,runden:s.round,leben:s.lives,abgebrochen:!!s.aborted},
     playerCount:s.players.length,mySlot:slot,matchId:s.id});
 }
 function kUnlog(s){
@@ -10918,7 +11182,7 @@ function kUnlog(s){
 function kratzerOpen(){
   const run=kLoad();
   if(run&&run.state==='active'){
-    _showAppModal({icon:'🎯',title:'Kratzer läuft noch',body:run.players.map(p=>p.name).join(', ')+' — Runde '+(run.round+1)+' fortsetzen?',
+    _showAppModal({icon:'🎯',title:'Kratzer läuft noch',body:(run.players.length>6?run.players.length+' Teilnehmer':run.players.map(p=>p.name).join(', '))+' — Runde '+(run.round+1)+' fortsetzen?',
       buttons:[{label:'Neuer Abend',value:false,primary:false},{label:'Fortsetzen',value:true,primary:true}]
     }).then(go=>{ if(go){ kSession=run; kratzerTafelOpen(); } else kratzerSetupOpen(); });
     return;
@@ -10934,7 +11198,7 @@ function kratzerSetupOpen(){
   const me=getActiveProfile();
   kSetup={
     inputKind:null, loserRule:null,             // bewusst ohne Vorauswahl
-    count:s.count||3, lives:s.lives||3, modeOrder:s.modeOrder||'fixed',
+    count:s.count||3, liste:'', groupSize:s.groupSize||6, automaten:s.automaten||1, lives:s.lives||3, modeOrder:s.modeOrder||'fixed',
     pools:{app:((s.pools||{}).app||[]).slice(),tafel:((s.pools||{}).tafel||[]).slice()},
     configs:Object.assign({},s.configs), sonstiges:s.sonstiges||'',
     tieRule:s.tieRule||'stechen', starterRule:s.starterRule||'rotate',
@@ -10966,6 +11230,23 @@ function kExpand(key,title,inner){
   const o=kSetup.open[key]?' is-open':'';
   return '<button class="expandable-trigger'+o+'" data-exp="'+key+'" onclick="kSetup.open[\''+key+'\']=!kSetup.open[\''+key+'\'];kSetupRender()">'+title+' <span class="expand-arrow">&#9660;</span></button><div class="expandable-content'+o+'">'+inner+'</div>';
 }
+// V20.3.4: „Mehr“ = Sammel-Eingabe mit Gruppen. Die letzte Liste kommt nur auf Knopfdruck zurück.
+const K_LISTE_KEY='dartsKratzerListe';
+function kIsListe(){ return kSetup.count==='liste'; }
+function kSetCount(n){
+  if(n==='liste'&&!kSetup.liste) kSetup.liste=kSetup.names.map(x=>x.trim()).filter(Boolean).join('\n');
+  kSet('count',n);
+}
+function kListeNames(){ return kSetup.liste.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }
+function kDoppelte(names){ const low=names.map(x=>x.toLowerCase()); return [...new Set(names.filter((x,i)=>low.indexOf(low[i])!==i))]; }
+function kListeInput(v){ kSetup.liste=v; kListeNote(); }
+function kListeNote(){
+  const n=kListeNames(), d=kDoppelte(n), c=kSetup, el=document.getElementById('kListeInfo'); if(!el) return;
+  el.textContent=(n.length===1?'1 Name':n.length+' Namen')+(n.length>64?' — höchstens 64':'')+(d.length?' — doppelt: '+d.join(', '):'');
+  document.getElementById('kAutoInfo').textContent='Empfohlen: 1 Automat je 12 Teilnehmer'+(n.length>1?' → hier '+Math.ceil(n.length/12):'');
+  document.getElementById('kGruppenInfo').textContent='3–4 = flüssiger Wurfrhythmus, 6 = Maximum'+(n.length>1?'. Runde 1: '+kGroupsText(n.length,c.groupSize):'');
+}
+function kListeLaden(){ const l=setupLoad(K_LISTE_KEY,{}).namen; if(Array.isArray(l)){ kSetup.liste=l.join('\n'); kSetupRender(); } }
 function kNeedsLoserRule(){ return kSetup.inputKind==='app'&&kSetup.pools.app.some(m=>m==='x01'||m==='atc'); }
 function kSetupRender(){
   const c=kSetup, app=c.inputKind==='app', set=(k)=>v=>"kSet('"+k+"',"+(typeof v==='number'?v:"'"+v+"'")+')';
@@ -10974,17 +11255,22 @@ function kSetupRender(){
     +'<div class="k-note">'+(app?'Würfe in der App eingeben, sie ermittelt den Verlierer.':c.inputKind?'Der Automat zählt. Nach jedem Spiel den Verlierer antippen.':'Bitte wählen.')+'</div>');
   if(c.inputKind){
     const pool=c.pools[c.inputKind];
-    let pl=kBtns([2,3,4,5,6].map(n=>[n,n]),c.count,set('count'))+'<div class="k-note">3–4 empfohlen</div>';
-    for(let i=0;i<c.count;i++){
+    const liste=kIsListe(), step=(id,v,min,max)=>'<div class="k-step"><button class="btn-toggle btn-toggle--off" onclick="kSet(\''+id+'\',Math.max('+min+',kSetup.'+id+'-1))">−</button><b id="k_'+id+'">'+v+'</b><button class="btn-toggle btn-toggle--off" onclick="kSet(\''+id+'\',Math.min('+max+',kSetup.'+id+'+1))">+</button></div>';
+    let pl=kBtns([2,3,4,5,6].map(n=>[n,n]).concat([['liste','Mehr']]),c.count,v=>'kSetCount('+(v==='liste'?"'liste'":v)+')')+'<div class="k-note">'+(liste?'Bis 64 Teilnehmer in Gruppen, ein Name pro Zeile':'3–4 empfohlen')+'</div>';
+    if(liste) pl+='<textarea class="k-area" id="kListe" placeholder="Tom&#10;Lisa&#10;…" oninput="kListeInput(this.value)">'+escapeHtml(c.liste)+'</textarea><div class="k-note" id="kListeInfo"></div>'
+      +(setupLoad(K_LISTE_KEY,{}).namen?'<button class="btn-action btn-action--neutral" id="kListeLaden" onclick="kListeLaden()">Liste vom letzten Mal laden</button>':'');
+    for(let i=0;i<(liste?0:c.count);i++){
       const bot=app&&c.bot&&i===c.count-1;
       pl+='<input class="input-name" type="text" maxlength="12" id="kName'+i+'" placeholder="Spieler '+(i+1)+'" value="'+escapeHtml(bot?'Bot':c.names[i])+'"'+(bot?' disabled':'')+' oninput="kSetup.names['+i+']=this.value">';
     }
-    if(app){
+    if(app&&!liste){
       pl+='<div class="k-lbl">Bot spielt mit</div>'+kBtns([[0,'Nein'],[1,'Ja']],c.bot?1:0,v=>'kSetBot('+!!v+')');
       if(c.bot) pl+='<div class="k-lbl">Bot-Stärke</div><select class="k-select" onchange="kSetup.botLevel=this.value">'
         +[...document.querySelectorAll('#botDiffCard [id^="botDiffLv"]')].map(b=>{ const lv=b.id.slice(7).toLowerCase(); return '<option value="'+lv+'"'+(lv===c.botLevel?' selected':'')+'>'+b.textContent.trim()+'</option>'; }).join('')+'</select>';
     }
-    h+=card('Spieler',pl);
+    h+=card(liste?'Teilnehmer':'Spieler',pl);
+    if(liste) h+=card('Spieler pro Gruppe',kBtns([2,3,4,5,6].map(n=>[n,n]),c.groupSize,set('groupSize'))+'<div class="k-note" id="kGruppenInfo"></div>')
+      +card('Automaten',step('automaten',c.automaten,1,16)+'<div class="k-note" id="kAutoInfo"></div>');
     h+=card('Leben','<div class="k-step"><button class="btn-toggle btn-toggle--off" onclick="kSet(\'lives\',Math.max(1,kSetup.lives-1))">−</button><b id="kLives">'+c.lives+'</b><button class="btn-toggle btn-toggle--off" onclick="kSet(\'lives\',Math.min(10,kSetup.lives+1))">+</button></div>');
     h+=card('Welche Spiele?',kBtns([['fixed','Fest'],['rotate','Im Wechsel'],['random','Ausgelost']],c.modeOrder,set('modeOrder'))
       +'<div class="k-opts k-modes">'+K_MODES[c.inputKind].map(([m,l])=>{ const i=pool.indexOf(m);
@@ -11003,6 +11289,7 @@ function kSetupRender(){
   h+='<button class="btn-action btn-action--start" id="kStartBtn" onclick="kratzerStart()">Kratzer starten</button>'
     +'<button class="btn-action btn-action--neutral" onclick="show(\'start\')">Abbrechen</button>';
   document.getElementById('kSetupBody').innerHTML=h;
+  kListeNote();
 }
 function kratzerStart(){
   const c=kSetup, app=c.inputKind==='app';
@@ -11010,20 +11297,23 @@ function kratzerStart(){
   const pool=c.pools[c.inputKind];
   if(app&&!pool.length){ toastWarn('Bitte mindestens ein Spiel wählen'); return; }
   if(kNeedsLoserRule()&&!c.loserRule){ toastWarn('Bitte wählen, wer den Kratzer bekommt'); return; }
-  const players=[];
-  for(let i=0;i<c.count;i++){
-    const isBotP=app&&c.bot&&i===c.count-1;
-    const name=isBotP?'Bot':(c.names[i].trim()||('Spieler '+(i+1)));
+  const players=[], liste=kIsListe(), ln=liste?kListeNames():null, cnt=liste?ln.length:c.count;
+  if(cnt<2){ toastWarn('Bitte mindestens 2 Namen eintragen'); return; }
+  if(cnt>64){ toastWarn('Höchstens 64 Teilnehmer, es sind '+cnt); return; }
+  for(let i=0;i<cnt;i++){
+    const isBotP=!liste&&app&&c.bot&&i===cnt-1;
+    const name=isBotP?'Bot':liste?ln[i]:(c.names[i].trim()||('Spieler '+(i+1)));
     if(!isBotP&&isBot(name)){ toastWarn('„Bot“ ist als Spielername reserviert'); return; }
     if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){ toastWarn('Name doppelt: '+name); return; }
     players.push({id:'K'+i,name,isBot:isBotP,kratzer:0,out:false,outRound:null,place:null});
   }
-  setupSave(K_SETUP_KEY,{count:c.count,lives:c.lives,modeOrder:c.modeOrder,pools:c.pools,configs:c.configs,sonstiges:c.sonstiges,tieRule:c.tieRule,starterRule:c.starterRule,bot:c.bot,botLevel:c.botLevel});
-  kSession={schemaVersion:1,id:genMatchId(),createdAt:new Date().toISOString(),state:'active',inputKind:c.inputKind,lives:c.lives,players,
+  if(liste) setupSave(K_LISTE_KEY,{namen:ln});
+  setupSave(K_SETUP_KEY,{count:c.count,groupSize:c.groupSize,automaten:c.automaten,lives:c.lives,modeOrder:c.modeOrder,pools:c.pools,configs:c.configs,sonstiges:c.sonstiges,tieRule:c.tieRule,starterRule:c.starterRule,bot:c.bot,botLevel:c.botLevel});
+  kSession={schemaVersion:2,id:genMatchId(),createdAt:new Date().toISOString(),state:'active',inputKind:c.inputKind,lives:c.lives,players,
     modePool:pool.map(m=>({modus:m,config:m==='sonstiges'?{name:c.sonstiges.trim()}:K_OPTIONS[m]?JSON.parse(JSON.stringify(kCfg(m))):{}})),
     modeOrder:c.modeOrder,loserRule:app?(c.loserRule||'restwertung'):null,tieRule:c.tieRule,starterRule:c.starterRule,botLevel:c.botLevel,
-    round:0,history:[],next:null,pending:null,aborted:false,groups:null};
-  kPlanNext(kSession); kSave(); kratzerTafelOpen();
+    round:0,automaten:liste?c.automaten:1,groupSize:liste?c.groupSize:6,phase:'final',rounds:[],leaves:[],history:[],next:null,pending:null,aborted:false};
+  kTab='runde'; kLeave=false; kRecalc(kSession); kPlanNext(kSession); kSave(); kratzerTafelOpen();
 }
 
 // ── Tafel ───────────────────────────────────────────────────────────────────
@@ -11050,12 +11340,17 @@ function kratzerTafelOpen(){
   if(!kSession) kSession=kLoad();
   if(!kSession){ kratzerSetupOpen(); return; }
   document.getElementById('gameEndModal').classList.remove('active');
-  kPick=null; show('kratzerScreen'); kRender();
+  kPick=null; _kOver=false; kRender();
   if(kSession.pending) kAskStechen();
 }
+function kBtn(cls,txt,fn,id){ return '<button class="btn-action btn-action--'+cls+'"'+(id?' id="'+id+'"':'')+' onclick="'+fn+'">'+txt+'</button>'; }
 function kRender(){
   const s=kSession; if(!s) return;
   clearInterval(_kDrawTimer);
+  const lead=_kOver||(s.phase==='gruppen'&&s.state==='active'), scr=lead?'kratzerLeitung':'kratzerScreen';
+  if(!document.getElementById(scr).classList.contains('active')) show(scr);
+  document.getElementById(lead?'kActions':'kLActs').innerHTML='';   // Knopf-Kennungen gibt es nur einmal
+  if(lead){ kLeitungRender(); return; }
   const fin=s.state==='finished', st=fin?null:kPlayer(s,s.next.starterId);
   const head=document.getElementById('kHead');
   if(fin){
@@ -11073,14 +11368,14 @@ function kRender(){
       },90);
     }
   }
-  const list=fin?s.players.slice().sort((a,b)=>a.place-b.place):s.players;
+  const list=fin?s.players.slice().sort((a,b)=>a.place-b.place):s.rounds.length?s.players.filter(p=>!p.out||p.outRound>s.rounds.length):s.players;   // Endphase: nur wer sie erreicht hat
   document.getElementById('kRows').innerHTML=list.map(p=>{
     const can=kPick&&!p.out;
     return '<div class="k-row'+(p.out?' out':'')+(can?' pick':'')+(kPick&&kPick.has(p.id)?' picked':'')+(st&&st.id===p.id&&!kPick?' starter':'')+'" data-id="'+p.id+'"'+(can?' role="button" onclick="kPickTap(\''+p.id+'\')"':'')+'>'
       +'<div class="k-name">'+(p.place?p.place+'. ':'')+escapeHtml(p.name)+(p.isBot?' 🤖':'')+'</div>'+kStrokes(p.kratzer)
-      +'<div class="k-lives" aria-label="'+(s.lives-p.kratzer)+' Leben">'+(p.out?'raus':'<i></i>'.repeat(s.lives-p.kratzer))+'</div></div>';
+      +'<div class="k-lives" aria-label="'+(s.lives-p.kratzer)+' Leben">'+(p.left?'abgemeldet':p.out?'raus':'<i></i>'.repeat(s.lives-p.kratzer))+'</div></div>';
   }).join('');
-  const b=(cls,txt,fn,id)=>'<button class="btn-action btn-action--'+cls+'"'+(id?' id="'+id+'"':'')+' onclick="'+fn+'">'+txt+'</button>';
+  const b=kBtn;
   let a='';
   if(kPick){
     if(s.tieRule==='alle') a+=b('start','Kratzer eintragen','kPickDone()','kMain');
@@ -11090,7 +11385,8 @@ function kRender(){
     else if(s.pending) a+=b('start','Stechen entscheiden','kAskStechen()','kMain');
     else if(s.inputKind==='tafel') a+=b('start','Wer hat verloren?','kPick=new Set();kRender()','kMain');
     else a+=b('start','Spiel starten','kratzerStartGame()','kMain');
-    a+='<div class="k-two">'+((s.history.length||s.pending)&&!s.aborted?b('neutral','↩ Letzte Runde','kUndo()','kUndoBtn'):'')
+    const over=s.rounds.length>0;
+    a+='<div class="k-two'+(over?' k-three':'')+'">'+((s.round||s.pending||s.leaves.length)&&!s.aborted?b('neutral','↩ Letzte Runde','kUndo()','kUndoBtn'):'')+(over?b('neutral','Übersicht',"_kOver=true;kTab='tafel';kRender()",'kOverBtn'):'')
       +(fin?b('neutral','Zum Menü','kratzerLeave()','kEnd'):b('neutral','Abend beenden','kratzerEndEvening()','kEnd'))+'</div>';
   }
   document.getElementById('kActions').innerHTML=a;
@@ -11109,13 +11405,13 @@ async function kAskStechen(){
   const id=await _showAppModal({icon:'🎯',title:'Stechen',body:'Wer war am weitesten vom Bull weg?',stack:true,
     buttons:pend.ids.map(i=>({label:kPlayer(s,i).name,value:i,primary:true}))});
   if(!id||s.pending!==pend||kSession!==s) return;   // Esc oder inzwischen zurückgenommen → bleibt offen
-  kRecord([id],pend.ranking); kRender();
+  kRecord([id],pend.ranking,pend.g); kRender();
 }
 async function kratzerEndEvening(){
-  if(!await showConfirm(kSession.history.length?'Der jetzige Stand wird das Endergebnis.':'Es wurde noch keine Runde gespielt.','Abend beenden?')) return;
+  if(!await showConfirm(kSession.round?'Der jetzige Stand wird das Endergebnis.'+(kOpenRound(kSession)?' Die offene Runde zählt nicht mit.':''):'Es wurde noch keine Runde gespielt.','Abend beenden?')) return;
   const s=kSession;
-  if(!s.history.length){ kratzerLeave(); return; }
-  s.pending=null; s.aborted=true; s.state='finished';
+  if(!s.round){ kratzerLeave(); return; }
+  s.pending=null; s.aborted=true; kPick=null; kLeave=false; kRecalc(s); s.state='finished';
   const alive=kAlive(s); alive.forEach(p=>{ p.place=1+alive.filter(q=>q.kratzer<p.kratzer).length; });
   kLogEnd(s); kSave(); kRender();
 }
@@ -11124,15 +11420,16 @@ function kratzerLeave(){ kSession=null; try{ localStorage.removeItem(K_KEY); }ca
 
 // ── Spiel-Anbindung („App zählt mit“) ────────────────────────────────────────
 // Der Anwerfer steht immer auf Slot 0; ctx.ids bildet Slot → Spieler ab. So bleiben die Rundenzähler der Modi unverändert.
-function kratzerStartGame(){
-  const s=kSession; if(!s||s.state!=='active'||s.pending||s.inputKind!=='app') return;
-  const m=s.modePool[s.next.modeIdx], alive=kAlive(s), i0=alive.findIndex(p=>p.id===s.next.starterId);
-  const order=alive.slice(i0).concat(alive.slice(0,i0)), names=order.map(p=>p.name);
+function kratzerStartGame(g){
+  const s=kSession; if(!s||s.state!=='active'||s.inputKind!=='app') return;
+  if(s.pending){ if(g!=null) toastWarn('Erst das offene Stechen entscheiden'); return; }
+  const r=g!=null?kOpenRound(s):null, m=s.modePool[(r||s.next).modeIdx], alive=kAlive(s), i0=alive.findIndex(p=>p.id===s.next.starterId);
+  const order=r?r.groups[g].playerIds.map(id=>kPlayer(s,id)):alive.slice(i0).concat(alive.slice(0,i0)), names=order.map(p=>p.name);
   clearInterval(_kDrawTimer); s.next.fresh=false; kSave();
   kratzerMatchCleanup();
   _kMatchConfigBackup=JSON.parse(JSON.stringify(matchConfig)); matchConfig.mode='single';
   _kBotBackup=botDiff; if(order.some(p=>p.isBot)) setBotDiff(s.botLevel);
-  window._kratzerContext={sessionId:s.id,modus:m.modus,ids:order.map(p=>p.id),ausspielen:s.loserRule==='ausspielen'&&(m.modus==='x01'||m.modus==='atc'),final:false};
+  window._kratzerContext={sessionId:s.id,g:g!=null?g:null,modus:m.modus,ids:order.map(p=>p.id),ausspielen:s.loserRule==='ausspielen'&&(m.modus==='x01'||m.modus==='atc'),final:false};
   window._kratzerMatchActive=true;
   document.querySelectorAll('.screen [onclick="gameExitToMenu()"]').forEach(b=>b.textContent='← Tafel');
   ({x01:x01StartFromKratzer,elimination:elimStartFromKratzer,highscore:hsStartFromKratzer,shanghai:shanStartFromKratzer,splitscore:ssStartFromKratzer,atc:atcStartFromKratzer})[m.modus](names,m.config,order.findIndex(p=>p.isBot));
@@ -11213,8 +11510,8 @@ function kratzerGameEnd(vals){
   const ranking=ctx.ids.map((id,i)=>({id,wert:vals[i]})).sort((a,b)=>b.wert-a.wert);
   const min=Math.min(...vals), ids=ctx.ids.filter((id,i)=>vals[i]===min), nm=i=>kPlayer(s,i).name;
   let msg='Kratzer für '+ids.map(nm).join(' und ');
-  if(ids.length>1&&s.tieRule==='stechen'){ s.pending={ids,ranking}; msg='Gleichstand: '+ids.map(nm).join(' und '); kSave(); }
-  else kRecord(ids,ranking);
+  if(ids.length>1&&s.tieRule==='stechen'){ s.pending={ids,ranking,g:ctx.g}; msg='Gleichstand: '+ids.map(nm).join(' und '); kSave(); }
+  else kRecord(ids,ranking,ctx.g);
   document.getElementById('gameEndYes').textContent='Zur Tafel';
   document.getElementById('gameEndNo').style.display='none';
   showGameEnd(vals.every(v=>v===min)?'Alle gleich!':nm(ranking[0].id)+' gewinnt!',msg,kratzerTafelOpen,kratzerTafelOpen);
