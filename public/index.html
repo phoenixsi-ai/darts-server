@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Phoenix Darts V20.3.5</title>
+<title>Phoenix Darts V20.3.6</title>
 <!-- V20.3.3 (#071): installierbare App. Begleitdateien liegen daneben (manifest.webmanifest, sw.js, icons/) -->
 <link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
 <script>if(location.protocol==='file:') document.getElementById('pwaManifest').remove();</script>
@@ -395,6 +395,13 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .x01-player-grid[data-count="5"] .pc-avg, .x01-player-grid[data-count="6"] .pc-avg { font-size:11px; }
 .x01-player-grid[data-count="5"] .pc-status, .x01-player-grid[data-count="6"] .pc-status { justify-content:center; gap:2px; }
 .x01-player-grid:not([data-count="2"]):not([data-count="3"]) .pc-rnd { display:none; }
+/* V20.3.6: Team-Spiel mit vielen Einzelständen → nur Name und Stand je Kachel, damit alles auf den Schirm passt */
+.x01-player-grid.is-eng .x01-pcard { min-height:0; }
+.x01-player-grid.is-eng .pc-take, .x01-player-grid.is-eng .pc-status { display:none; }
+.x01-player-grid.is-eng .x01-now .pc-take { display:block; }
+.x01-now .pc-wer { font-size:14px; font-weight:bold; color:#e8681a; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc-wer small { font-size:12px; font-weight:normal; color:#f0e6d0; margin-left:6px; }
+.x01-player-grid.is-lane[data-count="2"] .x01-pcard { min-height:0; }
 .x01-now .pc-round { font-size:12px; color:rgba(240,230,208,.65); }
 .x01-player-grid[data-count="7"] .pc-status, .x01-player-grid[data-count="8"] .pc-status { display:none; }
 .x01-now { grid-column:1 / -1; min-height:34px; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; align-items:center; column-gap:12px; }
@@ -1036,6 +1043,9 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .k-leitung .t-rest .btn-toggle, .k-leitung .t-erg .btn-toggle { flex:none; min-height:38px; padding:0 10px; font-size:13px; }
 .k-hist.t-erg { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }
 .k-line.t-eins { border:2px solid var(--accent); }
+#tLTeams .k-hist b { color:var(--text-main); }
+.t-team { cursor:pointer; }
+.k-opts button:disabled { opacity:.4; }
 .t-zwischen { margin:16px 0 6px; font-size:14px; text-align:left; }
 .k-leitung .k-pane h3.t-zwischen { display:block; }
 .t-tabs { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:start; }
@@ -1245,10 +1255,11 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       </div>
       <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Score-Logik (bitte wählen):</div>
       <div class="t-score-mode-grid" id="x01ScoreModeGrid">
-        <button class="btn-toggle" data-mode="shared" onclick="x01PickScoreMode('shared')">Shared<br><small>ein Score pro Team</small></button>
-        <button class="btn-toggle" data-mode="individual" onclick="x01PickScoreMode('individual')">Individual<br><small>eigener Score, ein Mitglied checkt = Sieg</small></button>
-        <button class="btn-toggle" data-mode="rotating" onclick="x01PickScoreMode('rotating')">Rotating<br><small>abwechselnd, ein Score</small></button>
+        <button class="btn-toggle btn-toggle--off" data-mode="individual" onclick="x01PickScoreMode('individual')">Individual</button>
+        <button class="btn-toggle btn-toggle--off" data-mode="shared" onclick="x01PickScoreMode('shared')">Shared</button>
+        <button class="btn-toggle btn-toggle--off" data-mode="rotating" onclick="x01PickScoreMode('rotating')">Rotating</button>
       </div>
+      <div class="k-note" id="x01LogikNote"></div>
       <div id="x01TeamPlayers"></div>
       <div id="x01DkvkToggleWrap" style="display:none;margin-top:8px;padding:8px;background:#0f172a;border-radius:8px;">
         <label style="font-size:13px;color:#f0e6d0;cursor:pointer;">
@@ -1286,6 +1297,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 
   <!-- Extra-Spieler-Namen (klappt aus bei 2–8) -->
   <div class="extra-players" id="extraPlayers"></div>
+  </div><!-- /#x01SoloSetup -->
   <!-- In / Out — zwei Zeilen, eine Box -->
   <div class="card">
     <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
@@ -1359,8 +1371,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       <button class="toggle-btn" id="x01AnwRand" onclick="x01SetAnwurf(2)" style="flex:1;">Zufällig</button>
     </div>
   </div>  </div>
-
-  </div><!-- /#x01SoloSetup -->
   <!-- V18.6: Eingabe-Modus-Selector entfernt — Hybrid ist Default, in-Game-Switch übernimmt -->
   <button type="button" class="expandable-trigger mfOpenBtn x01-action-btn" onclick="mfToggle(this)"><span class="mfLabel">Format: Einzelleg</span><span class="expand-arrow">▼</span></button>
   <div class="expandable-content mfSlot"></div>
@@ -1556,25 +1566,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 <div id="cricketSetup" class="screen">
   <div class="setup-box">
     <h3>Cricket</h3>
-    <!-- V20.1 Team-Modus Toggle -->
-    <div class="setup-team-toggle" style="margin-bottom:6px;">
-      <label><input type="checkbox" id="cricTeamToggle" onchange="cricSetupTeamMode(this.checked)"> Team-Modus</label>
-    </div>
-    <div id="cricTeamSetup" style="display:none">
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Teams:</span>
-        <input type="number" id="cricTeamCount" min="2" max="4" value="2" onchange="cricTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Spieler/Team:</span>
-        <input type="number" id="cricTeamSize" min="1" max="4" value="2" onchange="cricTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-      </div>
-      <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Score-Logik (bitte wählen):</div>
-      <div class="t-score-mode-grid" id="cricScoreModeGrid">
-        <button class="btn-toggle" data-mode="shared" onclick="cricPickScoreMode('shared')">Shared<br><small>Shared Marks</small></button>
-        <button class="btn-toggle" data-mode="individual" onclick="cricPickScoreMode('individual')">Individual<br><small>eigene Marks</small></button>
-        <button class="btn-toggle" data-mode="rotating" onclick="cricPickScoreMode('rotating')">Rotating<br><small>abwechselnd</small></button>
-      </div>
-      <div id="cricTeamPlayers"></div>
-    </div>
     <div id="cricSoloSetup">
     <input id="cricName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="cricName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
@@ -1653,27 +1644,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="ssName4" class="input-name" type="text" placeholder="Spieler 4" maxlength="12" style="display:none;">
     <input id="ssName5" class="input-name" type="text" placeholder="Spieler 5" maxlength="12" style="display:none;">
     <input id="ssName6" class="input-name" type="text" placeholder="Spieler 6" maxlength="12" style="display:none;">
-    <button class="expandable-trigger" onclick="toggleExpand(this,'ssTeamExpand')">Team-Modus <span class="expand-arrow">&#9660;</span></button>
-    <div class="expandable-content" id="ssTeamExpand">
-    <div class="setup-team-toggle" style="margin-bottom:6px;">
-      <label><input type="checkbox" id="ssTeamToggle" onchange="ssSetupTeamMode(this.checked)"> Team-Modus</label>
-    </div>
-    <div id="ssTeamSetup" style="display:none">
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Teams:</span>
-        <input type="number" id="ssTeamCount" min="2" max="4" value="2" onchange="ssTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Spieler/Team:</span>
-        <input type="number" id="ssTeamSize" min="1" max="4" value="2" onchange="ssTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-      </div>
-      <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Score-Logik (bitte wählen):</div>
-      <div class="t-score-mode-grid" id="ssScoreModeGrid">
-        <button class="btn-toggle" data-mode="shared" onclick="ssPickScoreMode('shared')">Shared<br><small>Shared Stack</small></button>
-        <button class="btn-toggle" data-mode="individual" onclick="ssPickScoreMode('individual')">Individual<br><small>eigener Stack</small></button>
-        <button class="btn-toggle" data-mode="rotating" onclick="ssPickScoreMode('rotating')">Rotating<br><small>abwechselnd</small></button>
-      </div>
-      <div id="ssTeamPlayers"></div>
-    </div>
-    </div>
     <button class="primary" onclick="splitscoreStart()">Spiel starten</button>
     <button onclick="show('start')" style="background:#1e293b;color:#f0e6d0;">Abbrechen</button>
   </div>
@@ -1683,25 +1653,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 <div id="phoenixSetup" class="screen">
   <div class="setup-box">
     <h3>Phoenix Split</h3>
-    <!-- V20.1 Team-Modus Toggle -->
-    <div class="setup-team-toggle" style="margin-bottom:6px;">
-      <label><input type="checkbox" id="pxTeamToggle" onchange="pxSetupTeamMode(this.checked)"> Team-Modus</label>
-    </div>
-    <div id="pxTeamSetup" style="display:none">
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Teams:</span>
-        <input type="number" id="pxTeamCount" min="2" max="4" value="2" onchange="pxTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-        <span style="font-size:12px;color:rgba(240,230,208,.65);">Spieler/Team:</span>
-        <input type="number" id="pxTeamSize" min="1" max="4" value="2" onchange="pxTeamRender()" style="width:50px;background:#1a2030;color:#f0e6d0;border:1px solid #1e293b;border-radius:6px;padding:4px;text-align:center;">
-      </div>
-      <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Score-Logik (bitte wählen):</div>
-      <div class="t-score-mode-grid" id="pxScoreModeGrid">
-        <button class="btn-toggle" data-mode="shared" onclick="pxPickScoreMode('shared')">Shared<br><small>ein Score</small></button>
-        <button class="btn-toggle" data-mode="individual" onclick="pxPickScoreMode('individual')">Individual<br><small>eigener Score</small></button>
-        <button class="btn-toggle" data-mode="rotating" onclick="pxPickScoreMode('rotating')">Rotating<br><small>abwechselnd</small></button>
-      </div>
-      <div id="pxTeamPlayers"></div>
-    </div>
     <div id="pxSoloSetup">
     <!-- V20.1.2 — Spielvariante -->
     <div style="margin-bottom:8px;">
@@ -2485,6 +2436,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       </div>
       <div id="tTabellen"></div>
     </section>
+    <section class="k-pane k-verlauf" id="tLTeams"><h3>Teams</h3><div></div></section>
     <section class="k-pane k-verlauf" id="tLVerlauf"><h3>Verlauf</h3><div></div></section>
   </div>
 </div>
@@ -3458,6 +3410,7 @@ function x01Setup(startScore){
   };
   // V20.3.0 (#066 P7): Der gedrückte Menüknopf gilt. Nur der Startwert wird überschrieben, alles andere bleibt die letzte Wahl.
   setupSave('dartsX01Setup',Object.assign(setupLoad('dartsX01Setup',{}),{startScore}));
+  x01TeamLaden();
   x01ApplySetup();           // V20.2.4 §13: gespeicherte Setup-Werte laden (überschreibt die Default-Resets oben)
   show('x01Setup');
 }
@@ -3477,6 +3430,10 @@ function x01Init(startScore){
   x01State.turnTotals     = new Array(n).fill(0);
   x01State.turnsPlayed    = new Array(n).fill(0);
   x01State.turn=(x01State.legStarter!=null)?x01State.legStarter:0;x01State.dartCount=0;x01State.log=[];
+  if(x01State.isTeamMode){                  // V20.3.6 — Reihenfolge und Zähler je Mitglied
+    x01State.takeNo=0; x01State.turn=x01TeamPlatz(0);
+    x01State.legPointsM=x01State.players.map(()=>0); x01State.legDartsM=x01State.players.map(()=>0);
+  }
   x01State.opened = new Array(n).fill(x01State.inMode==='single');
   x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
   // V18.6 Patch-6: Leg-Avg reset (match-Werte bleiben über Legs erhalten)
@@ -3508,7 +3465,8 @@ function x01RenderPlayerCards(){
   const npRaw = (document.getElementById('x01NpDisplay')?.innerText || '').trim();
   const npLive = (npRaw && npRaw!=='—') ? parseInt(npRaw,10) : null;
   let html='', nowHtml='';
-  const multi=n>2;   // V20.3.1: ab 3 Spielern Details des Aktiven in .x01-now
+  const lane=x01Lane(), wer=k=>escapeHtml(x01State.players[x01Werfer(k)]);   // V20.3.6: wer wirft jetzt, wer danach
+  const multi=n>2||lane;   // V20.3.1: ab 3 Spielern Details des Aktiven in .x01-now
   for(let i=0;i<n;i++){
     const isActive  = (i===x01State.turn && !x01State.gameOver);
     const name      = x01State.names[i] || ('Spieler '+(i+1));
@@ -3570,7 +3528,7 @@ function x01RenderPlayerCards(){
         const co = getCheckout(score, x01State.outMode);
         if(co) det += '<div class="pc-checkout">◎ '+co+'</div>';
       }
-      if(multi) nowHtml=(n>3?'<span class="pc-round">R'+(_turn+1)+'</span>':'')+det; else cardHtml+=det;
+      if(multi) nowHtml=(lane?'<span class="pc-wer">▶ '+wer()+' <small>danach '+wer(1)+'</small></span>':n>3?'<span class="pc-round">R'+(_turn+1)+'</span>':'')+det; else cardHtml+=det;
       // ── Status: Pfeil-Counter + Leg-Avg (V18.7: Live-Avg mit laufender Aufnahme) ─
       const _lp = (x01State.legPoints && x01State.legPoints[i]) || 0;
       const _ld = (x01State.legDarts  && x01State.legDarts[i])  || 0;
@@ -3607,14 +3565,16 @@ function x01RenderPlayerCards(){
       if(_matchAvg!=null&&!(multi&&openerWarn)) leftHtml += ' <span class="pc-mavg">M:'+_matchAvg+'</span>';
       let rightStr = '';
       if(matchConfig && matchConfig.mode!=='single' && matchState && matchState.legsWon){
-        rightStr = (matchState.legsWon[i]||0)+'L';
-        if(matchConfig.mode==='sets' && matchState.setsWon) rightStr = (matchState.setsWon[i]||0)+'S '+rightStr;
+        const _s=x01Seite(i);
+        rightStr = (matchState.legsWon[_s]||0)+'L';
+        if(matchConfig.mode==='sets' && matchState.setsWon) rightStr = (matchState.setsWon[_s]||0)+'S '+rightStr;
       }
       cardHtml += '<div class="pc-status"><span>'+leftHtml+'</span><span>'+rightStr+'</span></div>';
     }
     cardHtml += '</div>';
     html += cardHtml;
   }
+  grid.classList.toggle('is-eng',!!x01State.isTeamMode&&n>6); grid.classList.toggle('is-lane',lane);
   grid.innerHTML = html+(multi?'<div class="x01-now">'+nowHtml+'</div>':'');
 }
 // V20.3.4 (#069): Double-/Master-In noch nicht geöffnet → Aufnahme-Summe reicht nicht, die App muss jeden Pfeil sehen
@@ -3640,13 +3600,8 @@ function x01UpdateBottomBar(){
     const s = (typeof matchState!=='undefined')  ? matchState  : null;
     let txt='';
     if(m && s && m.mode && m.mode!=='single'){
-      const p1Legs=(s.legsWon&&s.legsWon[0])||0, p2Legs=(s.legsWon&&s.legsWon[1])||0;
-      if(m.mode==='sets'){
-        const p1Sets=(s.setsWon&&s.setsWon[0])||0, p2Sets=(s.setsWon&&s.setsWon[1])||0;
-        txt = 'S '+p1Sets+':'+p2Sets+' · L '+p1Legs+':'+p2Legs;
-      } else {
-        txt = 'L '+p1Legs+':'+p2Legs;
-      }
+      const seiten=x01SeitenNamen().length, dran=x01Seite(x01State.turn), st=a=>seiten>2?(a&&a[dran])||0:matchKurz(2,a||[],':');   // ab 3 Seiten der Stand des Werfers, die anderen stehen in ihrer Kachel
+      txt=(m.mode==='sets'?'S '+st(s.setsWon)+' · ':'')+'L '+st(s.legsWon);
     }
     if(txt){ matchEl.innerText=txt; matchEl.style.display=''; }
     else   { matchEl.style.display='none'; }
@@ -3671,7 +3626,7 @@ function x01Render(){
   _setText('x01OutMode', 'In: '+x01State.inMode+' | Out: '+x01State.outMode);
   let logEl=document.getElementById('x01Log');
   if(logEl) logEl.innerHTML=x01State.log.slice(0,5).map(l=>'<div>'+l+'</div>').join('');
-  matchScoreRender('matchBarX01',x01State.names);
+  matchScoreRender('matchBarX01',x01SeitenNamen());
   x01DrawBoard();
   if(typeof updateStrategyHints==='function') updateStrategyHints(); // V16.10
 }
@@ -3825,10 +3780,10 @@ function x01RecordDoubleTurn(thrown, hit){
 // Gemeinsamer Turn-Abschluss-Hook für die Doppel-Abfrage (nur eigener Spieler, Double-Out, Rest war ≤50).
 // Bot bleibt über pendingModal pausiert. cont() führt den eigentlichen Turn-Abschluss aus.
 function x01DoubleCheckThen(player, isWin, cont){
-  const human = (player === getMyPosition(x01State));
+  const human = x01Lane() || (player === getMyPosition(x01State));   // V20.3.6: turnHadDoubleDart steht nur bei eigenen Pfeilen, der Werfer hat hier schon gewechselt
   if(human && x01State.outMode!=='single' && x01State.turnHadDoubleDart){
     x01State.pendingModal = true;
-    x01AskDoubleDarts(x01State.scoreBeforeTurn[player]).then(n => {
+    x01AskDoubleDarts(x01Lane()&&!isWin?x01State.restVorher:x01State.scoreBeforeTurn[player]).then(n => {
       x01RecordDoubleTurn(n, isWin);
       x01State.pendingModal = false;
       cont();
@@ -3849,19 +3804,23 @@ function x01TrackTurn(player, pts, darts){
   x01State.legDarts[player]    = (x01State.legDarts[player]||0)    + darts;
   x01State.matchPoints[player] = (x01State.matchPoints[player]||0) + pts;
   x01State.matchDarts[player]  = (x01State.matchDarts[player]||0)  + darts;
-  x01StatsAfterTurn(player, pts, darts);   // V19.30 — Statistik-Hook
+  if(x01Lane()){                            // V20.3.6 — zusätzlich je Mitglied
+    const w=x01Werfer(); x01State.legPointsM[w]+=pts; x01State.legDartsM[w]+=darts; x01State.matchPointsM[w]+=pts; x01State.matchDartsM[w]+=darts;
+  }
+  x01StatsAfterTurn(x01Lane()?x01Werfer():player, pts, darts);   // V19.30 — Statistik-Hook
 }
 
 // V18.7 — Match-Ende-Hook: schreibt Match-Aggregate ins Profil + gameLog v2
 function x01Finalize(winnerIdx){
   if(!x01State || !Array.isArray(x01State.names)) return;
-  const mySlot = getMyPosition(x01State);
-  const iWon = (mySlot >= 0) ? (winnerIdx === mySlot) : null;
-  const myPts   = (mySlot >= 0 && Array.isArray(x01State.matchPoints)) ? (x01State.matchPoints[mySlot] || 0) : 0;
-  const myDarts = (mySlot >= 0 && Array.isArray(x01State.matchDarts))  ? (x01State.matchDarts[mySlot]  || 0) : 0;
+  const mySlot = x01Me(), team = x01State.isTeamMode;
+  const seite  = (mySlot >= 0 && team) ? x01TeamVon(mySlot) : mySlot;   // V20.3.6: Legs zählen je Team
+  const iWon = (mySlot >= 0) ? (winnerIdx === seite) : null;
+  const myPts   = mySlot >= 0 ? x01Eigen('matchPoints',mySlot) : 0;
+  const myDarts = mySlot >= 0 ? x01Eigen('matchDarts',mySlot)  : 0;
   const myAvg = (myDarts > 0) ? +(myPts * 3 / myDarts).toFixed(2) : 0;
-  const legsWon  = (matchState && Array.isArray(matchState.legsWon)) ? (matchState.legsWon[mySlot] || 0) : (iWon ? 1 : 0);
-  const setsWon  = (matchState && Array.isArray(matchState.setsWon)) ? (matchState.setsWon[mySlot] || 0) : null;
+  const legsWon  = (matchState && Array.isArray(matchState.legsWon)) ? (matchState.legsWon[seite] || 0) : (iWon ? 1 : 0);
+  const setsWon  = (matchState && Array.isArray(matchState.setsWon)) ? (matchState.setsWon[seite] || 0) : null;
   const legsTotal = (matchConfig && matchConfig.mode === 'single') ? 1 : (matchConfig && matchConfig.legsFirstTo) || 1;
   const setsTotal = (matchConfig && matchConfig.mode === 'sets')   ? (matchConfig.setsFirstTo || null) : null;
   statsRecordMatch('x01', {
@@ -3874,13 +3833,15 @@ function x01Finalize(winnerIdx){
       tons: gameStats.x01.tons || 0,
       outMode: x01State.outMode || 'double',
       first9Avg: (x01State.matchF9Darts>0) ? +((x01State.matchF9Pts*3/x01State.matchF9Darts).toFixed(2)) : 0,
+      ...(team ? {team:{logik:x01State.scoreMode, sieger:x01State.teams[winnerIdx].name, eigenes:seite>=0?x01State.teams[seite].name:null,
+        teams:x01State.teams.map((t,i)=>({name:t.name, mitglieder:t.members.map(p=>x01State.players[p]), legs:matchConfig.mode==='single'?(i===winnerIdx?1:0):(matchState.legsWon[i]||0), saetze:matchState.setsWon[i]||0}))}} : {}),
     },
     myDartsTotal: myDarts,
     myPoints: myPts,
     myAvg3: myAvg,
     legsWon, legsTotal,
     setsWon, setsTotal,
-    playerCount: x01State.playerCount || x01State.names.length || 2,
+    playerCount: team ? x01State.players.length : (x01State.playerCount || x01State.names.length || 2),
     mySlot,
     matchId: x01State.matchId || genMatchId(),
     qualifiesForBestAvg: qualifiesForBestAvg('x01', { darts: myDarts })
@@ -3919,7 +3880,7 @@ function x01SegKey(h){
 
 // Leg-Akkumulatoren zurücksetzen — Aufruf am Ende von x01Init (= Leg-Start)
 function x01StatsResetLeg(){
-  const n = x01State.playerCount || (x01State.names ? x01State.names.length : 2);
+  const n = x01Lane() ? x01State.players.length : x01State.playerCount || (x01State.names ? x01State.names.length : 2);
   x01State.legFirst9Pts   = new Array(n).fill(0);
   x01State.legFirst9Darts = new Array(n).fill(0);
   x01State.legTurnNo      = new Array(n).fill(0);
@@ -3935,7 +3896,7 @@ function x01StatsAfterTurn(player, pts, darts){
     x01State.legFirst9Pts[player]   = (x01State.legFirst9Pts[player]||0)   + pts;
     x01State.legFirst9Darts[player] = (x01State.legFirst9Darts[player]||0) + darts;
   }
-  const mySlot = getMyPosition(x01State);
+  const mySlot = x01Me();
   if(player !== mySlot) return;             // nur EIGENE Statistik zählt (BUG-4)
   if(tn <= 3){                               // Match-First-9 (für gameLog-Match-Eintrag)
     x01State.matchF9Pts   = (x01State.matchF9Pts||0)   + pts;
@@ -3974,7 +3935,7 @@ function x01StatsAfterTurn(player, pts, darts){
 // Doppel-Versuch erfassen — Aufruf in x01ProcessThrow pro Dart, VOR Score-Änderung.
 function x01StatsDouble(player, mult, num, type){
   if(x01State.outMode === 'single') return;
-  if(player !== getMyPosition(x01State)) return;
+  if(!x01Mine(player)) return;
   const rest = x01State.scores[player];      // Score VOR diesem Dart
   let target = null;
   if(rest === 50) target = 'DBULL';
@@ -4009,28 +3970,34 @@ function x01StatsPushLegDetail(e){
 function x01StatsDeferred(){ const kc=window._kratzerContext; return !!(kc&&kc.ausspielen&&!kc.final); }
 function x01CountGame(p){
   if(x01StatsDeferred()) return;
+  if(x01State.isTeamMode){                  // V20.3.6 — gewonnen hat das Team
+    const me=x01Me(); if(me<0) return;
+    gameStats.x01.gamesPlayed++; if(x01TeamVon(me)===x01Seite(p)) gameStats.x01.gamesWon++;
+    return;
+  }
   gameStats.x01.gamesPlayed++;
   if(isMyWin(p,x01State)) gameStats.x01.gamesWon++;
 }
 function x01CommitLeg(winnerIdx){
   if(x01StatsDeferred()) return;
-  const mySlot = getMyPosition(x01State);
+  const mySlot = x01Me();
   if(mySlot < 0) return;                     // Gast-Spiel → kein Profil-Update
   const s = gameStats.x01; if(!s) return;
-  const won        = (winnerIdx === mySlot);
-  const myLegDarts = (x01State.legDarts  && x01State.legDarts[mySlot])  || 0;
-  const myLegPts   = (x01State.legPoints && x01State.legPoints[mySlot]) || 0;
+  const team       = x01State.isTeamMode, ich = team ? x01Werfer()===mySlot : winnerIdx===mySlot;   // ich = selbst ausgecheckt
+  const won        = team ? x01TeamVon(mySlot)===x01Seite(winnerIdx) : ich;
+  const myLegDarts = x01Eigen('legDarts',mySlot);
+  const myLegPts   = x01Eigen('legPoints',mySlot);
   s.legsPlayed = (s.legsPlayed||0) + 1;
   if(won) s.legsWon = (s.legsWon||0) + 1;
   s.first9Points = (s.first9Points||0) + ((x01State.legFirst9Pts  &&x01State.legFirst9Pts[mySlot])  ||0);
   s.first9Darts  = (s.first9Darts||0)  + ((x01State.legFirst9Darts&&x01State.legFirst9Darts[mySlot])||0);
-  if(myLegDarts > 0){
+  if(myLegDarts > 0 && !x01Lane()){         // V20.3.6: ein geteiltes Leg ist kein persönlicher Pfeil-Rekord
     if(!s.worstLegDarts || myLegDarts > s.worstLegDarts) s.worstLegDarts = myLegDarts;
-    if(won && (!s.bestLegDarts || myLegDarts < s.bestLegDarts)) s.bestLegDarts = myLegDarts;
+    if(ich && (!s.bestLegDarts || myLegDarts < s.bestLegDarts)) s.bestLegDarts = myLegDarts;
   }
   let coScore = 0;
-  if(won){
-    coScore = (x01State.scoreBeforeTurn && x01State.scoreBeforeTurn[mySlot]) || 0;
+  if(ich){
+    coScore = (x01State.scoreBeforeTurn && x01State.scoreBeforeTurn[winnerIdx]) || 0;
     if(coScore > (s.highestCheckout||0)) s.highestCheckout = coScore;
   }
   const legAvg = myLegDarts>0 ? +((myLegPts*3/myLegDarts).toFixed(2)) : 0;
@@ -4053,9 +4020,9 @@ function x01MatchStatsHtml(){
   const dT  = x01State.matchDblThrown || 0, dH = x01State.matchDblHit || 0;
   const dPct = dT>0 ? Math.round(dH/dT*100)+'%' : '–';
   const m180 = x01State.match180 || 0;
-  const mySlot = getMyPosition(x01State);
-  const mp = (mySlot>=0 && x01State.matchPoints) ? (x01State.matchPoints[mySlot]||0) : 0;
-  const md = (mySlot>=0 && x01State.matchDarts)  ? (x01State.matchDarts[mySlot]||0)  : 0;
+  const mySlot = x01Me();
+  const mp = mySlot>=0 ? x01Eigen('matchPoints',mySlot) : 0;
+  const md = mySlot>=0 ? x01Eigen('matchDarts',mySlot)  : 0;
   const mAvg = md>0 ? (mp*3/md).toFixed(1) : '–';
   // Bänder hoch→niedrig, nur befüllte zeigen
   const bandCells = X01_BAND_KEYS.filter(k => (b[k]||0)>0)
@@ -4137,13 +4104,13 @@ function x01ProcessThrow(mult,num,points,type){
   snapshotPush(); // V16.6: vor jedem Wurf Snapshot
   let player=x01State.turn;
   // V20.2.1: Mensch wirft wieder → Bot-Suppress aufheben (Bot darf danach normal weiterlaufen)
-  if(player===getMyPosition(x01State)) x01BotSuppressed=false;
+  if(x01Mine(player)) x01BotSuppressed=false;
   // V20.2: Turn-Start erkennen (erster Dart) → Doppel-Chance-Flag zurücksetzen
   if((x01State.currentTurnDarts||0)===0 && (x01State.dartCount||0)===0) x01State.turnHadDoubleDart=false;
   // V20.2: Rest VOR diesem Dart ≤50 (Double-Out) ⇒ ein Doppel war erreichbar → Turn-Ende fragt nach Doppel-Versuchen
   {
     const _restBefore = x01State.scores[player];
-    if(x01State.outMode!=='single' && _restBefore>0 && _restBefore<=50 && player===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && _restBefore>0 && _restBefore<=50 && x01Mine(player)){
       x01State.turnHadDoubleDart = true;
     }
   }
@@ -4164,7 +4131,7 @@ function x01ProcessThrow(mult,num,points,type){
       flashFeedback(false);
       x01State.dartCount++;x01State.currentTurnDarts++;
       if(x01State.dartCount>=3){
-        if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && player===getMyPosition(x01State)){
+        if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(player)){
           gameStats.x01.checkoutAttempts++;
           x01State.matchCoAtt=(x01State.matchCoAtt||0)+1;
         }
@@ -4173,10 +4140,7 @@ function x01ProcessThrow(mult,num,points,type){
         x01State.turnsPlayed[player]++;
         x01TrackTurn(player, 0, 3); // V18.6 Patch-6: kein-Öffner = 0 Pts, 3 Darts
         x01RecordTurn();
-        x01State.dartCount=0;x01State.turn=x01NextTurn();
-        x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
-        x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
-        x01UpdateCheckoutChance();
+        x01Weiter();
       }
       x01Render();return;
     }
@@ -4194,7 +4158,7 @@ function x01ProcessThrow(mult,num,points,type){
   if(isBust){
     x01State.scores[player]=x01State.scoreBeforeTurn[player];
     x01State.log.unshift(x01State.names[player]+': BUST (zurück auf '+x01State.scoreBeforeTurn[player]+')');
-    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && player===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(player)){
       gameStats.x01.checkoutAttempts++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1;
     }
@@ -4203,10 +4167,7 @@ function x01ProcessThrow(mult,num,points,type){
     x01State.turnsPlayed[player]++;
     x01TrackTurn(player, 0, 3); // V18.6 Patch-6: BUST = 0 Pts (PDC-Standard), 3 Darts
     x01RecordTurn();
-    x01State.dartCount=0;x01State.turn=x01NextTurn();
-    x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
-    x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
-    x01UpdateCheckoutChance();
+    x01Weiter();
     flashFeedback(false);
     // V20.2: Bust aus Doppel-Bereich (Rest war ≤50) → Doppel-Versuche abfragen (kein Treffer), dann rendern
     x01DoubleCheckThen(player, false, ()=>{ x01Render(); });
@@ -4223,10 +4184,7 @@ function x01ProcessThrow(mult,num,points,type){
       x01State.turnsPlayed[player]++;
       x01TrackTurn(player,0,3);
       x01RecordTurn();
-      x01State.dartCount=0;x01State.turn=x01NextTurn();
-      x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
-      x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
-      x01UpdateCheckoutChance();
+      x01Weiter();
       flashFeedback(false);x01Render();return;
     }
   }
@@ -4243,14 +4201,16 @@ function x01ProcessThrow(mult,num,points,type){
 
   if(newScore===0){
     // Win: track checkout (nur 1x pro Turn, nur wenn Checkout-Chance bestand)
-    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && player===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(player)){
       gameStats.x01.checkoutAttempts++;
       gameStats.x01.checkoutHits++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1; x01State.matchCoHit=(x01State.matchCoHit||0)+1;
     }
     x01CountGame(player);
-    gameStats.x01.totalPoints+=x01State.currentTurnPoints;
-    gameStats.x01.totalDarts+=x01State.currentTurnDarts;
+    if(!x01State.isTeamMode||x01Mine(player)){
+      gameStats.x01.totalPoints+=x01State.currentTurnPoints;
+      gameStats.x01.totalDarts+=x01State.currentTurnDarts;
+    }
     saveStats();
     // V18.6: lastTakes für Sieger
     x01State.lastTakes[player]={pts:x01State.currentTurnPoints, rest:0, bust:false, checkout:true};
@@ -4264,11 +4224,7 @@ function x01ProcessThrow(mult,num,points,type){
     // V20.2: bei Rest ≤50 erst Doppel-Versuche abfragen (Treffer = der Sieg-Doppel), dann Leg abschließen
     x01DoubleCheckThen(player, true, ()=>{
       x01CommitLeg(player);                   // V19.30 — Leg-Statistik festschreiben
-      matchLegWon(player,{
-        names:x01State.names,
-        nextLeg:()=>{if(onlineState.active)onlineCancel();x01State.legStarter=1-(x01State.legStarter||0);x01Init(x01State.startScore);},
-        onMatchWin:(w)=>x01Finalize(w)
-      });
+      x01MatchLeg(player);
     });
     return;
   }
@@ -4276,7 +4232,7 @@ function x01ProcessThrow(mult,num,points,type){
 
   x01State.dartCount++;
   if(x01State.dartCount>=3){
-    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && player===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(player)){
       gameStats.x01.checkoutAttempts++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1;
     }
@@ -4286,10 +4242,7 @@ function x01ProcessThrow(mult,num,points,type){
     x01State.turnsPlayed[player]++;
     x01TrackTurn(player, x01State.currentTurnPoints, 3); // V18.6 Patch-6: 3-Dart-Aufnahme normal
     x01RecordTurn();
-    x01State.dartCount=0;x01State.turn=x01NextTurn();
-    x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
-    x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
-    x01UpdateCheckoutChance();
+    x01Weiter();
     // V20.2: Turn endete mit Doppel-Chance (Rest war ≤50) → Doppel-Versuche abfragen (kein Treffer), dann rendern
     x01DoubleCheckThen(player, false, ()=>{ x01Render(); });
     return;
@@ -4304,7 +4257,7 @@ function x01NextTurn(){
   return t;
 }
 function x01RecordTurn(){
-  if(x01State.turn !== getMyPosition(x01State)){ return; }   // V19.30 BUG-4: nur eigene Aufnahmen
+  if(!x01Mine(x01State.turn)){ return; }   // V19.30 BUG-4: nur eigene Aufnahmen
   const tp=x01State.currentTurnPoints;
   gameStats.x01.totalPoints+=tp;
   gameStats.x01.totalDarts+=3;
@@ -5537,32 +5490,6 @@ function tournamentDelete(id){
 
 let activeTournament = null;
 let tournamentViewState = { id:null, zoom:1 };
-
-// ═══════════════════════════════════════════════════════════════════════════
-// V20.1 — TEAM-MODUS
-// ═══════════════════════════════════════════════════════════════════════════
-const TEAM_SCORE_MODES = ['shared', 'individual', 'rotating'];
-
-function teamNew(name, members){
-  return {
-    id: 'T' + Date.now() + '_' + Math.floor(Math.random()*9999),
-    name: name || 'Team',
-    members: members,
-    teamScoreMode: null
-  };
-}
-
-function participantTeam(team){
-  return {
-    id: team.id,
-    name: team.name,
-    isBot: false,
-    isTeam: true,
-    members: team.members,
-    teamScoreMode: team.teamScoreMode,
-    lives: 1
-  };
-}
 
 // ── Bracket-Engine ─────────────────────────────────────────────────────────
 function tShuffle(list){
@@ -8194,6 +8121,7 @@ function matchInit(){
     const n = x01State.playerCount || (x01State.names && x01State.names.length) || 2;
     x01State.matchPoints = new Array(n).fill(0);
     x01State.matchDarts  = new Array(n).fill(0);
+    if(x01State.isTeamMode){ x01State.matchPointsM=x01State.players.map(()=>0); x01State.matchDartsM=x01State.players.map(()=>0); }
     x01State.matchF9Pts = 0; x01State.matchF9Darts = 0;   // V19.30 — Match-First-9 reset
     // V20.2: Match-scoped Statistik-Akkus fürs Ergebnis-Modal zurücksetzen (neuer Match)
     x01State.matchBands = {}; x01State.match180 = 0;
@@ -8211,6 +8139,9 @@ function matchInit(){
   }
 }
 
+// V20.3.6: Spielstand für zwei oder mehr Seiten (3–4 Teams)
+function matchStand(n,a){ return n.length>2?n.map((x,i)=>x+' '+(a[i]||0)).join(' · '):n[0]+' '+a[0]+' : '+a[1]+' '+n[1]; }
+function matchKurz(n,a,t){ return Array.from({length:Math.max(2,n)},(_,i)=>a[i]||0).join(t||' : '); }
 // Rendert Match-Score in ein Element (unsichtbar wenn 'single')
 function matchScoreRender(elId,names){
   const el=document.getElementById(elId);
@@ -8221,12 +8152,12 @@ function matchScoreRender(elId,names){
     ?'BO '+(matchConfig.legsFirstTo*2-1)
     :'FT '+matchConfig.legsFirstTo;
   if(matchConfig.mode==='legs'){
-    el.innerHTML=names[0]+': '+matchState.legsWon[0]+' | '+names[1]+': '+matchState.legsWon[1]+' Legs ['+disp+']';
+    el.innerHTML=(names.length>2?matchKurz(names.length,matchState.legsWon):names.map((x,i)=>escapeHtml(x)+': '+matchState.legsWon[i]).join(' | '))+' Legs ['+disp+']';
   } else {
     const sd=matchConfig.setsDisplayAs||'firstto';
     const sDisp=sd==='bestof'?'BO '+(matchConfig.setsFirstTo*2-1)+' Sets':'FT '+matchConfig.setsFirstTo+' Sets';
-    el.innerHTML='Sets: '+names[0]+' '+matchState.setsWon[0]+' : '+matchState.setsWon[1]+' '+names[1]
-      +' | Legs/Satz: '+matchState.legsWon[0]+':'+matchState.legsWon[1]+' ['+disp+', '+sDisp+']';
+    el.innerHTML='Sets: '+(names.length>2?matchKurz(names.length,matchState.setsWon):escapeHtml(matchStand(names,matchState.setsWon)))
+      +' | Legs/Satz: '+matchKurz(names.length,matchState.legsWon,':')+' ['+disp+', '+sDisp+']';
   }
 }
 
@@ -8246,12 +8177,12 @@ function matchLegWon(winnerIdx,gameCtx){
     return;
   }
 
-  matchState.legsWon[winnerIdx]++;
+  matchState.legsWon[winnerIdx]=(matchState.legsWon[winnerIdx]||0)+1;
   let isSetWin=false,isMatchWin=false;
 
   if(matchConfig.mode==='sets'){
     if(matchState.legsWon[winnerIdx]>=matchConfig.legsFirstTo){
-      matchState.setsWon[winnerIdx]++;
+      matchState.setsWon[winnerIdx]=(matchState.setsWon[winnerIdx]||0)+1;
       matchState.legsWon=[0,0];
       isSetWin=true;
       if(matchState.setsWon[winnerIdx]>=matchConfig.setsFirstTo) isMatchWin=true;
@@ -8267,8 +8198,8 @@ function matchLegWon(winnerIdx,gameCtx){
     // V18.7: Match-Ende-Hook (vor matchInit/nextLeg, sonst sind matchPoints schon reset)
     if(typeof gameCtx.onMatchWin === 'function') gameCtx.onMatchWin(winnerIdx);
     let scoreStr=matchConfig.mode==='sets'
-      ?'Sets: '+n[0]+' '+matchState.setsWon[0]+' : '+matchState.setsWon[1]+' '+n[1]
-      :'Legs: '+n[0]+' '+matchState.legsWon[0]+' : '+matchState.legsWon[1]+' '+n[1];
+      ?'Sets: '+matchStand(n,matchState.setsWon)
+      :'Legs: '+matchStand(n,matchState.legsWon);
     showGameEnd('🏆 '+w+' gewinnt das Match!',scoreStr,
       ()=>{if(inTurnier){tournamentScreenOpen();return;}matchInit();gameCtx.nextLeg();},
       ()=>inTurnier?tournamentScreenOpen():show('start')
@@ -8280,14 +8211,14 @@ function matchLegWon(winnerIdx,gameCtx){
   let title,msg;
   if(isSetWin){
     title=w+' gewinnt Satz '+matchState.setsWon[winnerIdx]+'!';
-    msg='Sets: '+n[0]+' '+matchState.setsWon[0]+' : '+matchState.setsWon[1]+' '+n[1];
+    msg='Sets: '+matchStand(n,matchState.setsWon);
   } else {
-    const legNum=matchState.legsWon[0]+matchState.legsWon[1];
+    const legNum=matchState.legsWon.reduce((a,b)=>a+(b||0),0);
     title=w+' gewinnt Leg '+legNum+'!';
     msg=matchConfig.mode==='sets'
-      ?'Legs im Satz: '+n[0]+' '+matchState.legsWon[0]+' : '+matchState.legsWon[1]+' '+n[1]
-       +'\nSets: '+matchState.setsWon[0]+' : '+matchState.setsWon[1]
-      :'Legs: '+n[0]+' '+matchState.legsWon[0]+' : '+matchState.legsWon[1]+' '+n[1];
+      ?'Legs im Satz: '+matchStand(n,matchState.legsWon)
+       +'\nSets: '+matchKurz(n.length,matchState.setsWon)
+      :'Legs: '+matchStand(n,matchState.legsWon);
   }
   const modal=document.getElementById('legWonModal');
   document.getElementById('legWonTitle').innerText=title;
@@ -8735,7 +8666,7 @@ function x01ProcessNumpad(totalPts){
   // Helper: nach Win-Bestätigung (Pfeil-Counter bekannt)
   const _finishCheckout = (dartsUsed) => {
     x01State.scores[p]=0;
-    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && p===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(p)){
       gameStats.x01.checkoutAttempts++;
       gameStats.x01.checkoutHits++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1; x01State.matchCoHit=(x01State.matchCoHit||0)+1;
@@ -8743,8 +8674,10 @@ function x01ProcessNumpad(totalPts){
     x01State.currentTurnPoints+=totalPts;
     x01State.currentTurnDarts=dartsUsed;
     x01CountGame(p);
-    gameStats.x01.totalPoints+=totalPts;
-    gameStats.x01.totalDarts+=dartsUsed;
+    if(!x01State.isTeamMode||x01Mine(p)){
+      gameStats.x01.totalPoints+=totalPts;
+      gameStats.x01.totalDarts+=dartsUsed;
+    }
     saveStats();
     x01State.lastTakes[p]={pts:totalPts, rest:0, bust:false, checkout:true, dartsUsed};
     x01State.turnTotals[p] += totalPts;
@@ -8756,21 +8689,13 @@ function x01ProcessNumpad(totalPts){
     flashFeedback(true);
     x01Render();
     x01CommitLeg(p);                         // V19.30 — Leg-Statistik festschreiben
-    matchLegWon(p,{
-      names:x01State.names,
-      nextLeg:()=>{if(onlineState.active)onlineCancel();x01State.legStarter=1-(x01State.legStarter||0);x01Init(x01State.startScore);},
-      onMatchWin:(w)=>x01Finalize(w)
-    });
+    x01MatchLeg(p);
   };
 
   // Helper: gemeinsamer Turn-Abschluss bei Nicht-Win (Bust/Normal)
   const _endTurn = () => {
     x01RecordTurn();
-    x01State.dartCount=0;
-    x01State.turn=x01NextTurn();
-    x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
-    x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
-    x01UpdateCheckoutChance();
+    x01Weiter();
     x01Render();
   };
 
@@ -8806,7 +8731,7 @@ function x01ProcessNumpad(totalPts){
     flashFeedback(false);
     x01State.lastTakes[p]={pts:totalPts, rest:scoreBefore, bust:true, checkout:false};
     x01State.turnsPlayed[p]++;
-    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && p===getMyPosition(x01State)){
+    if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(p)){
       gameStats.x01.checkoutAttempts++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1;
     }
@@ -8821,7 +8746,7 @@ function x01ProcessNumpad(totalPts){
   x01State.lastTakes[p]={pts:totalPts, rest:newScore, bust:false, checkout:false};
   x01State.turnTotals[p] += totalPts;
   x01State.turnsPlayed[p]++;
-  if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && p===getMyPosition(x01State)){
+  if(x01State.outMode!=='single' && x01State.turnHadCheckoutChance && x01Mine(p)){
     gameStats.x01.checkoutAttempts++;
     x01State.matchCoAtt=(x01State.matchCoAtt||0)+1;
   }
@@ -10742,16 +10667,16 @@ function leitTabs(tabs,cur,fn){
 }
 // Sammel-Eingabe: ein Name pro Zeile. Die letzte Liste kommt nur auf Knopfdruck zurück.
 const LEIT_LISTE_KEY='dartsKratzerListe';
-function leitListeHtml(id,wert,onInput,laden){
-  return '<textarea class="k-area" id="'+id+'" placeholder="Tom&#10;Lisa&#10;…" oninput="'+onInput+'(this.value)">'+escapeHtml(wert)+'</textarea><div class="k-note" id="'+id+'Info"></div>'
-    +(setupLoad(LEIT_LISTE_KEY,{}).namen?'<button class="btn-action btn-action--neutral" id="'+id+'Laden" onclick="'+laden+'()">Liste vom letzten Mal laden</button>':'');
+function leitListeHtml(id,wert,onInput,laden,platzhalter,gemerkt){
+  return '<textarea class="k-area" id="'+id+'" placeholder="'+(platzhalter||'Tom&#10;Lisa&#10;…')+'" oninput="'+onInput+'(this.value)">'+escapeHtml(wert)+'</textarea><div class="k-note" id="'+id+'Info"></div>'
+    +((platzhalter?gemerkt:setupLoad(LEIT_LISTE_KEY,{}).namen)?'<button class="btn-action btn-action--neutral" id="'+id+'Laden" onclick="'+laden+'()">Liste vom letzten Mal laden</button>':'');
 }
 function leitListeNamen(text){ return text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }
 function leitDoppelte(names){ const low=names.map(x=>x.toLowerCase()); return [...new Set(names.filter((x,i)=>low.indexOf(low[i])!==i))]; }
 function leitListeInfo(names){ const d=leitDoppelte(names); return (names.length===1?'1 Name':names.length+' Namen')+(names.length>64?' — höchstens 64':'')+(d.length?' — doppelt: '+d.join(', '):''); }
 // Sichtbare Ziehung: Namen wirbeln, das Ergebnis steht schon fest und ist gespeichert
 function leitZiehung(sel,names,fertig){
-  let n=0; const roll=()=>document.querySelectorAll(sel).forEach(e=>{ e.textContent=names[Math.floor(Math.random()*names.length)]; });
+  let n=0; const roll=()=>document.querySelectorAll(sel).forEach(e=>{ const l=typeof names==='function'?names(e):names; e.textContent=l[Math.floor(Math.random()*l.length)]; });
   roll(); return setInterval(()=>{ if(++n>=14) fertig(); else roll(); },90);
 }
 // Aushang für Fernseher/Beamer: größte Schrift, mit der alles auf den Bildschirm passt. html() liefert den Inhalt, nach(el) füllt den Rest.
@@ -11355,7 +11280,7 @@ function tournamentSetupOpen(){
   // V20.2.5 (#065 B1.3): laufendes Turnier nach Reload/Menü wieder erreichbar
   const running=tournamentLoadActive();
   if(running&&running.state==='active'){
-    _showAppModal({icon:'🏆',title:'Turnier läuft noch',body:running.name+' ('+running.participants.length+' Spieler) fortsetzen?',
+    _showAppModal({icon:'🏆',title:'Turnier läuft noch',body:running.name+' ('+tTeilnehmerText(running)+') fortsetzen?',
       buttons:[{label:'Neues Turnier',value:false,primary:false},{label:'Fortsetzen',value:true,primary:true}]
     }).then(go=>{ if(!go){ tournamentSetupNew(); return; } activeTournament=running; tTab='spiele'; tournamentScreenOpen(); });
     return;
@@ -11368,6 +11293,7 @@ function tournamentSetupNew(){
   tSetup={modus:s.modus||null,cfgs:s.cfgs||{},form:s.form||null,fmt:s.fmt||{kind:'bestOfLegs',n:3,legsPerSet:3},eingabe:s.eingabe||'felder',count:s.count||4,
     names:[(me&&me.name)||''],liste:'',groupBy:s.groupBy||'size',groupSize:s.groupSize||4,groupCount:s.groupCount||4,advance:s.advance||2,bestThirds:!!s.bestThirds,koType:s.koType||'ko',
     doubleRound:!!s.doubleRound,automaten:s.automaten||1,capture:s.capture||'wahl',seeding:s.seeding||'random',starterRule:s.starterRule||'ausbullen',
+    art:s.art||'solo',teamSize:s.teamSize||2,teamLogik:s.teamLogik||null,teamBildung:s.teamBildung||'losen',teamListe:'',
     ab:s.ab||'',abFmt:s.abFmt||{kind:'bestOfLegs',n:5,legsPerSet:3},abCfg:s.abCfg||null,name:'Turnier '+new Date().toLocaleDateString('de-DE'),mehr:false};
   show('tournamentSetup'); tSetupRender();
 }
@@ -11407,12 +11333,13 @@ function tListeLaden(){ const l=setupLoad(LEIT_LISTE_KEY,{}).namen; if(Array.isA
 function tGruppenPlan(n){ const c=tSetup, g=tGroupCount(n,c.groupBy,c.groupBy==='count'?c.groupCount:c.groupSize); return tGroupSizes(n,g); }
 // Alles, was von der Teilnehmerzahl abhängt, ohne die Eingabefelder neu zu bauen
 function tSetupNote(){
-  const c=tSetup, $=id=>document.getElementById(id), names=tSetupNamen(), n=names.length;
-  if($('tListeInfo')) $('tListeInfo').textContent=leitListeInfo(names);
+  const c=tSetup, $=id=>document.getElementById(id), team=tSetupIstTeam(), n=tSetupAnzahl();
+  if($('tListeInfo')) $('tListeInfo').textContent=team?tTeamInfoText():leitListeInfo(tSetupNamen());
+  if($('tTeamListeInfo')) $('tTeamListeInfo').textContent=tTeamInfoText();
   if($('tAutoInfo')) $('tAutoInfo').textContent=c.automaten===1?'Ein Spiel nach dem anderen.':'Bis zu '+c.automaten+' Spiele gleichzeitig.';
   const el=$('tPlanInfo'); if(!el) return;
-  if(c.form==='liga') el.textContent=n<2?'':(n*(n-1)/2*(c.doubleRound?2:1))+' Spiele bei '+n+' Teilnehmern.';
-  else if(n<6) el.textContent='Braucht mindestens 6 Teilnehmer.';
+  if(c.form==='liga') el.textContent=n<2?'':(n*(n-1)/2*(c.doubleRound?2:1))+' Spiele bei '+n+(team?' Teams.':' Teilnehmern.');
+  else if(n<6) el.textContent='Braucht mindestens 6 '+(team?'Teams.':'Teilnehmer.');
   else {
     const s=tGruppenPlan(n), adv=Math.min(c.advance,Math.min(...s)), extra=c.bestThirds?tThirds(s,adv):0, w=s.length*adv+extra, frei=bracketOrder(w).length-w;
     el.textContent=s.length+' Gruppen ('+[...new Set(s)].map(k=>s.filter(x=>x===k).length+'× '+k).join(', ')+'). '+w+' kommen weiter'+(extra?', davon '+extra+(extra===1?' bester ':' beste ')+(adv+1)+'.':'')
@@ -11422,7 +11349,9 @@ function tSetupNote(){
 function tSetupRender(){
   const c=tSetup, set=k=>v=>"tSet('"+k+"',"+(typeof v==='string'?"'"+v+"'":v)+')', card=(t,h)=>'<div class="card"><div class="k-lbl">'+t+'</div>'+h+'</div>';
   const mod=[['x01','X01'],['cricket','Cricket'],['elimination','Elimination'],['highscore','Highscore'],['splitscore','Splitscore'],['phoenixSplit','Phoenix Split']];
-  let h=card('Modus',kBtns(mod,c.modus,set('modus'),'k-modes')+(T_MODUS_OPTIONS[c.modus]?modusOptsHtml(T_MODUS_OPTIONS[c.modus],tCfg(),(fi,oi)=>'tSetOpt(0,'+fi+','+oi+')','tX01Score'):''));
+  const team=tSetupIstTeam();
+  let modi=kBtns(mod,c.modus,set('modus'),'k-modes'); if(team) modi=modi.replace(/<button (class="[^"]*" data-val="(?!x01")[^"]*")/g,'<button disabled $1')+'<div class="k-note">Team gibt es bisher nur für X01.</div>';
+  let h=card('Modus',modi+(T_MODUS_OPTIONS[c.modus]?modusOptsHtml(T_MODUS_OPTIONS[c.modus],tCfg(),(fi,oi)=>'tSetOpt(0,'+fi+','+oi+')','tX01Score'):''));
   if(c.modus){
     let f=kBtns(Object.entries(BRACKET_LABELS),c.form,set('form'),'k-modes')+'<div class="k-note">'+(T_HINT[c.form]||'Bitte wählen.')+'</div>';
     if(c.form==='liga') f+='<div class="k-lbl">Hin- und Rückrunde</div>'+kBtns([[false,'Nein'],[true,'Ja']],c.doubleRound,set('doubleRound'))+'<div class="k-note" id="tPlanInfo"></div>';
@@ -11436,8 +11365,10 @@ function tSetupRender(){
   if(c.modus&&c.form){
     h+=card('Match-Format',tFmtHtml('fmt'));
     const liste=c.eingabe==='liste';
-    let p=kBtns([['felder','Einzeln'],['liste','Liste einfügen']],c.eingabe,v=>"tSetEingabe('"+v+"')");
-    if(liste) p+='<div class="k-note">2 bis 64 Teilnehmer, ein Name pro Zeile</div>'+leitListeHtml('tListe',c.liste,'tListeInput','tListeLaden');
+    let p=kBtns([['solo','Einzel'],['team','Teams']],team?'team':'solo',v=>"tSetArt('"+v+"')");
+    if(c.modus!=='x01') p=p.replace('data-val="team"','disabled data-val="team"')+'<div class="k-note">Team gibt es bisher nur für X01.</div>';
+    p+='<div class="t-gap"></div>'+(team?tTeamSetupHtml():kBtns([['felder','Einzeln'],['liste','Liste einfügen']],c.eingabe,v=>"tSetEingabe('"+v+"')"));
+    if(team){} else if(liste) p+='<div class="k-note">2 bis 64 Teilnehmer, ein Name pro Zeile</div>'+leitListeHtml('tListe',c.liste,'tListeInput','tListeLaden');
     else {
       p+='<div class="k-step t-gap"><button class="btn-toggle btn-toggle--off" onclick="tSetCount(tSetup.count-1)">−</button><input type="number" id="tPlayerCount" min="2" max="64" value="'+c.count+'" onchange="tSetCount(parseInt(this.value))"><button class="btn-toggle btn-toggle--off" onclick="tSetCount(tSetup.count+1)">+</button></div>';
       for(let i=0;i<c.count;i++) p+='<input class="input-name" type="text" id="tP_'+i+'" placeholder="Spieler '+(i+1)+'" value="'+escapeHtml(c.names[i]||'')+'" oninput="tSetup.names['+i+']=this.value">';
@@ -11446,12 +11377,13 @@ function tSetupRender(){
     const T=(list,k)=>(list.find(x=>x[0]===c[k])||list[0])[1];
     const cap=[['app','App zählt mit'],['eintragen','Nur Ergebnis eintragen'],['wahl','Je Spiel wählen']], seed=[['random','Zufällig'],['manual','Reihenfolge der Liste']].concat(c.form==='gruppenKo'?[['koepfe','Gruppenköpfe']]:[]),
       start=[['ausbullen','Ausbullen'],['setzung','Setzung'],['zufall','Zufällig']], ko=c.form!=='liga';
+    const losen=team&&c.teamBildung==='losen';                    // ausgeloste Teams haben keine Reihenfolge
     if(!seed.some(x=>x[0]===c.seeding)) c.seeding='random';
     h+='<button class="expandable-trigger'+(c.mehr?' is-open':'')+'" id="tMehr" onclick="tSet(\'mehr\',!tSetup.mehr)"><span>Mehr<span class="t-kurz">'+(c.automaten===1?'1 Automat':c.automaten+' Automaten')+' · '+T(cap,'capture')+' · Anwurf: '+T(start,'starterRule')+(ko&&c.ab?' · '+(c.ab==='final'?'Finale':'Halbfinale')+' anders':'')+'</span></span><span class="expand-arrow">&#9660;</span></button>';
     if(c.mehr){
       h+=card('Automaten',leitStep('t_automaten',c.automaten,"tSet('automaten',"+Math.max(1,c.automaten-1)+')',"tSet('automaten',"+Math.min(16,c.automaten+1)+')')+'<div class="k-note" id="tAutoInfo"></div>')
         +card('Ergebnisse',kBtns(cap,c.capture,set('capture'),'t-stapel'))
-        +card('Setzung',kBtns(seed,c.seeding,set('seeding'),'t-stapel')+'<div class="k-note">'+({random:'Alle werden ausgelost.',manual:'Der Erste der Liste ist am höchsten gesetzt.',koepfe:'Die Ersten der Liste kommen in verschiedene Gruppen, der Rest wird gelost.'})[c.seeding]+'</div>')
+        +(losen?'':card('Setzung',kBtns(seed,c.seeding,set('seeding'),'t-stapel')+'<div class="k-note">'+({random:'Alle werden ausgelost.',manual:'Der Erste der Liste ist am höchsten gesetzt.',koepfe:'Die Ersten der Liste kommen in verschiedene Gruppen, der Rest wird gelost.'})[c.seeding]+'</div>'))
         +card('Anwurf im ersten Leg',kBtns(start,c.starterRule,set('starterRule'))+'<div class="k-note">'+({ausbullen:'Die App fragt vor dem Spiel, wer beginnt.',setzung:'Der besser Gesetzte beginnt.',zufall:'Die App lost aus.'})[c.starterRule]+' Danach beginnen die Legs abwechselnd.</div>');
       if(ko) h+=card('Eigenes Format ab',kBtns([['','Aus'],['semi','Halbfinale'],['final','Finale']],c.ab,set('ab'))
         +(c.ab?'<div class="t-gap"></div>'+tFmtHtml('abFmt')+(c.modus==='x01'?modusOptsHtml(T_MODUS_OPTIONS.x01,tAbCfg(),(fi,oi)=>'tSetOpt(1,'+fi+','+oi+')','tAbScore'):''):''));
@@ -11462,26 +11394,141 @@ function tSetupRender(){
   document.getElementById('tSetupBody').innerHTML=h;
   tSetupNote();
 }
-function tournamentStart(){
+async function tournamentStart(){
   const c=tSetup;
   if(!c.modus){ toastWarn('Bitte Modus wählen'); return; }
   if(!c.form){ toastWarn('Bitte Turnierform wählen'); return; }
-  const names=tSetupNamen(), n=names.length, d=leitDoppelte(names);
+  const team=tSetupIstTeam(), teams=team?await tTeamsAusSetup():null;
+  if(team&&(!teams||tSetup!==c||!document.getElementById('tournamentSetup').classList.contains('active'))) return;
+  const names=team?teams.map(x=>x.name):tSetupNamen(), n=names.length, d=team?[]:leitDoppelte(names);
   if(n<2){ toastWarn('Bitte mindestens 2 Namen eintragen'); return; }
   if(n>64){ toastWarn('Höchstens 64 Teilnehmer, es sind '+n); return; }
   if(d.length){ toastWarn('Name doppelt: '+d.join(', ')); return; }
   if(names.some(isBot)){ toastWarn('„Bot“ ist als Spielername reserviert'); return; }
-  if(c.form==='gruppenKo'&&n<6){ toastWarn('Gruppen → KO braucht mindestens 6 Teilnehmer'); return; }
+  if(c.form==='gruppenKo'&&n<6){ toastWarn('Gruppen → KO braucht mindestens 6 '+(team?'Teams':'Teilnehmer')); return; }
   const cp=x=>JSON.parse(JSON.stringify(x)), ko=c.form!=='liga', sizes=c.form==='gruppenKo'?tGruppenPlan(n):[];
-  if(c.eingabe==='liste') setupSave(LEIT_LISTE_KEY,{namen:names});
-  const {names:_n,liste:_l,name:_t,mehr:_m,...merken}=c; setupSave(T_SETUP_KEY,merken);
+  if(!team&&c.eingabe==='liste') setupSave(LEIT_LISTE_KEY,{namen:names});
+  const {names:_n,liste:_l,teamListe:_tl,name:_t,mehr:_m,...merken}=c, losen=team&&c.teamBildung==='losen'; setupSave(T_SETUP_KEY,merken);
   const t=tournamentNew({form:c.form,modus:c.modus,modusConfig:cp(tCfg()),matchFormat:cp(c.fmt),
     formatOverride:ko&&c.ab?{ab:c.ab,matchFormat:cp(c.abFmt),modusConfig:c.modus==='x01'?cp(tAbCfg()):null}:null,
-    participants:names.map((name,i)=>({id:'P'+i,name,type:'solo',members:null})),
-    seeding:c.seeding,automaten:c.automaten,capture:c.capture,starterRule:c.starterRule,doubleRound:c.form==='liga'&&c.doubleRound,
+    participants:team?tTeamListe(teams):names.map((name,i)=>({id:'P'+i,name,type:'solo',members:null})),
+    ...(team?{teamScoreMode:c.teamLogik,teamSize:c.teamSize,teamBildung:c.teamBildung}:{}),
+    seeding:losen?'random':c.seeding,automaten:c.automaten,capture:c.capture,starterRule:c.starterRule,doubleRound:c.form==='liga'&&c.doubleRound,
     groupCount:sizes.length,advance:sizes.length?Math.min(c.advance,...sizes):c.advance,bestThirds:c.bestThirds,koType:c.koType});
   if(c.name.trim()) t.name=c.name.trim();
-  tDrawStart(t); activeTournament=t; tTab='spiele'; tournamentSave(t); tournamentScreenOpen();
+  tDrawStart(t); activeTournament=t; tTab=losen?'teams':'spiele'; tournamentSave(t); tournamentScreenOpen();
+}
+
+// ── V20.3.6 (#073): TEAMS IM TURNIER ────────────────────────────────────────
+// Ein Team ist ein Teilnehmer {id,name,type:'team',members:[{name,profileRef}]}. Jeder Name darf nur in einem Team stehen,
+// damit ist auch jedes Mitglied höchstens an einem Automaten.
+const T_TEAMLISTE_KEY='dartsTeamListe';
+function tIstTeam(t){ return t.participants[0]&&t.participants[0].type==='team'; }
+function tMitglieder(t,id){ const p=t.participants.find(x=>x.id===id); return p&&p.members?p.members.map(m=>m.name):[]; }
+function tTeilnehmerText(t){ return t.participants.length+(tIstTeam(t)?' Teams':' Teilnehmer'); }
+// Name mit Mitgliedern: am Laptop beim Überfahren, sonst beim Antippen
+function tNm(t,id){
+  const n=escapeHtml(tName(t,id)), m=tMitglieder(t,id); if(!m.length) return n;
+  return '<span class="t-team" title="'+escapeHtml(m.join(', '))+'" onclick="event.stopPropagation();tTeamInfo(\''+id+'\')">'+n+'</span>';
+}
+function tTeamInfo(id){ const t=activeTournament; return showInfo(tMitglieder(t,id).join(', '),tName(t,id)); }
+// Teamname aus den Vornamen; kommt ein Vorname im Turnier mehrfach vor, steht dort der ganze Name
+function tTeamName(m,alle){
+  const v=x=>x.split(/\s+/)[0], l=x=>v(x).toLowerCase(), k=m.map(x=>alle.filter(y=>l(y)===l(x)).length>1?x:v(x));
+  return k.length<2?k[0]:k.slice(0,-1).join(', ')+' & '+k[k.length-1];
+}
+function tTeamListe(teams){
+  const profil=n=>(profilesData.profiles.find(p=>p.name===n)||{}).id||null;
+  return teams.map((x,i)=>({id:'P'+i,name:x.name,type:'team',members:x.members.map(n=>({name:n,profileRef:profil(n)}))}));
+}
+// Blind-Doppel: lose Namen mischen, verteilen. Geht es nicht auf, haben die letzten Teams ein Mitglied weniger (nur nach Rückfrage).
+function tTeamsLosen(namen,g){
+  const a=tShuffle(namen), n=Math.ceil(a.length/g), out=Array.from({length:n},()=>[]);
+  a.forEach((x,i)=>out[i%n].push(x));
+  return out.map(m=>({name:tTeamName(m,namen),members:m}));
+}
+function tTeamsNeu(){
+  const t=activeTournament; if(t.results.length||t.calls.length||t.teamBildung!=='losen') return;
+  t.participants=tTeamListe(tTeamsLosen(t.participants.flatMap(p=>p.members.map(m=>m.name)),t.teamSize));
+  tDrawStart(t); t.fresh=true; tTab='teams'; tBaumNeu=true; tCommit(t);
+}
+async function tTeamUmbenennen(id){
+  const t=activeTournament, p=t.participants.find(x=>x.id===id), n=((await showPrompt('Neuer Name für '+p.name+':',p.name,'Team'))||'').trim();
+  if(!n||n===p.name||activeTournament!==t) return;
+  if(isBot(n)||t.participants.some(x=>x!==p&&x.name.toLowerCase()===n.toLowerCase())){ toastWarn('Diesen Namen gibt es schon'); return; }
+  p.name=n.slice(0,40); tCommit(t);
+}
+function tTeamsHtml(t){
+  return t.participants.map(p=>'<div class="k-hist t-erg" data-team="'+p.id+'"><div><b'+(t.fresh?' class="t-zieh"':'')+'>'+escapeHtml(p.name)+'</b><div>'+p.members.map(m=>'<span'+(t.fresh?' class="t-zieh t-mitglied"':'')+'>'+escapeHtml(m.name)+'</span>').join(', ')+'</div></div>'
+    +(t.fresh?'':'<button class="btn-toggle btn-toggle--off" onclick="tTeamUmbenennen(\''+p.id+'\')">Umbenennen</button>')+'</div>').join('');
+}
+// ── Setup: eine Zeile je Team, „Teamname: Tom, Lisa“ oder nur „Tom, Lisa“
+function tTeamZeilen(text){
+  const roh=leitListeNamen(text).map(z=>{ const i=z.indexOf(':'), m=(i<0?z:z.slice(i+1)).split(',').map(x=>x.trim()).filter(Boolean); return {name:i<0?'':z.slice(0,i).trim(),members:m}; });
+  const alle=roh.flatMap(x=>x.members); roh.forEach(x=>{ if(!x.name) x.name=x.members.length?tTeamName(x.members,alle):'?'; });
+  return roh;
+}
+function tTeamFehler(z,g){
+  const leer=z.find(x=>!x.members.length), viel=z.find(x=>x.members.length>g), d=leitDoppelte(z.flatMap(x=>x.members)), dt=leitDoppelte(z.map(x=>x.name));
+  return leer?'„'+leer.name+'“ hat keine Mitglieder':viel?'„'+viel.name+'“ hat '+viel.members.length+' Mitglieder, erlaubt sind '+g:d.length?'In zwei Teams: '+d.join(', '):dt.length?'Teamname doppelt: '+dt.join(', '):'';
+}
+function tSetupIstTeam(){ return tSetup.art==='team'&&tSetup.modus==='x01'; }
+function tSetupAnzahl(){
+  const c=tSetup; if(!tSetupIstTeam()) return tSetupNamen().length;
+  return c.teamBildung==='fest'?tTeamZeilen(c.teamListe).length:Math.ceil(leitListeNamen(c.liste).length/c.teamSize);
+}
+function tTeamInfoText(){
+  const c=tSetup, g=c.teamSize;
+  if(c.teamBildung==='fest'){ const z=tTeamZeilen(c.teamListe), f=tTeamFehler(z,g), w=z.filter(x=>x.members.length&&x.members.length<g); return (z.length===1?'1 Team':z.length+' Teams')+(z.length>64?' — höchstens 64':'')+(f?' — '+f:w.length?' — weniger als '+g+' Mitglieder: '+w.map(x=>x.name).join(', '):''); }
+  const n=leitListeNamen(c.liste), d=leitDoppelte(n), a=Math.ceil(n.length/g);
+  return (n.length===1?'1 Name':n.length+' Namen')+(n.length?' → '+(a===1?'1 Team':a+' Teams'):'')+(a>64?' — höchstens 64':'')+(n.length%g?' — geht nicht auf, die App fragt beim Start':'')+(d.length?' — doppelt: '+d.join(', '):'');
+}
+function tTeamListeInput(v){ tSetup.teamListe=v; tSetupNote(); }
+function tTeamListeLaden(){ const l=setupLoad(T_TEAMLISTE_KEY,{}).zeilen; if(Array.isArray(l)){ tSetup.teamListe=l.join('\n'); tSetupRender(); } }
+function tSetArt(v){ if(v==='team'&&tSetup.modus!=='x01') return; if(v==='team'&&!tSetup.liste) tSetup.liste=tSetup.names.map(x=>(x||'').trim()).filter(Boolean).join('\n'); tSet('art',v); }
+function tTeamSetupHtml(){
+  const c=tSetup, set=k=>v=>"tSet('"+k+"',"+(typeof v==='string'?"'"+v+"'":v)+')', fest=c.teamBildung==='fest';
+  return '<div class="k-lbl">Spieler pro Team</div>'+kBtns([[2,2],[3,3],[4,4]],c.teamSize,set('teamSize'))
+    +'<div class="k-lbl">Score-Logik</div>'+kBtns(Object.entries(X01_TEAM_LOGIK).map(([k,v])=>[k,v[0]]),c.teamLogik,set('teamLogik'))+'<div class="k-note">'+(c.teamLogik?X01_TEAM_LOGIK[c.teamLogik][1]:'Bitte wählen.')+'</div>'
+    +'<div class="k-lbl">Teams bilden</div>'+kBtns([['losen','Auslosen'],['fest','Fest eintragen']],c.teamBildung,set('teamBildung'))
+    +'<div class="k-note">'+(fest?'Eine Zeile je Team, zum Beispiel „Die Pfeile: Tom, Lisa“. Ohne Teamnamen nimmt die App die Vornamen.':'Ein Name pro Zeile. Die App lost die Teams aus.')+'</div>'
+    +(fest?leitListeHtml('tTeamListe',c.teamListe,'tTeamListeInput','tTeamListeLaden','Die Pfeile: Tom, Lisa&#10;Jana, Kalle&#10;…',setupLoad(T_TEAMLISTE_KEY,{}).zeilen)
+      :leitListeHtml('tListe',c.liste,'tListeInput','tListeLaden'));
+}
+// Teams aus dem Setup, null = abgebrochen. Eine unpassende Spielerzahl entscheidet immer die Turnierleitung.
+async function tTeamsAusSetup(){
+  const c=tSetup, g=c.teamSize, warn=x=>{ toastWarn(x); return null; };
+  if(!c.teamLogik) return warn('Bitte Score-Logik wählen');
+  if(c.teamBildung==='fest'){
+    const z=tTeamZeilen(c.teamListe), f=tTeamFehler(z,g), w=z.filter(x=>x.members.length<g);
+    if(z.length<2) return warn('Bitte mindestens 2 Teams eintragen');
+    if(z.length>64) return warn('Höchstens 64 Teams, es sind '+z.length);
+    if(f) return warn(f);
+    if(z.some(x=>isBot(x.name)||x.members.some(isBot))) return warn('„Bot“ ist als Name reserviert');
+    if(w.length&&!await _showAppModal({icon:'👥',title:'Weniger Mitglieder',body:w.map(x=>x.name+' ('+x.members.length+' statt '+g+')').join('\n')+'\nKleinere Teams werfen reihum öfter.',stack:true,buttons:[{label:'So spielen',value:true,primary:true},{label:'Namen ergänzen',value:false}]})) return null;
+    setupSave(T_TEAMLISTE_KEY,{zeilen:leitListeNamen(c.teamListe)});
+    return z;
+  }
+  let n=leitListeNamen(c.liste);
+  const d=leitDoppelte(n);
+  if(d.length) return warn('Name doppelt: '+d.join(', '));
+  if(n.some(isBot)) return warn('„Bot“ ist als Spielername reserviert');
+  if(n.length<=g) return warn('Bitte Namen für mindestens 2 Teams eintragen');
+  if(Math.ceil(n.length/g)>64) return warn('Höchstens 64 Teams');
+  while(n.length%g){
+    const r=n.length%g, teams=Math.ceil(n.length/g), fehlt=teams*g-n.length, B=[{label:'Namen ergänzen',value:'mehr',primary:true}];
+    if(fehlt<=teams) B.push({label:fehlt===1?'Ein Team spielt zu '+(g===2?'eins':g===3?'zweit':'dritt'):fehlt+' Teams spielen mit einem Mitglied weniger',value:'klein',primary:true});
+    if(n.length-r>=2*g) B.push({label:r===1?'Einen Namen streichen':r+' Namen streichen',value:'weg',primary:true});
+    const v=await _showAppModal({icon:'👥',title:n.length+' Namen gehen nicht auf',body:'Bei '+g+' Spielern pro Team '+(fehlt===1?'fehlt 1 Name':'fehlen '+fehlt+' Namen')+'. Kleinere Teams werfen reihum öfter.',stack:true,buttons:B.concat({label:'Abbrechen',value:false})});
+    if(v==='klein') break;
+    if(v==='mehr'){ const e=document.getElementById('tListe'); if(e) e.focus(); }
+    if(v!=='weg') return null;
+    const x=await _showAppModal({title:'Wen streichen?',body:r===1?'':'Noch '+r+' Namen',sections:[{breit:true,buttons:n.map((y,i)=>({label:y,value:String(i)}))}],buttons:[{label:'Abbrechen',value:false}]});
+    if(!x) return null;
+    n=n.filter((_,i)=>i!==+x); c.liste=n.join('\n'); tSetupRender();
+  }
+  setupSave(LEIT_LISTE_KEY,{namen:n});
+  return tTeamsLosen(n,g);
 }
 
 // ── V20.3.5 (#072): Leitungs-Ansicht Turnier ────────────────────────────────
@@ -11493,7 +11540,7 @@ function tLog(t){
   const l=gameStats&&gameStats.gameLog&&gameStats.gameLog.turnier;
   if(l&&l.some(e=>e.matchId===t.id)){ gameStats.gameLog.turnier=l.filter(e=>e.matchId!==t.id); saveStats(); }
   if(t.state!=='finished') return;
-  const pl=tPlaetze(t), slot=getMyPosition({names:t.participants.map(p=>p.name)}), me=slot>=0?pl.find(x=>x.id===t.participants[slot].id):null;
+  const pl=tPlaetze(t), ich=(getActiveProfile()||{}).name, slot=tIstTeam(t)?t.participants.findIndex(p=>p.members.some(m=>m.name===ich)):getMyPosition({names:t.participants.map(p=>p.name)}), me=slot>=0?pl.find(x=>x.id===t.participants[slot].id):null;
   gameLogAppendV2('turnier',{won:me?t.champion===me.id:null,score:me?me.platz:0,
     meta:{name:t.name,form:t.form,modus:t.modus,teilnehmer:t.participants.length,automaten:t.automaten,sieger:t.champion?tName(t,t.champion):null,platz:me?me.platz:null,plaetze:pl.map(x=>({name:tName(t,x.id),platz:x.platz}))},
     playerCount:t.participants.length,mySlot:slot,matchId:t.id});
@@ -11512,7 +11559,7 @@ function tournamentClose(){ clearInterval(_tDrawTimer); show('start'); }   // sh
 
 function tModusText(cfg){ return kModeText({modus:activeTournament.modus,config:cfg}); }
 function tPlatzText(x){ return x.platz===x.bis?x.platz+'.':x.platz+'.–'+x.bis+'.'; }
-function tVs(t,m){ return escapeHtml(tName(t,m.p1Id))+' <span class="t-gegen">gegen</span> '+escapeHtml(tName(t,m.p2Id)); }
+function tVs(t,m){ return tNm(t,m.p1Id)+' <span class="t-gegen">gegen</span> '+tNm(t,m.p2Id); }
 function tBeginnt(t,m){   // Platz 0/1 des Anwerfers, null = ausbullen
   if(t.starterRule==='ausbullen') return null;
   if(t.starterRule==='zufall'){ const c=tCallOf(t,m.id); return c?c.starter:null; }
@@ -11524,8 +11571,8 @@ function tRender(){
   const $=id=>document.getElementById(id), b=kBtn, fin=t.state==='finished', g=tGroupStage(t), k=tKoStage(t), n=t.results.length;
   const koBereit=t.form==='gruppenKo'&&!k&&tGroupsDone(t), soll=k?0:t.matches.length;
   const phase=fin?(t.champion?'🏆 '+tName(t,t.champion)+' gewinnt':'Alle Spiele gespielt'):t.name;
-  $('tHead').innerHTML='<div class="k-lbl">'+(fin?escapeHtml(t.name)+' · ':'')+BRACKET_LABELS[t.form]+(t.form==='gruppenKo'?(k?' · KO-Phase':' · Gruppenphase'):'')+' · '+t.participants.length+' Teilnehmer</div><div class="k-big">'+escapeHtml(phase)+'</div>'
-    +'<div class="k-sub">'+escapeHtml(tModusText(t.modusConfig)+' · '+tFmtText(t.matchFormat))+'</div><div class="k-lbl">'+(soll?n+' von '+soll+' Spielen gespielt':n===1?'1 Spiel gespielt':n+' Spiele gespielt')+'</div>';
+  $('tHead').innerHTML='<div class="k-lbl">'+(fin?escapeHtml(t.name)+' · ':'')+BRACKET_LABELS[t.form]+(t.form==='gruppenKo'?(k?' · KO-Phase':' · Gruppenphase'):'')+' · '+tTeilnehmerText(t)+'</div><div class="k-big">'+escapeHtml(phase)+'</div>'
+    +'<div class="k-sub">'+escapeHtml(tModusText(t.modusConfig)+' · '+tFmtText(t.matchFormat)+(tIstTeam(t)?' · Team '+X01_TEAM_LOGIK[t.teamScoreMode][0]:''))+'</div><div class="k-lbl">'+(soll?n+' von '+soll+' Spielen gespielt':n===1?'1 Spiel gespielt':n+' Spiele gespielt')+'</div>';
   let a='';
   if(t.fresh) a+=b('neutral','Ziehung überspringen','tDrawDone()','tMain');
   else {
@@ -11533,19 +11580,21 @@ function tRender(){
     if(koBereit) a+=b('start','KO-Phase auslosen','tKoAuslosen()','tMain');
     const koOhne=k&&g&&!t.results.some(r=>tMatch(t,r.id).stage==='ko');
     if(!t.calls.length&&((!n&&t.seeding!=='manual')||koOhne)) a+=b('neutral','Neu auslosen','tNeuAuslosen()','tRedrawBtn');
+    if(t.teamBildung==='losen'&&!n&&!t.calls.length) a+=b('neutral','Teams neu ziehen','tTeamsNeu()','tTeamsNeuBtn');
     a+='<div class="k-two">'+(n?b('neutral',koOhne?'↩ KO-Auslosung':'↩ Letztes Ergebnis','tUndo()','tUndoBtn'):'')+b('neutral',fin?'Zum Menü':'Schließen','tournamentClose()','tEnd')+'</div>';
   }
   $('tActs').innerHTML=a+'<div class="k-wide">'+b('neutral','Aushang (Vollbild)','tAushangOpen()','tAushangBtn')+'</div>';
-  $('tTabs').innerHTML=leitTabs([['spiele',fin?'Endstand':'Spiele'],['baum',k?'Baum':'Tabelle'],['verlauf','Verlauf']],tTab,'tSetTab');
-  [['spiele','tLSpiele'],['baum','tLBaum'],['verlauf','tLVerlauf']].forEach(x=>$(x[1]).classList.toggle('is-open',tTab===x[0]));
+  $('tTabs').innerHTML=leitTabs([['spiele',fin?'Endstand':'Spiele'],['baum',k?'Baum':'Tabelle']].concat(tIstTeam(t)?[['teams','Teams']]:[],[['verlauf','Verlauf']]),tTab,'tSetTab');
+  [['spiele','tLSpiele'],['baum','tLBaum'],['teams','tLTeams'],['verlauf','tLVerlauf']].forEach(x=>$(x[1]).classList.toggle('is-open',tTab===x[0]));
   $('tLSpiele').firstElementChild.textContent=fin?'Endstand':'Spiele';
   $('tLSpiele').lastElementChild.innerHTML=t.fresh?'<div class="k-hist">Die Auslosung läuft.</div>':fin?tEndstandHtml(t):tSpieleHtml(t);
   $('tLBaum').firstElementChild.textContent=k?'Baum':'Tabelle';
   $('tBaumBox').style.display=k?'':'none';
   if(k) tBracketRender();
   $('tTabellen').innerHTML=g?(k?'<h3 class="t-zwischen">Gruppenphase</h3>':'')+'<div class="t-tabs">'+g.groups.map((_,i)=>tTabelleHtml(t,i)).join('')+'</div>':'';
+  $('tLTeams').style.display=tIstTeam(t)?'':'none'; $('tLTeams').style.order=t.fresh&&t.teamBildung==='losen'&&!t.results.length?-1:''; $('tLTeams').lastElementChild.innerHTML=tIstTeam(t)?tTeamsHtml(t):'';
   $('tLVerlauf').lastElementChild.innerHTML=tVerlaufHtml(t);
-  if(t.fresh) _tDrawTimer=leitZiehung('#tournamentScreen .t-zieh',t.participants.map(p=>p.name),tDrawDone);
+  if(t.fresh) _tDrawTimer=leitZiehung('#tournamentScreen .t-zieh',e=>e.classList.contains('t-mitglied')?t.participants.flatMap(p=>p.members.map(m=>m.name)):t.participants.map(p=>p.name),tDrawDone);
   leitAushangRender();
 }
 function tDrawDone(){ const t=activeTournament; clearInterval(_tDrawTimer); if(t&&t.fresh){ t.fresh=false; tournamentSave(t); tRender(); } }
@@ -11601,7 +11650,7 @@ async function tErgebnis(id){
   const nur=z===1?[1,0]:null;
   if(z===1||(t.capture==='eintragen'&&m.stage==='ko')) sec.push({title:z===1?'Wer hat gewonnen?':'Nur der Sieger',breit:true,buttons:[0,1].map(w=>({label:nm[w],value:{w,score:nur?(w?[0,1]:[1,0]):null}}))});
   if(z>1) [0,1].forEach(w=>sec.push({title:nm[w]+' gewinnt',buttons:Array.from({length:z},(_,l)=>({label:w?l+':'+z:z+':'+l,value:{w,score:w?[l,z]:[z,l]}}))}));
-  const v=await _showAppModal({title:korr?'Ergebnis korrigieren':'Ergebnis eintragen',body:nm.join(' gegen ')+'\n'+m.label+' · '+tFmtText(mf),sections:sec,
+  const v=await _showAppModal({title:korr?'Ergebnis korrigieren':'Ergebnis eintragen',body:nm.join(' gegen ')+'\n'+m.label+' · '+tFmtText(mf)+(tIstTeam(t)?[m.p1Id,m.p2Id].map(p=>'\n'+tName(t,p)+': '+tMitglieder(t,p).join(', ')).join(''):''),sections:sec,
     buttons:[{label:'Abbrechen',value:false}].concat(korr?[{label:'Löschen',value:'weg'}]:[])});
   const jetzt=activeTournament===t&&tMatch(t,id);
   if(!v||!jetzt||!!jetzt.winnerId!==korr||jetzt.p1Id!==m.p1Id||jetzt.p2Id!==m.p2Id) return;
@@ -11625,13 +11674,14 @@ function tNeuAuslosen(){ const t=activeTournament; if(tKoStage(t)&&tGroupStage(t
 async function tMatchMenu(id){
   const t=activeTournament, m=tMatch(t,id); if(_tZog||!m||m.auto||t.fresh) return;
   if(m.winnerId){ tErgebnis(id); return; }
-  if(!tReady(m)) return;
+  if(!tReady(m)){ const x=[m.p1Id,m.p2Id].find(p=>p&&tMitglieder(t,p).length); if(x) tTeamInfo(x); return; }
+  const mit=[m.p1Id,m.p2Id].filter(p=>tMitglieder(t,p).length).map(p=>'\n'+tName(t,p)+': '+tMitglieder(t,p).join(', ')).join('');
   const c=tCallOf(t,id), B=[];
   if(!c&&tVorschlaege(t).frei.length) B.push({label:'Aufrufen',value:'ruf',primary:true});
   if(c&&t.capture!=='eintragen') B.push({label:'In der App spielen',value:'app',primary:true});
   B.push({label:'Ergebnis eintragen',value:'erg',primary:true});
   if(c) B.push({label:'Aufruf zurück',value:'weg'});
-  const v=await _showAppModal({title:tName(t,m.p1Id)+' gegen '+tName(t,m.p2Id),body:m.label+(c?' · Automat '+c.automat:''),stack:true,buttons:B.concat({label:'Abbrechen',value:false})});
+  const v=await _showAppModal({title:tName(t,m.p1Id)+' gegen '+tName(t,m.p2Id),body:m.label+(c?' · Automat '+c.automat:'')+mit,stack:true,buttons:B.concat({label:'Abbrechen',value:false})});
   if(activeTournament!==t||!v) return;
   ({ruf:()=>tAufrufen(id),app:()=>tMatchStart(id),erg:()=>tErgebnis(id),weg:()=>tAufrufZurueck(id)})[v]();
 }
@@ -11640,7 +11690,7 @@ async function tMatchMenu(id){
 function tTabelleHtml(t,gi){
   const rows=tTabelle(t,gi), g=tGroupStage(t), liga=g.kind==='liga', avg=rows.some(x=>x.avg!=null), e=tEinheit(t.matchFormat);
   let h='<div class="t-tab" data-gruppe="'+gi+'">'+(liga?'':'<div class="k-auto-t">'+tGroupName(gi)+'</div>')+'<table><tr><th></th><th></th><th title="Spiele">Sp</th><th title="Siege : Niederlagen">S:N</th><th title="'+e+'">'+e+'</th><th title="Differenz">±</th>'+(avg?'<th title="Average, nur Anzeige">Ø</th>':'')+'<th title="Punkte">Pkt</th></tr>'
-    +rows.map(x=>'<tr'+(!liga&&x.platz<=t.advance?' class="weiter"':'')+'><td>'+x.platz+'.</td><td class="t-nm'+(t.fresh&&!tKoStage(t)?' t-zieh':'')+'">'+escapeHtml(tName(t,x.id))+'</td><td>'+x.sp+'</td><td>'+x.s+':'+x.n+'</td><td>'+x.plus+':'+x.minus+'</td><td>'+(x.diff>0?'+':'')+x.diff+'</td>'+(avg?'<td>'+(x.avg!=null?x.avg.toFixed(1):'')+'</td>':'')+'<td><b>'+x.pkt+'</b></td></tr>').join('')+'</table>';
+    +rows.map(x=>'<tr'+(!liga&&x.platz<=t.advance?' class="weiter"':'')+'><td>'+x.platz+'.</td><td class="t-nm'+(t.fresh&&!tKoStage(t)?' t-zieh':'')+'">'+tNm(t,x.id)+'</td><td>'+x.sp+'</td><td>'+x.s+':'+x.n+'</td><td>'+x.plus+':'+x.minus+'</td><td>'+(x.diff>0?'+':'')+x.diff+'</td>'+(avg?'<td>'+(x.avg!=null?x.avg.toFixed(1):'')+'</td>':'')+'<td><b>'+x.pkt+'</b></td></tr>').join('')+'</table>';
   const tie=[...new Set(rows.filter(x=>x.tied).map(x=>x.platz))];
   if(tie.length&&!tKoStage(t)) h+='<div class="t-info">Gleichstand auf Platz '+tie.join(' und ')+': Entscheidung durch die Turnierleitung.</div>'+kBtn('neutral','Reihenfolge festlegen','tOrdnen('+gi+')');
   return h+'</div>';
@@ -11664,16 +11714,16 @@ function tVerlaufHtml(t){
   const byId=new Map(t.matches.map(m=>[m.id,m])), alle=t.results.slice().reverse(), list=_tAlleErgebnisse?alle:alle.slice(0,60);
   if(!alle.length) return '<div class="k-hist">Noch kein Ergebnis.</div>';
   return list.map(r=>{ const m=byId.get(r.id); if(!m||!m.winnerId) return '';
-    const s=r.score||null, p1=escapeHtml(tName(t,m.p1Id)), p2=escapeHtml(tName(t,m.p2Id));
+    const s=r.score||null, p1=tNm(t,m.p1Id), p2=tNm(t,m.p2Id);
     const zeile=s?(r.w?p1+' '+s.join(':')+' <b>'+p2+'</b>':'<b>'+p1+'</b> '+s.join(':')+' '+p2):'<b>'+(r.w?p2:p1)+'</b> gewinnt gegen '+(r.w?p1:p2);
     return '<div class="k-hist t-erg" data-match="'+r.id+'"><div>'+escapeHtml(m.label)+(r.automat?' · Automat '+r.automat:'')+(r.source==='app'?' · App':'')+'<div>'+zeile+'</div></div><button class="btn-toggle btn-toggle--off" onclick="tErgebnis(\''+r.id+'\')">Ändern</button></div>'; }).join('')
     +(alle.length>list.length?kBtn('neutral','Alle '+alle.length+' Ergebnisse zeigen','_tAlleErgebnisse=true;tRender()'):'');
 }
 function tEndstandHtml(t){
-  return '<div id="tEndstand">'+tPlaetze(t).map(x=>'<div class="k-line'+(x.platz===1?' t-eins':'')+'"><div class="k-name">'+escapeHtml(tName(t,x.id))+'</div><div class="k-left">'+tPlatzText(x)+'</div></div>').join('')+'</div>';
+  return '<div id="tEndstand">'+tPlaetze(t).map(x=>'<div class="k-line'+(x.platz===1?' t-eins':'')+'"><div class="k-name">'+tNm(t,x.id)+'</div><div class="k-left">'+tPlatzText(x)+'</div></div>').join('')+'</div>';
 }
 function tTeilText(t){
-  return '🏆 '+t.name+'\n'+BRACKET_LABELS[t.form]+' · '+tModusText(t.modusConfig)+' · '+t.participants.length+' Teilnehmer\n\n'+tPlaetze(t).map(x=>tPlatzText(x)+' '+tName(t,x.id)).join('\n');
+  return '🏆 '+t.name+'\n'+BRACKET_LABELS[t.form]+' · '+tModusText(t.modusConfig)+' · '+tTeilnehmerText(t)+'\n\n'+tPlaetze(t).map(x=>{ const m=tMitglieder(t,x.id); return tPlatzText(x)+' '+tName(t,x.id)+(m.length&&t.teamBildung==='fest'?' ('+m.join(', ')+')':''); }).join('\n');
 }
 async function tTeilen(){
   const text=tTeilText(activeTournament);
@@ -11690,7 +11740,7 @@ function tBaumSvg(t,kurz){
   const lbl=(x,y,s,f)=>texte.push('<text x="'+x+'" y="'+y+'" fill="'+(f||'rgba(240,230,208,.65)')+'" font-size="12" font-weight="bold">'+s+'</text>');
   const draw=(m,x,y)=>{
     pos[m.id]={x,y}; const lauf=m.status==='aufgerufen'||m.status==='laeuft', bereit=tReady(m)&&!lauf;
-    let s='<g class="t-m" data-id="'+m.id+'" transform="translate('+x+','+y+')" onclick="tMatchMenu(\''+m.id+'\')"><rect width="'+B.w+'" height="'+B.h+'" rx="6" fill="'+(lauf?'#1a6b3c':'#1e293b')+'" stroke="'+(lauf||bereit?'#e8681a':'#1a2030')+'" stroke-width="'+(lauf?3:bereit?1.5:1)+'"/>';
+    let s='<g class="t-m" data-id="'+m.id+'" transform="translate('+x+','+y+')" onclick="tMatchMenu(\''+m.id+'\')">'+(tIstTeam(t)?'<title>'+[m.p1Id,m.p2Id].filter(p=>p&&!bracketIsBye(p)).map(p=>escapeHtml(tName(t,p)+': '+tMitglieder(t,p).join(', '))).join('\n')+'</title>':'')+'<rect width="'+B.w+'" height="'+B.h+'" rx="6" fill="'+(lauf?'#1a6b3c':'#1e293b')+'" stroke="'+(lauf||bereit?'#e8681a':'#1a2030')+'" stroke-width="'+(lauf?3:bereit?1.5:1)+'"/>';
     [m.p1Id,m.p2Id].forEach((id,i)=>{
       const won=m.winnerId&&m.winnerId===id, nm=id?tName(t,id):'—', y0=i?35:17, platz=m.score||lauf?14:17;
       s+='<text x="8" y="'+y0+'" font-size="13"'+(won?' font-weight="bold"':'')+' fill="'+(won&&!m.auto?'#e8681a':lauf||(id&&!m.winnerId)?'#f0e6d0':'rgba(240,230,208,.65)')+'"'+(t.fresh&&m.round===1&&m.bracket==='wb'&&!bracketIsBye(id)?' class="t-zieh"':'')+'>'+escapeHtml(nm.length>platz?nm.slice(0,platz-1)+'…':nm)+'</text>';
@@ -11815,26 +11865,27 @@ async function tMatchStart(matchId){
   document.getElementById('gameEndYes').textContent='Zum Turnier';
   document.getElementById('gameEndNo').style.display='none';
   tApplyMatchFormat(f.matchFormat);
-  ({x01:x01StartFromTournament,cricket:cricketStartFromTournament,elimination:elimStartFromTournament,highscore:hsStartFromTournament,splitscore:ssStartFromTournament,phoenixSplit:psStartFromTournament})[t.modus](names,f.modusConfig,st);
+  ({x01:x01StartFromTournament,cricket:cricketStartFromTournament,elimination:elimStartFromTournament,highscore:hsStartFromTournament,splitscore:ssStartFromTournament,phoenixSplit:psStartFromTournament})[t.modus](names,f.modusConfig,st,tIstTeam(t)?{logik:t.teamScoreMode,teams:[m.p1Id,m.p2Id].map(id=>({name:tName(t,id),members:tMitglieder(t,id)}))}:null);
 }
 
 // Turnier-Hook: nach Match-Ende aufrufen mit (winnerSlot=0 oder 1)
 function tTournamentMatchEnd(winnerSlot){
   const ctx=window._tournamentMatchContext, t=activeTournament;
   if(!ctx||!t||t.id!==ctx.tournamentId) return;
-  const single=matchConfig.mode==='single', x=t.modus==='x01'&&x01State.matchDarts.every(d=>d>0);
+  const single=matchConfig.mode==='single', P=t.modus==='x01'&&x01JeTeam('matchPoints'), D=P&&x01JeTeam('matchDarts'), x=P&&D.every(d=>d>0);
   tRecord(t,ctx.matchId,{w:winnerSlot,source:'app',score:single?(winnerSlot?[0,1]:[1,0]):(matchConfig.mode==='sets'?matchState.setsWon:matchState.legsWon).slice(),
-    pts:x?x01State.matchPoints.slice():null,darts:x?x01State.matchDarts.slice():null});
+    pts:x?P:null,darts:x?D:null});
   tournamentSave(t); tLog(t);
   window._tournamentMatchContext=null;
   _tReturnTimer=setTimeout(()=>tournamentScreenOpen(),1500);
 }
 
 // starter = Platz (0/1), der das erste Leg beginnt. Die Namen behalten ihren Platz, danach wechselt der Anwurf je Leg.
-function x01StartFromTournament(names,cfg,starter){
+function x01StartFromTournament(names,cfg,starter,team){
   x01ClearTeamMode(); x01State.botPlayer=null;   // V20.2.5: Bot/Team aus dem letzten Free-Play-Spiel nicht mitnehmen
-  x01State.names=names; x01State.playerCount=2;
-  x01State.inMode=cfg.inMode||'single'; x01State.outMode=cfg.outMode||'double'; x01State.legStarter=starter;
+  x01State.inMode=cfg.inMode||'single'; x01State.outMode=cfg.outMode||'double';
+  if(team){ x01TeamSpiel(team.teams,team.logik,starter,false,cfg.startScore||501); return; }
+  x01State.names=names; x01State.playerCount=2; x01State.legStarter=starter;
   matchInit(); x01Init(cfg.startScore||501); show('x01');
 }
 function cricketStartFromTournament(names,cfg,s){
@@ -11932,86 +11983,114 @@ function x01SetStartScore(v){
   x01State.startScore=v;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// V20.3.6 (#073) — X01-TEAM: Individual, Shared, Rotating
+// teams[t].members zeigt auf players (alle Mitglieder). Bei Individual ist jedes Mitglied ein Platz mit eigenem Stand,
+// bei Shared/Rotating ist jedes TEAM ein Platz: Stand, Öffnen, Bust und Checkout laufen dann unverändert über den Platz.
+// ═══════════════════════════════════════════════════════════════════════════
+const X01_TEAM_LOGIK={individual:['Individual','Jeder hat seinen eigenen Stand. Checkt ein Mitglied, gewinnt das Team.'],
+  shared:['Shared','Ein Stand pro Team. Erst werfen alle Mitglieder nacheinander, dann ist das nächste Team dran.'],
+  rotating:['Rotating','Ein Stand pro Team. Nach jeder Aufnahme ist das nächste Team dran, die Mitglieder wechseln sich ab.']};
+// WURFREIHENFOLGE — die einzige Stelle dafür. k = wievielte Aufnahme im Leg (ab 0) → t = Team, p = Mitglied (Index in players).
+// Je Leg beginnt das nächste Team, und wenn ein Team wieder beginnt, wirft dort ein anderes Mitglied zuerst.
+function x01TeamFolge(k){
+  const T=x01State.teams, n=T.length, st=x01State.teamStart+x01State.legNo, vor=Math.floor(x01State.legNo/n), g=Math.max(...T.map(x=>x.members.length));
+  const zug=x01State.scoreMode==='shared'?Math.floor(k/g):k;                                    // wievielter Team-Zug
+  const nr=x01State.scoreMode==='shared'?Math.floor(zug/n)*g+k%g:Math.floor(k/n);               // wievielte Aufnahme dieses Teams
+  const t=(st+zug)%n, m=T[t].members;
+  return {t,p:m[(vor+nr)%m.length]};
+}
+function x01Lane(){ return !!x01State.isTeamMode&&x01State.scoreMode!=='individual'; }           // ein Stand je Team
+function x01TeamPlatz(k){ const f=x01TeamFolge(k); return x01Lane()?f.t:f.p; }
+function x01Werfer(k){ return x01State.isTeamMode?x01TeamFolge(x01State.takeNo+(k||0)).p:x01State.turn; }
+function x01TeamVon(p){ return x01State.teams.findIndex(t=>t.members.includes(p)); }
+function x01Seite(platz){ return x01State.isTeamMode&&!x01Lane()?x01TeamVon(platz):platz; }      // Platz → wer die Legs zählt
+function x01SeitenNamen(){ return x01State.isTeamMode?x01State.teams.map(t=>t.name):x01State.names; }
+// Eigene Statistik: „ich“ bin bei Shared/Rotating das Mitglied, nicht das Team
+function x01Me(){ return getMyPosition(x01State.isTeamMode?{names:x01State.players}:x01State); }
+function x01Mine(platz){ return x01Lane()?x01Werfer()===x01Me():platz===getMyPosition(x01State); }
+function x01Eigen(key,i){ const a=x01State[x01Lane()?key+'M':key]; return (Array.isArray(a)&&a[i])||0; }
+// Summe je Team über einen Zähler (Turnier-Ergebnis)
+function x01JeTeam(key){ return x01State.isTeamMode&&!x01Lane()?x01State.teams.map(t=>t.members.reduce((s,p)=>s+(x01State[key][p]||0),0)):x01State[key].slice(); }
+function x01MatchLeg(platz){
+  matchLegWon(x01Seite(platz),{
+    names:x01SeitenNamen(),
+    nextLeg:()=>{ if(onlineState.active) onlineCancel(); if(x01State.isTeamMode) x01State.legNo++; else x01State.legStarter=1-(x01State.legStarter||0); x01Init(x01State.startScore); },
+    onMatchWin:(w)=>x01Finalize(w)
+  });
+}
+// Aufnahme zu Ende → nächster Werfer
+function x01Weiter(){
+  x01State.dartCount=0;
+  if(x01State.isTeamMode){
+    if(x01Lane()) x01State.restVorher=x01State.scoreBeforeTurn[x01State.turn];                    // bei Shared bleibt der Platz, der Stand davor wird gleich überschrieben
+    x01State.takeNo++; x01State.turn=x01TeamPlatz(x01State.takeNo);
+  } else x01State.turn=x01NextTurn();
+  x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
+  x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
+  x01UpdateCheckoutChance();
+}
+const X01_TEAM_FELDER=['players','takeNo','legNo','teamStart','restVorher','legPointsM','legDartsM','matchPointsM','matchDartsM'];
 // V20.2.5: Team-Modus blieb nach einem Team-Spiel im normalen X01 aktiv (inkl. DKVK-Regel)
-function x01ClearTeamMode(){ x01State.isTeamMode=false; x01State.scoreMode=null; x01State.dkvkRule=false; x01State.teams=null; }
-
-// FEATURE-D: Team-Modus Konfiguration
-let x01TeamConfig={teamCount:2,teamSize:2,scoreMode:null,dkvkRule:false};
-
-function x01SetupTeamMode(checked){
-  document.getElementById('x01TeamSetup').style.display=checked?'':'none';
-  document.getElementById('x01SoloSetup').style.display=checked?'none':'';
-  if(checked) x01TeamRender();
+function x01ClearTeamMode(){ x01State.isTeamMode=false; x01State.scoreMode=null; x01State.dkvkRule=false; x01State.teams=null; X01_TEAM_FELDER.forEach(k=>delete x01State[k]); }
+// teams = [{name,members:[Namen]}], starter = Team, das das erste Leg beginnt
+function x01TeamSpiel(teams,logik,starter,dkvk,startScore){
+  const players=[], T=teams.map(t=>({name:t.name,members:[]}));
+  for(let m=0;m<4;m++) teams.forEach((t,i)=>{ if(t.members[m]!=null){ T[i].members.push(players.length); players.push(t.members[m]); } });
+  Object.assign(x01State,{isTeamMode:true,scoreMode:logik,dkvkRule:!!dkvk&&logik==='individual',teams:T,players,takeNo:0,legNo:0,teamStart:starter,botPlayer:null,legStarter:0});
+  x01State.names=x01Lane()?T.map(t=>t.name):players.slice();
+  x01State.playerCount=x01State.names.length;
+  matchInit(); x01Init(startScore); show('x01'); x01Render();
 }
 
+// ── Setup. Gemerkt werden Teamzahl, Größe und Score-Logik, keine Namen (§13). Ohne frühere Wahl ist keine Logik vorgewählt.
+let x01TeamConfig={teamCount:2,teamSize:2,scoreMode:null,dkvkRule:false};
+function x01TeamLaden(){
+  const s=setupLoad('dartsX01Team',null); if(!s) return;
+  document.getElementById('x01TeamCount').value=s.teamCount; document.getElementById('x01TeamSize').value=s.teamSize;
+  if(X01_TEAM_LOGIK[s.scoreMode]){ x01PickScoreMode(s.scoreMode); document.getElementById('x01DkvkRule').checked=!!s.dkvkRule&&s.scoreMode==='individual'; }
+}
+function x01SetupTeamMode(checked){
+  document.getElementById('x01TeamSetup').style.display=checked?'':'none';
+  document.getElementById('x01SoloSetup').style.display=document.getElementById('botSettings').style.display=checked?'none':'';
+  document.getElementById('x01AnwP1').textContent=checked?'Team 1':'P1'; document.getElementById('x01AnwP2').textContent=checked?'Team 2':'P2';
+  if(checked) x01TeamRender();
+}
 function x01TeamRender(){
-  const tc=parseInt(document.getElementById('x01TeamCount').value)||2;
-  const ts=parseInt(document.getElementById('x01TeamSize').value)||2;
+  const zahl=(id,min,max)=>{ const e=document.getElementById(id), v=Math.max(min,Math.min(max,parseInt(e.value)||2)); e.value=v; return v; };
+  const tc=zahl('x01TeamCount',2,4), ts=zahl('x01TeamSize',1,4), me=getActiveProfile();
   x01TeamConfig.teamCount=tc; x01TeamConfig.teamSize=ts;
+  const alt=(t,m)=>{ const e=document.getElementById('x01TM_'+t+'_'+m); return e?e.value:(t+m===0&&me&&me.name)||''; };
   let html='';
   for(let t=0;t<tc;t++){
     // V20.1.9 (W4): team-card mit Palette-Rahmen macht Teams unterscheidbar (Orange/Grün/Rot/Cream)
     html+='<div class="team-card team-'+t+'" style="margin-top:6px;"><div class="team-name-label" style="margin-bottom:2px;">Team '+(t+1)+'</div>';
-    for(let m=0;m<ts;m++){
-      html+='<input class="input-name" type="text" id="x01TM_'+t+'_'+m+'" placeholder="Spieler '+(m+1)+'" maxlength="12" style="margin-bottom:2px;">';
-    }
+    for(let m=0;m<ts;m++) html+='<input class="input-name" type="text" id="x01TM_'+t+'_'+m+'" placeholder="Spieler '+(m+1)+'" maxlength="12" style="margin-bottom:2px;" value="'+escapeHtml(alt(t,m))+'">';
     html+='</div>';
   }
   document.getElementById('x01TeamPlayers').innerHTML=html;
 }
-
 function x01PickScoreMode(mode){
   x01TeamConfig.scoreMode=mode;
-  document.querySelectorAll('.t-score-mode-grid .btn-toggle').forEach(b=>{
+  document.querySelectorAll('#x01ScoreModeGrid .btn-toggle').forEach(b=>{
     b.classList.toggle('btn-toggle--on',b.dataset.mode===mode);
     b.classList.toggle('btn-toggle--off',b.dataset.mode!==mode);
   });
-  const dkvkWrap=document.getElementById('x01DkvkToggleWrap');
-  if(dkvkWrap) dkvkWrap.style.display=(mode==='individual')?'':'none';
-  if(mode!=='individual'){const cb=document.getElementById('x01DkvkRule');if(cb)cb.checked=false;}
+  document.getElementById('x01LogikNote').textContent=X01_TEAM_LOGIK[mode][1];
+  document.getElementById('x01DkvkToggleWrap').style.display=mode==='individual'?'':'none';
+  if(mode!=='individual') document.getElementById('x01DkvkRule').checked=false;
 }
-
-function x01TeamCollect(){
-  const tc=x01TeamConfig.teamCount, ts=x01TeamConfig.teamSize;
-  const teams=[];
-  const names=[];
-  // Interleave: T0M0,T1M0,...,T0M1,T1M1,...
-  for(let m=0;m<ts;m++){
-    for(let t=0;t<tc;t++){
-      const el=document.getElementById('x01TM_'+t+'_'+m);
-      const name=(el&&el.value.trim())||('T'+(t+1)+'S'+(m+1));
-      names.push(name);
-    }
-  }
-  for(let t=0;t<tc;t++){
-    const members=[];
-    for(let m=0;m<ts;m++) members.push(m*tc+t);
-    teams.push({name:'Team '+(t+1), members});
-  }
-  x01TeamConfig.dkvkRule=(x01TeamConfig.scoreMode==='individual')&&(document.getElementById('x01DkvkRule')||{}).checked;
-  return {names, teams};
-}
-
 function x01TeamStart(){
-  if(!x01TeamConfig.scoreMode){ toastWarn('Bitte Score-Logik wählen'); return; }
-  if(x01TeamConfig.scoreMode==='shared'||x01TeamConfig.scoreMode==='rotating'){
-    toastWarn('Bisher spielbar: nur „Individual“'); return;
-  }
-  const {names,teams}=x01TeamCollect();
-  const startScore=x01State.startScore||501;
-  x01State.names=names;
-  x01State.playerCount=names.length;
-  x01State.legStarter=0;
-  x01State.botPlayer=null;
-  if(names.length>2) matchConfig.mode='single';   // Match-System zählt nur 2 Spieler (wie Free-Play V18.6)
-  matchInit();
-  x01Init(startScore);
-  x01State.isTeamMode=true;
-  x01State.scoreMode='individual';
-  x01State.dkvkRule=x01TeamConfig.dkvkRule;
-  x01State.teams=teams;
-  show('x01');
-  x01Render();
+  const c=x01TeamConfig;
+  if(!c.scoreMode){ toastWarn('Bitte Score-Logik wählen'); return; }
+  const teams=Array.from({length:c.teamCount},(_,t)=>({name:'Team '+(t+1),members:Array.from({length:c.teamSize},(_,m)=>document.getElementById('x01TM_'+t+'_'+m).value.trim()||('T'+(t+1)+'S'+(m+1)))}));
+  const alle=teams.flatMap(t=>t.members), d=leitDoppelte(alle), me=getActiveProfile();
+  if(d.length){ toastWarn('Name doppelt: '+d.join(', ')); return; }
+  if(alle.some(isBot)){ toastWarn('„Bot“ ist als Spielername reserviert'); return; }
+  if(me&&me.name&&!alle.includes(me.name)) showToast('Dein Profil-Name fehlt — Spiel zählt nicht in deine Stats','warn');
+  c.dkvkRule=c.scoreMode==='individual'&&document.getElementById('x01DkvkRule').checked;
+  setupSave('dartsX01Team',c); x01SaveSetup();
+  x01TeamSpiel(teams,c.scoreMode,x01AnwurfChoice===2?Math.floor(Math.random()*c.teamCount):x01AnwurfChoice,c.dkvkRule,x01State.startScore||501);
 }
 
 // FEATURE-D: DKVK-Constraint-Check
@@ -12039,16 +12118,7 @@ function x01CheckDkvkConstraint(points){
   return {allowed:false,reason:'DKVK: Team-Total '+myTeamTotalAfter+' nicht < Gegner '+opponentMin};
 }
 
-// Team-Modus-Stubs für andere Modi (V20.2)
-function cricSetupTeamMode(c){ document.getElementById('cricTeamToggle').checked=false; toastWarn('Team-Modus gibt es bei Cricket noch nicht'); }
-function cricTeamRender(){}
-function cricPickScoreMode(m){ toastWarn('Team-Modus gibt es bei Cricket noch nicht'); }
-function ssSetupTeamMode(c){ document.getElementById('ssTeamToggle').checked=false; toastWarn('Team-Modus gibt es bei Splitscore noch nicht'); }
-function ssTeamRender(){}
-function ssPickScoreMode(m){ toastWarn('Team-Modus gibt es bei Splitscore noch nicht'); }
-function pxSetupTeamMode(c){ document.getElementById('pxTeamToggle').checked=false; toastWarn('Team-Modus gibt es bei Phoenix Split noch nicht'); }
-function pxTeamRender(){}
-function pxPickScoreMode(m){ toastWarn('Team-Modus gibt es bei Phoenix Split noch nicht'); }
+
 
 // ── V20.3.3 (#071): APP — Installieren, Teilen, Offline-Start, Updates ───────
 const APP_VERSION=(document.title.match(/V[\d.]+/)||[''])[0];
