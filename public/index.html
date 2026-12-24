@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Phoenix Darts V20.2.5</title>
+<title>Phoenix Darts V20.3.0</title>
 <!-- ─────────────────────────────────────────────────────────────────────────
      V19.0 PHOENIX BOARD-PRINZIP (ab dieser Version Architektur-Gesetz):
      - EIN globales <svg id="board"> im DOM, niemals zweites Board-SVG hinzufügen.
@@ -903,6 +903,37 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .t-x01-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; padding:8px 0; }
 .t-x01-btn  { padding:10px; background:#1e293b; color:#f0e6d0; border:1px solid #1a2030; border-radius:4px; cursor:pointer; font-size:13px; }
 .t-x01-btn.selected { background:#1a6b3c; border-color:#1a6b3c; }
+/* V20.3.0 — Kratzer (Setup + Tafel), nur Theme-Variablen */
+#kratzerSetup button, #kratzerScreen button { margin:0; }
+#kratzerSetup .btn-action, #kratzerScreen .btn-action { width:100%; margin-top:6px; }
+#kratzerSetup .expandable-trigger { margin:4px auto; }
+.k-lbl { font-size:12px; color:var(--text-main); opacity:.65; margin:4px 0; }
+.k-note { font-size:12px; color:var(--text-main); opacity:.65; margin-top:6px; }
+.k-opts { display:flex; gap:6px; }
+.k-opts .btn-toggle { padding:8px 4px; min-width:0; }
+.k-modes { display:grid; grid-template-columns:repeat(2,1fr); margin-top:8px; }
+.k-step { display:flex; align-items:center; gap:12px; }
+.k-step b { min-width:48px; font-size:24px; }
+.k-select { width:100%; background:var(--bg-deep); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-size:15px; }
+#kratzerScreen.screen { padding-top:8px; }
+.k-head { max-width:360px; margin:0 auto 6px; }
+.k-big { font-size:20px; font-weight:bold; color:var(--text-main); line-height:26px; }
+.k-big.drawn { color:var(--accent); }
+.k-sub { font-size:14px; color:var(--accent); font-weight:bold; margin-top:2px; }
+.k-row { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; height:52px; box-sizing:border-box; max-width:360px; margin:0 auto 6px; padding:4px 12px; background:var(--bg-card); border:2px solid var(--border); border-radius:10px; text-align:left; }
+.k-row.starter { border-color:var(--accent); }
+.k-row.out { opacity:.4; }
+.k-row.pick { cursor:pointer; background:var(--btn-inactive-bg); border-color:var(--btn-inactive-border); color:var(--btn-inactive-color); }
+.k-row.picked { background:var(--btn-active-bg); border-color:var(--btn-active-border); color:var(--btn-active-color); }
+.k-name { font-size:16px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k-strokes { grid-column:2; grid-row:1 / span 2; }
+.k-strokes line { stroke:currentColor; stroke-width:2.5; stroke-linecap:round; }
+.k-lives { display:flex; gap:4px; align-items:center; height:12px; font-size:12px; }
+.k-lives i { width:9px; height:9px; border-radius:50%; background:var(--accent); }
+.k-row.picked .k-lives i { background:currentColor; }
+.k-hint { font-size:14px; font-weight:bold; color:var(--accent); }
+.k-two { display:flex; gap:6px; }
+#kratzerScreen .k-two .btn-action { font-size:14px; padding:0 4px; white-space:nowrap; }
 /* V20.1.2 — Phoenix Split Spielvariante */
 .ps-mode-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:6px 0; }
 .ps-round-row { display:grid; grid-template-columns:26px 1fr 1fr 28px; gap:5px; align-items:center; padding:3px 0; }
@@ -938,6 +969,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       <button onclick="x01Setup(301)">301</button>
       <button onclick="x01Setup(701)">701</button>
       <button onclick="tournamentSetupOpen()">Turnier</button>
+      <button onclick="kratzerOpen()">Kratzer</button>
       <button onclick="cricketSetup()">Cricket</button>
       <button onclick="killerSetupOpen()">Killer</button>
       <button onclick="shanghaiSetup()">Shanghai</button>
@@ -1016,6 +1048,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Splitscore</h2>
   <div class="round-indicator" id="ssDots"></div>
   <div class="score-big" id="ssScore">40</div>
+  <div class="elim-players" id="ssPlayers" style="display:none;margin:4px auto;"></div>
   <div class="card" style="max-width:360px; margin:8px auto;">
     <div id="ssRoundName" style="font-size:16px; font-weight:bold;"></div>
     <div id="ssDartCount" class="info-row"></div>
@@ -1026,7 +1059,10 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div id="inputToggle-splitscore"></div>
   <div id="board-slot-splitscore" class="board-slot"></div>
   <div id="numpad-splitscore" style="display:none;"></div>
-  <button class="miss" id="missBtn-splitscore" onclick="ssMiss()">MISS</button>
+  <div id="ssActionRow" style="display:flex;gap:6px;max-width:360px;margin:0 auto;">
+    <button class="miss" id="missBtn-splitscore" onclick="ssMiss()" style="flex:2;">MISS</button>
+    <button onclick="performUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;padding:0;border:none;cursor:pointer;">↩</button>
+  </div>
   <div id="ssCoach" class="info-row" style="margin-top:6px;"></div>
 </div>
 
@@ -1487,6 +1523,14 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 <div id="splitscoreSetup" class="screen">
   <div class="setup-box">
     <h3>Splitscore</h3>
+    <div class="info-row">Spieler</div>
+    <div id="ssCountRow" style="display:flex;gap:4px;margin-bottom:6px;"><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(1)" style="margin:0;padding:8px 0;">1</button><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(2)" style="margin:0;padding:8px 0;">2</button><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(3)" style="margin:0;padding:8px 0;">3</button><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(4)" style="margin:0;padding:8px 0;">4</button><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(5)" style="margin:0;padding:8px 0;">5</button><button class="btn-toggle btn-toggle--off" onclick="ssSetCount(6)" style="margin:0;padding:8px 0;">6</button></div>
+    <input id="ssName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12" style="display:none;">
+    <input id="ssName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12" style="display:none;">
+    <input id="ssName3" class="input-name" type="text" placeholder="Spieler 3" maxlength="12" style="display:none;">
+    <input id="ssName4" class="input-name" type="text" placeholder="Spieler 4" maxlength="12" style="display:none;">
+    <input id="ssName5" class="input-name" type="text" placeholder="Spieler 5" maxlength="12" style="display:none;">
+    <input id="ssName6" class="input-name" type="text" placeholder="Spieler 6" maxlength="12" style="display:none;">
     <button class="expandable-trigger" onclick="toggleExpand(this,'ssTeamExpand')">Team-Modus <span class="expand-arrow">&#9660;</span></button>
     <div class="expandable-content" id="ssTeamExpand">
     <div class="setup-team-toggle" style="margin-bottom:6px;">
@@ -2432,9 +2476,10 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:6px;">Bracket-Typ</div>
       <div class="t-bracket-grid">
         <button class="t-bracket-btn" data-type="ko"  onclick="tSetupPickBracket('ko')">KO<br><span style="font-size:10px;opacity:0.7;">1× verlieren = raus</span></button>
-        <button class="t-bracket-btn" data-type="dko" onclick="tSetupPickBracket('dko')">Double-KO<br><span style="font-size:10px;opacity:0.7;">2× verlieren = raus</span></button>
-        <button class="t-bracket-btn" data-type="tko" onclick="tSetupPickBracket('tko')">Triple-KO<br><span style="font-size:10px;opacity:0.7;">3× verlieren = raus</span></button>
+        <button class="t-bracket-btn" data-type="dko" onclick="tSetupPickBracket('dko')">Doppel-KO<br><span style="font-size:10px;opacity:0.7;">2× verlieren = raus</span></button>
+        <button class="t-bracket-btn" data-type="tko" onclick="tSetupPickBracket('tko')">Doppel-KO+<br><span style="font-size:10px;opacity:0.7;">längeres Finale</span></button>
       </div>
+      <div style="font-size:12px;color:rgba(240,230,208,.65);">Doppel-KO+: Wie Doppel-KO. Wer auf der Gewinnerseite ungeschlagen ins Finale kommt, muss dort dreimal besiegt werden.</div>
     </div>
     <!-- Schritt 3: Match-Format -->
     <div class="card t-step" id="tStep-format" style="display:none">
@@ -2480,6 +2525,17 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <svg id="tBracketSVG"></svg>
   </div>
   <div class="t-active-match" id="tActiveMatch" style="max-width:360px;margin:0 auto;"></div>
+</div>
+
+<!-- V20.3.0 (#066) — KRATZER SETUP + TAFEL (Inhalt rendert kSetupRender / kRender) -->
+<div id="kratzerSetup" class="screen">
+  <h2 style="margin:4px auto;font-size:18px;">Kratzer</h2>
+  <div id="kSetupBody"></div>
+</div>
+<div id="kratzerScreen" class="screen">
+  <div class="k-head" id="kHead"></div>
+  <div id="kRows"></div>
+  <div id="kActions"></div>
 </div>
 
 </div><!-- /#app-wrapper (V20.2.5: umschließt jetzt auch die Turnier-Screens) -->
@@ -2786,6 +2842,7 @@ function show(id){
   // V20.2.5 (#065): Turnier-Match verlassen (egal über welchen Knopf) → Kontext + Format zurücksetzen,
   // sonst landet das Ergebnis des nächsten freien Spiels im Turnierbaum.
   if(window._tournamentMatchActive&&!T_GAME_SCREENS.includes(id)){ window._tournamentMatchActive=false; tMatchCleanup(); }
+  if(window._kratzerMatchActive&&!K_GAME_SCREENS.includes(id)) kratzerMatchCleanup();   // V20.3.0: Kratzer-Spiel verlassen → Kontext weg
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   // V19.0: Board beim Screen-Wechsel ausblenden — Modus-Renderer bindet es neu
@@ -2797,7 +2854,7 @@ function show(id){
     'stats':'nav-stats','profil':'nav-profil',
     'x01':'nav-home','x01Setup':'nav-home',
     'cricket':'nav-home','cricketSetup':'nav-home','phoenixSetup':'nav-home','splitscoreSetup':'nav-home','elimination':'nav-home','eliminationSetup':'nav-home',
-    'shanghai':'nav-home','shanghaiSetup':'nav-home',
+    'shanghai':'nav-home','shanghaiSetup':'nav-home','kratzerSetup':'nav-home','kratzerScreen':'nav-home',
     'atc':'nav-home','atcSetup':'nav-home',
     'b27':'nav-home','checkout':'nav-home'
   };
@@ -2827,17 +2884,33 @@ const ssRounds=[
   {name:'20er', type:'single',num:20},
   {name:'Bull', type:'bull',  num:0}
 ];
-let ssState={score:40,round:0,dart:0,roundScore:0,roundHits:0,totalDarts:0,matchId:null};
+// V20.3.0 (#066 P6): 1–6 Spieler. Runde r → jeder wirft 3 Pfeile auf das Rundenziel → nächste Runde.
+let ssState={names:['Spieler 1'],scores:[40],totalDarts:[0],turn:0,round:0,dart:0,roundScore:0,roundHits:0,matchId:null};
+function ssNewState(names){
+  return {names,scores:names.map(()=>40),totalDarts:names.map(()=>0),turn:0,round:0,dart:0,roundScore:0,roundHits:0,matchId:genMatchId()};
+}
+let ssSetupCount=1;
+function ssSetCount(n){
+  ssSetupCount=n;
+  document.querySelectorAll('#ssCountRow button').forEach((b,i)=>{ b.classList.toggle('btn-toggle--on',i+1===n); b.classList.toggle('btn-toggle--off',i+1!==n); });
+  for(let i=1;i<=6;i++) document.getElementById('ssName'+i).style.display=(n>1&&i<=n)?'':'none';
+}
 
 // V20.1.8 — fehlte seit V20.1: Menü-Button rief splitscoreSetup() auf, war aber nie definiert
 // → Splitscore komplett unspielbar. Öffnet das Setup-Modal (analog phoenix/cricket/shanghai).
 function splitscoreSetup(){
+  const me=getActiveProfile(), p1=document.getElementById('ssName1');
+  if(me&&me.name&&!p1.value) p1.value=me.name;
+  ssSetCount(setupLoad('dartsSplitscoreSetup',{players:1}).players);
   show('splitscoreSetup');
 }
 function splitscoreStart(){
   // Setup-Modal (falls offen) schließen, dann Spiel starten
   const m=document.getElementById('splitscoreSetup'); if(m) m.classList.remove('active');
-  ssState={score:40,round:0,dart:0,roundScore:0,roundHits:0,totalDarts:0,matchId:genMatchId()};
+  setupSave('dartsSplitscoreSetup',{players:ssSetupCount});
+  const names=[];
+  for(let i=1;i<=ssSetupCount;i++) names.push(document.getElementById('ssName'+i).value.trim()||('Spieler '+i));
+  matchInit(); ssState=ssNewState(names);
   show('splitscore');ssRender();
 }
 function ssIsValid(boardId){
@@ -2857,36 +2930,41 @@ function ssHit(boardId){
 function ssMiss(){snapshotPush(); flashFeedback(false);ssNextDart();}
 // V18.8 — Splitscore Match-Ende-Hook
 function ssFinalize(){
-  const totalDarts=ssState.totalDarts||27;
-  const myPts=ssState.score;
+  const n=ssState.names.length, solo=n===1, mySlot=solo?0:getMyPosition(ssState), max=Math.max(...ssState.scores);
+  const myPts=mySlot>=0?ssState.scores[mySlot]:0, totalDarts=mySlot>=0?ssState.totalDarts[mySlot]:0;
   const myAvg=totalDarts>0?+(myPts*3/totalDarts).toFixed(2):0;
-  gameStats.splitscore.gamesPlayed++;
-  if(myPts>(gameStats.splitscore.bestScore||0)) gameStats.splitscore.bestScore=myPts;
-  gameStats.splitscore.lastScore=myPts;
+  if(mySlot>=0){
+    gameStats.splitscore.gamesPlayed++;
+    if(myPts>(gameStats.splitscore.bestScore||0)) gameStats.splitscore.bestScore=myPts;
+    gameStats.splitscore.lastScore=myPts;
+  }
   statsRecordMatch('splitscore',{
-    won:null,score:myPts,darts:totalDarts,
+    won:solo||mySlot<0?null:myPts===max,score:myPts,darts:totalDarts,
     meta:{rounds:ssRounds.length},
     myDartsTotal:totalDarts,myPoints:myPts,myAvg3:myAvg,
     legsWon:1,legsTotal:1,setsWon:null,setsTotal:null,
-    playerCount:1,mySlot:0,
+    playerCount:n,mySlot,
     matchId:ssState.matchId||genMatchId(),
     qualifiesForBestAvg:qualifiesForBestAvg('splitscore',{complete:true})
   });
 }
 function ssNextDart(){
-  ssState.totalDarts=(ssState.totalDarts||0)+1;
+  const p=ssState.turn;
+  ssState.totalDarts[p]++;
   ssState.dart++;
   if(ssState.dart>=3){
-    if(ssState.roundHits===0) ssState.score=Math.floor(ssState.score/2);
-    else ssState.score+=ssState.roundScore;
-    ssState.round++;ssState.dart=0;ssState.roundScore=0;ssState.roundHits=0;
+    if(ssState.roundHits===0) ssState.scores[p]=Math.floor(ssState.scores[p]/2);
+    else ssState.scores[p]+=ssState.roundScore;
+    ssState.turn=(p+1)%ssState.names.length;
+    if(ssState.turn===0) ssState.round++;
+    ssState.dart=0;ssState.roundScore=0;ssState.roundHits=0;
     if(ssState.round>=ssRounds.length){
-      const _ssScore=ssState.score;
+      const _ssScore=ssState.scores[0];
       ssFinalize();
       if(_tDualRunState && _tDualRunState.mode==='splitscore'){
         if(_tDualRunState.p1Score===null){
           _tDualRunState.p1Score=_ssScore;
-          ssState={score:40,round:0,dart:0,roundScore:0,roundHits:0,totalDarts:0,matchId:genMatchId()};
+          ssState=ssNewState([_tDualRunState.p2]);
           show('splitscore');ssRender();toastInfo(_tDualRunState.p2+' ist dran');
         } else {
           const _wi=_ssScore>=_tDualRunState.p1Score?1:0;
@@ -2894,7 +2972,13 @@ function ssNextDart(){
         }
         return;
       }
-      document.getElementById('resultText').innerText='Splitscore Classic\nFinaler Score: '+ssState.score;
+      if(window._kratzerContext){ kratzerGameEnd(ssState.scores.slice()); return; }   // V20.3.0
+      if(ssState.names.length>1){
+        const rang=ssState.names.map((n,i)=>({n,s:ssState.scores[i]})).sort((a,b)=>b.s-a.s), top=rang.filter(x=>x.s===rang[0].s);
+        document.getElementById('resultText').innerText='Splitscore Classic\n'+(top.length>1?'Gleichstand: '+top.map(x=>x.n).join(', '):'🏆 '+top[0].n+' gewinnt!')
+          +'\n'+rang.map(x=>x.n+': '+x.s).join('\n');
+      } else
+      document.getElementById('resultText').innerText='Splitscore Classic\nFinaler Score: '+ssState.scores[0];
       show('result');return;
     }
   }
@@ -2902,9 +2986,13 @@ function ssNextDart(){
 }
 function ssRender(){
   const r=ssRounds[ssState.round];
-  document.getElementById('ssScore').innerText=ssState.score;
+  const multi=ssState.names.length>1, tiles=document.getElementById('ssPlayers');
+  document.getElementById('ssScore').innerText=ssState.scores[ssState.turn];
+  document.getElementById('ssScore').style.display=multi?'none':'';
+  tiles.style.display=multi?'':'none';
+  tiles.innerHTML=multi?ssState.names.map((n,i)=>'<div class="elim-player'+(i===ssState.turn?' active-turn':'')+'"><div class="ep-name">'+escapeHtml(n)+'</div><div class="ep-score">'+ssState.scores[i]+'</div></div>').join(''):'';
   document.getElementById('ssRoundName').innerText='Runde '+(ssState.round+1)+'/9 — '+r.name;
-  document.getElementById('ssDartCount').innerText='Pfeil '+(ssState.dart+1)+'/3';
+  document.getElementById('ssDartCount').innerText=(multi?'▶ '+ssState.names[ssState.turn]+' — ':'')+'Pfeil '+(ssState.dart+1)+'/3';
   let tl='';
   if(r.type==='single') tl='Ziel: '+r.num+' (Single/Double/Triple)';
   if(r.type==='double') tl='Ziel: Beliebiges Doppel';
@@ -2927,7 +3015,7 @@ function ssRender(){
     releaseBoard();
     const npSS=document.getElementById('numpad-splitscore');
     if(npSS){npSS.style.display='';renderNumpad('numpad-splitscore',(pts,type,num)=>{if(num===25||num===50)ssHit('B'+num);else ssHit(type+num);},()=>ssMiss());}
-    const mbSS=document.getElementById('missBtn-splitscore');if(mbSS)mbSS.style.display='none';
+    document.getElementById('ssActionRow').style.display='none';
   } else {
     bindBoardToSlot('board-slot-splitscore',(id)=>ssHit(id),(id,type,num)=>{
       if(r.type==='single'&&num===r.num) return true;
@@ -2937,7 +3025,7 @@ function ssRender(){
       return false;
     });
     const npSS=document.getElementById('numpad-splitscore');if(npSS)npSS.style.display='none';
-    const mbSS=document.getElementById('missBtn-splitscore');if(mbSS)mbSS.style.display='';
+    document.getElementById('ssActionRow').style.display='flex';
   }
 }
 
@@ -3409,6 +3497,8 @@ function x01Setup(startScore){
     matchInit();
     x01Init(x01State.startScore||startScore);show('x01');
   };
+  // V20.3.0 (#066 P7): Der gedrückte Menüknopf gilt. Nur der Startwert wird überschrieben, alles andere bleibt die letzte Wahl.
+  setupSave('dartsX01Setup',Object.assign(setupLoad('dartsX01Setup',{}),{startScore}));
   x01ApplySetup();           // V20.2.4 §13: gespeicherte Setup-Werte laden (überschreibt die Default-Resets oben)
   show('x01Setup');
 }
@@ -3433,6 +3523,7 @@ function x01Init(startScore){
   // V18.6 Patch-6: Leg-Avg reset (match-Werte bleiben über Legs erhalten)
   x01State.legPoints = new Array(n).fill(0);
   x01State.legDarts  = new Array(n).fill(0);
+  x01State.finishOrder=[];                  // V20.3.0 — Reihenfolge der Checkouts (nur Kratzer „Ausspielen“)
   x01StatsResetLeg();                       // V19.30 — Leg-Statistik zurücksetzen
   if(!Array.isArray(x01State.matchPoints) || x01State.matchPoints.length!==n){
     x01State.matchPoints = new Array(n).fill(0);
@@ -3948,7 +4039,15 @@ function x01StatsPushLegDetail(e){
 }
 
 // Leg-Abschluss — Aufruf in beiden Win-Branches VOR matchLegWon(...).
+// V20.3.0: Beim Ausspielen checken mehrere aus → Spiel und Leg erst am Spielende werten, genau einmal
+function x01StatsDeferred(){ const kc=window._kratzerContext; return !!(kc&&kc.ausspielen&&!kc.final); }
+function x01CountGame(p){
+  if(x01StatsDeferred()) return;
+  gameStats.x01.gamesPlayed++;
+  if(isMyWin(p,x01State)) gameStats.x01.gamesWon++;
+}
 function x01CommitLeg(winnerIdx){
+  if(x01StatsDeferred()) return;
   const mySlot = getMyPosition(x01State);
   if(mySlot < 0) return;                     // Gast-Spiel → kein Profil-Update
   const s = gameStats.x01; if(!s) return;
@@ -4108,7 +4207,7 @@ function x01ProcessThrow(mult,num,points,type){
         x01State.turnsPlayed[player]++;
         x01TrackTurn(player, 0, 3); // V18.6 Patch-6: kein-Öffner = 0 Pts, 3 Darts
         x01RecordTurn();
-        x01State.dartCount=0;x01State.turn=(x01State.turn+1)%(x01State.playerCount||x01State.names.length||2);
+        x01State.dartCount=0;x01State.turn=x01NextTurn();
         x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
         x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
         x01UpdateCheckoutChance();
@@ -4138,7 +4237,7 @@ function x01ProcessThrow(mult,num,points,type){
     x01State.turnsPlayed[player]++;
     x01TrackTurn(player, 0, 3); // V18.6 Patch-6: BUST = 0 Pts (PDC-Standard), 3 Darts
     x01RecordTurn();
-    x01State.dartCount=0;x01State.turn=(x01State.turn+1)%(x01State.playerCount||x01State.names.length||2);
+    x01State.dartCount=0;x01State.turn=x01NextTurn();
     x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
     x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
     x01UpdateCheckoutChance();
@@ -4158,7 +4257,7 @@ function x01ProcessThrow(mult,num,points,type){
       x01State.turnsPlayed[player]++;
       x01TrackTurn(player,0,3);
       x01RecordTurn();
-      x01State.dartCount=0;x01State.turn=(x01State.turn+1)%(x01State.playerCount||x01State.names.length||2);
+      x01State.dartCount=0;x01State.turn=x01NextTurn();
       x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
       x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
       x01UpdateCheckoutChance();
@@ -4183,8 +4282,7 @@ function x01ProcessThrow(mult,num,points,type){
       gameStats.x01.checkoutHits++;
       x01State.matchCoAtt=(x01State.matchCoAtt||0)+1; x01State.matchCoHit=(x01State.matchCoHit||0)+1;
     }
-    gameStats.x01.gamesPlayed++;
-    if(isMyWin(player,x01State)) gameStats.x01.gamesWon++;
+    x01CountGame(player);
     gameStats.x01.totalPoints+=x01State.currentTurnPoints;
     gameStats.x01.totalDarts+=x01State.currentTurnDarts;
     saveStats();
@@ -4222,7 +4320,7 @@ function x01ProcessThrow(mult,num,points,type){
     x01State.turnsPlayed[player]++;
     x01TrackTurn(player, x01State.currentTurnPoints, 3); // V18.6 Patch-6: 3-Dart-Aufnahme normal
     x01RecordTurn();
-    x01State.dartCount=0;x01State.turn=(x01State.turn+1)%(x01State.playerCount||x01State.names.length||2);
+    x01State.dartCount=0;x01State.turn=x01NextTurn();
     x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
     x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
     x01UpdateCheckoutChance();
@@ -4231,6 +4329,13 @@ function x01ProcessThrow(mult,num,points,type){
     return;
   }
   x01Render();
+}
+// V20.3.0: nächster Werfer. Nur im Kratzer mit „Ausspielen“ werden fertige Spieler übersprungen.
+function x01NextTurn(){
+  const n=x01State.playerCount||x01State.names.length||2;
+  let t=(x01State.turn+1)%n;
+  if(window._kratzerContext&&window._kratzerContext.ausspielen) for(let k=0;k<n&&x01State.finishOrder.includes(t);k++) t=(t+1)%n;
+  return t;
 }
 function x01RecordTurn(){
   if(x01State.turn !== getMyPosition(x01State)){ return; }   // V19.30 BUG-4: nur eigene Aufnahmen
@@ -4681,6 +4786,7 @@ function elimProcessHit(points,type,num){
       if(!canKillEliminate(elimState.killType,type,num)) continue;
       elimState.scores[i]=0;
       elimState.eliminated[i]=true;
+      if(elimState.elimAt) elimState.elimAt[i]=elimState.matchDarts.reduce((a,b)=>a+b,0);   // V20.3.0: Reihenfolge für die Kratzer-Rangliste
       if(elimState.reOpen) elimState.opened[i]=false;
       flashFeedback(true);
     }
@@ -4877,7 +4983,7 @@ function shanNextDart(){
         shanRender();
         setTimeout(()=>{
           const winnerIdx=shanState.scores.indexOf(maxScore);
-          if(winners.length===1&&winnerIdx>=0){
+          if((winners.length===1||window._kratzerContext)&&winnerIdx>=0){
             matchLegWon(winnerIdx,{
               names:shanState.names,
               onMatchWin:(ww)=>shanFinalize(ww),
@@ -5033,9 +5139,15 @@ function atcNextDart(){
   atcState.dartCount++;
   if(atcState.dartCount>=3){
     atcState.dartCount=0;
-    atcState.turn=(atcState.turn+1)%atcState.names.length;
+    atcState.turn=atcNextTurn();
   }
   atcRender();
+}
+// V20.3.0: im Kratzer mit „Ausspielen“ fertige Spieler überspringen
+function atcNextTurn(){
+  const n=atcState.names.length; let t=(atcState.turn+1)%n;
+  if(window._kratzerContext&&window._kratzerContext.ausspielen) for(let k=0;k<n&&atcState.finishOrder.includes(t);k++) t=(t+1)%n;
+  return t;
 }
 function atcRender(){
   const p=atcState.turn,target=atcTargetFor(p);
@@ -5413,6 +5525,7 @@ let gameStats = JSON.parse(JSON.stringify(STATS_DEFAULT));
 const TOURNAMENT_SCHEMA_VERSION = 1;
 const TOURNAMENT_ALLOWED_MODES = ['x01','cricket','splitscore','phoenixSplit','elimination','highscore'];
 const BRACKET_TYPES = ['ko','dko','tko'];
+const BRACKET_LABELS = {ko:'KO',dko:'Doppel-KO',tko:'Doppel-KO+'};   // V20.3.0 (#066 P8): Anzeigename, Schlüssel 'tko' bleibt
 
 function bracketLives(type){ return type==='tko' ? 3 : (type==='dko' ? 2 : 1); }
 
@@ -7662,6 +7775,7 @@ function _showAppModal(config){
       input.style.display = 'none';
     }
     btnWrap.innerHTML = '';
+    btnWrap.style.flexDirection = config.stack ? 'column' : '';   // V20.3.0: Spielerliste untereinander
     const buttons = config.buttons || [{label:'OK', value:true, primary:true}];
     let escHandler;
     const finish = (val) => {
@@ -7940,6 +8054,7 @@ function matchScoreRender(elId,names){
 // Wird aufgerufen wenn ein Leg/Spiel gewonnen wurde.
 // gameCtx = { names:[...], nextLeg:fn }
 function matchLegWon(winnerIdx,gameCtx){
+  if(window._kratzerContext){ kratzerLegWon(winnerIdx,gameCtx); return; }   // V20.3.0
   const inTurnier=!!window._tournamentMatchContext;   // V20.2.5: im Turnier führen die Ende-Knöpfe zum Baum, nicht ins Menü
   if(matchConfig.mode==='single'){
     // V18.7: Einzelleg = Match → onMatchWin VOR Modal-Anzeige (sonst nextLeg/matchInit reset matchPoints)
@@ -8442,8 +8557,7 @@ function x01ProcessNumpad(totalPts){
     }
     x01State.currentTurnPoints+=totalPts;
     x01State.currentTurnDarts=dartsUsed;
-    gameStats.x01.gamesPlayed++;
-    if(isMyWin(p,x01State)) gameStats.x01.gamesWon++;
+    x01CountGame(p);
     gameStats.x01.totalPoints+=totalPts;
     gameStats.x01.totalDarts+=dartsUsed;
     saveStats();
@@ -8468,7 +8582,7 @@ function x01ProcessNumpad(totalPts){
   const _endTurn = () => {
     x01RecordTurn();
     x01State.dartCount=0;
-    x01State.turn=(x01State.turn+1)%(x01State.playerCount||x01State.names.length||2);
+    x01State.turn=x01NextTurn();
     x01State.currentTurnPoints=0;x01State.currentTurnDarts=0;x01State.currentTurnHits=[];
     x01State.scoreBeforeTurn[x01State.turn]=x01State.scores[x01State.turn];
     x01UpdateCheckoutChance();
@@ -8978,10 +9092,12 @@ function hsCheckEnd(){
   // Höchster total
   const max=Math.max(...hsState.players.map(p=>p.total));
   const winners=hsState.players.filter(p=>p.total===max);
-  if(winners.length===1){
+  const inKratzer=!!window._kratzerContext;   // V20.3.0: dort zählt nur der Letzte, kein Sudden Death um Platz 1
+  if(winners.length===1||inKratzer){
     hsState.gameOver=true;
     hsState.active=false;
     hsFinalize(winners);
+    if(inKratzer){ kratzerGameEnd(hsState.players.map(p=>p.total)); return; }
     setTimeout(()=>showResult('Highscore-Sieger',winners[0].name+' mit '+winners[0].total+' Punkten!','🏆'),100);
   } else {
     // Sudden Death
@@ -10432,15 +10548,19 @@ function tModusConfigRender(){
   const box=document.getElementById('tModusConfig');
   const defs=T_MODUS_OPTIONS[tSetupState.modus];
   box.style.display=defs?'':'none';
-  box.innerHTML=(defs||[]).map((f,fi)=>{
-    const cur=tSetupState.modusConfig[f.key];
+  box.innerHTML=modusOptsHtml(defs||[],tSetupState.modusConfig,(fi,oi)=>'tModusSet('+fi+','+oi+')','tX01Score');
+}
+// V20.3.0: Options-Felder als HTML. call(feldIndex, optionIndex) liefert den onclick-Aufruf.
+function modusOptsHtml(defs,cfg,call,selId){
+  return defs.map((f,fi)=>{
+    const cur=cfg[f.key];
     const ctl=f.select
-      ?'<select id="tX01Score" onchange="tModusSet('+fi+',this.selectedIndex)" style="width:100%;background:#0f172a;color:#f0e6d0;border:1px solid #1a2030;border-radius:8px;padding:8px;font-size:16px;font-weight:bold;">'
+      ?'<select id="'+selId+'" onchange="'+call(fi,'this.selectedIndex')+'" style="width:100%;background:#0f172a;color:#f0e6d0;border:1px solid #1a2030;border-radius:8px;padding:8px;font-size:16px;font-weight:bold;">'
         +f.opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
       :'<div style="'+(f.opts.length>3?'display:grid;grid-template-columns:repeat(2,1fr);':'display:flex;')+'gap:4px;">'+f.opts.map((o,oi)=>{
           const on=o[0]===cur;
           const cls=f.cls?f.cls+(on?' active':''):'btn-toggle '+(on?'btn-toggle--on':'btn-toggle--off');
-          return '<button class="'+cls+'" data-key="'+f.key+'" data-val="'+o[0]+'" onclick="tModusSet('+fi+','+oi+')" style="flex:1;">'+o[1]+'</button>';
+          return '<button class="'+cls+'" data-key="'+f.key+'" data-val="'+o[0]+'" onclick="'+call(fi,oi)+'" style="flex:1;">'+o[1]+'</button>';
         }).join('')+'</div>';
     return '<div style="font-size:12px;color:rgba(240,230,208,.65);margin:6px 0 4px;">'+f.label+'</div>'+ctl;
   }).join('');
@@ -10516,7 +10636,7 @@ function tournamentScreenOpen(){
   const t=activeTournament||tournamentLoadActive();
   if(!t){ toastWarn('Kein aktives Turnier'); return; }
   activeTournament=t;
-  document.getElementById('tName').textContent=t.name;
+  document.getElementById('tName').textContent=t.name+' · '+BRACKET_LABELS[t.type];
   ['gameEndModal','legWonModal'].forEach(id=>document.getElementById(id).classList.remove('active'));
   show('tournamentScreen');
   tBracketRender();
@@ -10765,7 +10885,7 @@ function hsStartFromTournament(p1,p2,cfg,matchFormat){
 let _tDualRunState=null;
 function ssStartFromTournament(p1,p2){
   _tDualRunState={mode:'splitscore',p1,p2,p1Score:null};
-  ssState={score:40,round:0,dart:0,roundScore:0,roundHits:0,totalDarts:0,matchId:genMatchId()};
+  ssState=ssNewState([p1]);
   show('splitscore'); ssRender();
   toastInfo(p1+' spielt · danach '+p2);
 }
@@ -10784,6 +10904,400 @@ function tournamentClose(){
   show('start');   // show() räumt den Match-Kontext auf
 }
 
+// ══ V20.3.0 (#066) — KRATZER ═════════════════════════════════════════════════
+// Kneipen-Format an EINEM Automaten: 2–6 Spieler, pro Spiel ein Kratzer für den Verlierer, wer keine Leben hat ist raus.
+// Kratzer/Leben/Plätze werden IMMER aus history abgeleitet (kRecalc) → Zurücknehmen = letzten Eintrag löschen.
+// Der Kontext window._kratzerContext lebt nur während eines Kratzer-Spiels; ohne ihn verhalten sich alle Modi wie vorher.
+const K_KEY='dartsKratzerSession', K_SETUP_KEY='dartsKratzerSetup';
+const K_GAME_SCREENS=['x01','elimination','hsGame','shanghai','splitscore','atc'];
+const K_MODES={
+  app:[['x01','X01'],['elimination','Elimination'],['highscore','Highscore'],['shanghai','Shanghai'],['splitscore','Splitscore'],['atc','Around the Clock']],
+  tafel:[['x01','X01'],['cricket','Cricket'],['splitscore','Splitscore'],['countup','Count-Up'],['shanghai','Shanghai'],['elimination','Elimination'],['sonstiges','Sonstiges']]
+};
+const K_OPTIONS={
+  x01:T_MODUS_OPTIONS.x01,
+  elimination:T_MODUS_OPTIONS.elimination.filter(f=>f.key!=='reOpen'),
+  highscore:T_MODUS_OPTIONS.highscore,
+  atc:[
+    {key:'variant',label:'Variante',opts:[['single','Single'],['double','Double'],['triple','Triple']]},
+    {key:'includeBull',label:'Bull einschließen',opts:[[true,'Ja'],[false,'Nein']]}
+  ]
+};
+let kSession=null, kSetup=null, kPick=null, _kReturnTimer=null, _kDrawTimer=null, _kMatchConfigBackup=null, _kBotBackup=null;
+
+// ── Session ─────────────────────────────────────────────────────────────────
+function kSave(){ setupSave(K_KEY,kSession); }
+function kLoad(){ const s=setupLoad(K_KEY,null); return s&&s.schemaVersion===1&&Array.isArray(s.players)?s:null; }
+function kAlive(s){ return s.players.filter(p=>!p.out); }
+function kPlayer(s,id){ return s.players.find(p=>p.id===id); }
+function kRecalc(s){
+  s.players.forEach(p=>{ p.kratzer=0; p.out=false; p.outRound=null; p.place=null; });
+  s.history.forEach(h=>{
+    h.loserIds.forEach(id=>kPlayer(s,id).kratzer++);
+    const gone=kAlive(s).filter(p=>p.kratzer>=s.lives);
+    gone.forEach(p=>{ p.out=true; p.outRound=h.round; });
+    const left=kAlive(s).length;
+    gone.forEach(p=>{ p.place=left+1; });       // gleichzeitig raus = gleicher Platz
+  });
+  s.round=s.history.length;
+  const alive=kAlive(s);
+  if(alive.length===1) alive[0].place=1;
+  s.state=alive.length<=1?'finished':'active';
+}
+// Nächster Modus + Anwurf. Wird sofort gespeichert, damit ein Reload nicht neu auslost.
+function kPlanNext(s){
+  const last=s.history[s.history.length-1], alive=kAlive(s), n=s.modePool.length;
+  let modeIdx=0;
+  if(s.modeOrder==='rotate') modeIdx=n?(last?(last.modeIdx+1)%n:0):0;
+  else if(s.modeOrder==='random') modeIdx=Math.floor(Math.random()*Math.max(1,n));
+  const after=i=>{ for(let k=0;k<s.players.length;k++){ const p=s.players[(i+k)%s.players.length]; if(!p.out) return p; } };
+  let st;
+  if(s.starterRule==='random') st=alive[Math.floor(Math.random()*alive.length)];
+  else if(!last) st=alive[0];
+  else if(s.starterRule==='loser') st=after(s.players.findIndex(p=>p.id===last.loserIds[0]));
+  else st=after(s.players.findIndex(p=>p.id===last.starterId)+1);
+  s.next={modeIdx,starterId:st.id,fresh:s.modeOrder==='random'&&n>1};
+}
+function kRecord(loserIds,ranking){
+  const s=kSession;
+  const m=s.modePool[s.next.modeIdx];
+  s.history.push({round:s.history.length+1,modus:m?m.modus:null,modeIdx:s.next.modeIdx,starterId:s.next.starterId,loserIds,ranking:ranking||[]});
+  s.pending=null; kPick=null;
+  kRecalc(s);
+  if(s.state==='finished') kLogEnd(s); else kPlanNext(s);
+  kSave();
+}
+function kUndo(){
+  const s=kSession; if(!s) return;
+  if(s.pending){ s.pending=null; }              // Spiel mit offenem Stechen verwerfen
+  else {
+    const h=s.history.pop(); if(!h) return;
+    kUnlog(s); s.aborted=false;
+    kRecalc(s);
+    s.next={modeIdx:h.modeIdx,starterId:h.starterId,fresh:false};
+  }
+  kPick=null; kSave(); kRender();
+}
+// Ein Protokoll-Eintrag pro Abend; Zurücknehmen nach dem Ende entfernt ihn wieder.
+function kLogEnd(s){
+  const slot=getMyPosition({names:s.players.map(p=>p.name)}), me=s.players[slot];
+  const draw=kAlive(s).length===0;
+  gameLogAppendV2('kratzer',{won:(me&&!s.aborted)?(me.place===1&&!draw):null, score:me?(me.place||0):0,
+    meta:{platz:me?me.place:null,spieler:s.players.map(p=>({name:p.name,platz:p.place,kratzer:p.kratzer})),runden:s.round,leben:s.lives,abgebrochen:!!s.aborted},
+    playerCount:s.players.length,mySlot:slot,matchId:s.id});
+}
+function kUnlog(s){
+  const l=gameStats&&gameStats.gameLog&&gameStats.gameLog.kratzer;
+  if(l&&l.some(e=>e.matchId===s.id)){ gameStats.gameLog.kratzer=l.filter(e=>e.matchId!==s.id); saveStats(); }
+}
+
+// ── Setup ───────────────────────────────────────────────────────────────────
+function kratzerOpen(){
+  const run=kLoad();
+  if(run&&run.state==='active'){
+    _showAppModal({icon:'🎯',title:'Kratzer läuft noch',body:run.players.map(p=>p.name).join(', ')+' — Runde '+(run.round+1)+' fortsetzen?',
+      buttons:[{label:'Neuer Abend',value:false,primary:false},{label:'Fortsetzen',value:true,primary:true}]
+    }).then(go=>{ if(go){ kSession=run; kratzerTafelOpen(); } else kratzerSetupOpen(); });
+    return;
+  }
+  kratzerSetupOpen();
+}
+function kModeDefaults(m){
+  if(m==='atc') return {variant:'single',includeBull:true};
+  const d=tModusDefaults(m); delete d.reOpen; return d;
+}
+function kratzerSetupOpen(){
+  const s=setupLoad(K_SETUP_KEY,{});
+  const me=getActiveProfile();
+  kSetup={
+    inputKind:null, loserRule:null,             // bewusst ohne Vorauswahl
+    count:s.count||3, lives:s.lives||3, modeOrder:s.modeOrder||'fixed',
+    pools:{app:((s.pools||{}).app||[]).slice(),tafel:((s.pools||{}).tafel||[]).slice()},
+    configs:Object.assign({},s.configs), sonstiges:s.sonstiges||'',
+    tieRule:s.tieRule||'stechen', starterRule:s.starterRule||'rotate',
+    bot:!!s.bot, botLevel:s.botLevel||'lv6',
+    names:[(me&&me.name)||'','','','','',''], open:{}
+  };
+  show('kratzerSetup'); kSetupRender();
+}
+function kCfg(m){ return kSetup.configs[m]||(kSetup.configs[m]=kModeDefaults(m)); }
+function kSet(k,v){ kSetup[k]=v; if(k==='modeOrder'&&v==='fixed') kSetup.pools[kSetup.inputKind].splice(1); kSetupRender(); }
+function kSetOpt(m,fi,oi){ const f=K_OPTIONS[m][fi]; kCfg(m)[f.key]=f.opts[oi][0]; kSetupRender(); }
+function kToggleMode(m){
+  const pool=kSetup.pools[kSetup.inputKind], i=pool.indexOf(m);
+  if(kSetup.modeOrder==='fixed') pool.splice(0,pool.length,m);
+  else if(i>=0) pool.splice(i,1); else pool.push(m);
+  if(m==='splitscore'&&pool.includes(m)&&kSetup.bot&&kSetup.inputKind==='app'){ pool.splice(pool.indexOf(m),1); toastWarn('Der Bot kann kein Splitscore'); }
+  kSetupRender();
+}
+function kSetBot(b){
+  kSetup.bot=b;
+  const pool=kSetup.pools.app, i=pool.indexOf('splitscore');
+  if(b&&i>=0){ pool.splice(i,1); toastWarn('Splitscore entfernt: Der Bot kann es nicht'); }
+  kSetupRender();
+}
+function kBtns(opts,cur,fn,cls){
+  return '<div class="k-opts'+(cls?' '+cls:'')+'">'+opts.map(o=>'<button class="btn-toggle '+(o[0]===cur?'btn-toggle--on':'btn-toggle--off')+'" data-val="'+o[0]+'" onclick="'+fn(o[0])+'">'+o[1]+'</button>').join('')+'</div>';
+}
+function kExpand(key,title,inner){
+  const o=kSetup.open[key]?' is-open':'';
+  return '<button class="expandable-trigger'+o+'" data-exp="'+key+'" onclick="kSetup.open[\''+key+'\']=!kSetup.open[\''+key+'\'];kSetupRender()">'+title+' <span class="expand-arrow">&#9660;</span></button><div class="expandable-content'+o+'">'+inner+'</div>';
+}
+function kNeedsLoserRule(){ return kSetup.inputKind==='app'&&kSetup.pools.app.some(m=>m==='x01'||m==='atc'); }
+function kSetupRender(){
+  const c=kSetup, app=c.inputKind==='app', set=(k)=>v=>"kSet('"+k+"',"+(typeof v==='number'?v:"'"+v+"'")+')';
+  const card=(t,h)=>'<div class="card"><div class="k-lbl">'+t+'</div>'+h+'</div>';
+  let h=card('Wer zählt?',kBtns([['app','App zählt mit'],['tafel','Nur Tafel']],c.inputKind,set('inputKind'))
+    +'<div class="k-note">'+(app?'Würfe in der App eingeben, sie ermittelt den Verlierer.':c.inputKind?'Der Automat zählt. Nach jedem Spiel den Verlierer antippen.':'Bitte wählen.')+'</div>');
+  if(c.inputKind){
+    const pool=c.pools[c.inputKind];
+    let pl=kBtns([2,3,4,5,6].map(n=>[n,n]),c.count,set('count'))+'<div class="k-note">3–4 empfohlen</div>';
+    for(let i=0;i<c.count;i++){
+      const bot=app&&c.bot&&i===c.count-1;
+      pl+='<input class="input-name" type="text" maxlength="12" id="kName'+i+'" placeholder="Spieler '+(i+1)+'" value="'+escapeHtml(bot?'Bot':c.names[i])+'"'+(bot?' disabled':'')+' oninput="kSetup.names['+i+']=this.value">';
+    }
+    if(app){
+      pl+='<div class="k-lbl">Bot spielt mit</div>'+kBtns([[0,'Nein'],[1,'Ja']],c.bot?1:0,v=>'kSetBot('+!!v+')');
+      if(c.bot) pl+='<div class="k-lbl">Bot-Stärke</div><select class="k-select" onchange="kSetup.botLevel=this.value">'
+        +[...document.querySelectorAll('#botDiffCard [id^="botDiffLv"]')].map(b=>{ const lv=b.id.slice(7).toLowerCase(); return '<option value="'+lv+'"'+(lv===c.botLevel?' selected':'')+'>'+b.textContent.trim()+'</option>'; }).join('')+'</select>';
+    }
+    h+=card('Spieler',pl);
+    h+=card('Leben','<div class="k-step"><button class="btn-toggle btn-toggle--off" onclick="kSet(\'lives\',Math.max(1,kSetup.lives-1))">−</button><b id="kLives">'+c.lives+'</b><button class="btn-toggle btn-toggle--off" onclick="kSet(\'lives\',Math.min(10,kSetup.lives+1))">+</button></div>');
+    h+=card('Welche Spiele?',kBtns([['fixed','Fest'],['rotate','Im Wechsel'],['random','Ausgelost']],c.modeOrder,set('modeOrder'))
+      +'<div class="k-opts k-modes">'+K_MODES[c.inputKind].map(([m,l])=>{ const i=pool.indexOf(m);
+        return '<button class="btn-toggle '+(i>=0?'btn-toggle--on':'btn-toggle--off')+'" data-mode="'+m+'" onclick="kToggleMode(\''+m+'\')">'+(i>=0&&c.modeOrder==='rotate'?(i+1)+'. ':'')+l+'</button>'; }).join('')+'</div>'
+      +(pool.includes('sonstiges')?'<input class="input-name" type="text" maxlength="20" id="kSonst" placeholder="Name des Spiels" value="'+escapeHtml(c.sonstiges)+'" oninput="kSetup.sonstiges=this.value">':'')
+      +'<div class="k-note">'+(c.modeOrder==='fixed'?'Ein Spiel für den ganzen Abend.':c.modeOrder==='rotate'?'Gespielt wird in der Reihenfolge, in der du antippst.':'Vor jeder Runde wird eins gezogen.')+'</div>');
+    pool.filter(m=>K_OPTIONS[m]).forEach(m=>{
+      h+=kExpand('m_'+m,escapeHtml(kModeText({modus:m,config:kCfg(m)})),'<div class="card">'+modusOptsHtml(K_OPTIONS[m],kCfg(m),(fi,oi)=>"kSetOpt('"+m+"',"+fi+','+oi+')','kScore_'+m)+'</div>');
+    });
+    if(kNeedsLoserRule()) h+=card('Wer bekommt den Kratzer?',kBtns([['restwertung','Restwertung'],['ausspielen','Ausspielen']],c.loserRule,set('loserRule'))
+      +'<div class="k-note">'+(c.loserRule==='ausspielen'?'Weiterspielen, bis nur noch einer übrig ist. Gilt für X01 und Around the Clock, sonst Restwertung.':c.loserRule?'Schluss, sobald der Erste fertig ist. Der Schlechteste bekommt den Kratzer.':'Bitte wählen.')+'</div>');
+    h+=kExpand('regeln','Weitere Regeln','<div class="card"><div class="k-lbl">Gleichstand</div>'
+      +kBtns([['stechen','Stechen'],['alle','Alle Kratzer']],c.tieRule,set('tieRule'))
+      +'<div class="k-lbl">Anwurf</div>'+kBtns([['rotate','Reihum'],['loser','Verlierer'],['random','Ausgelost']],c.starterRule,set('starterRule'))+'</div>');
+  }
+  h+='<button class="btn-action btn-action--start" id="kStartBtn" onclick="kratzerStart()">Kratzer starten</button>'
+    +'<button class="btn-action btn-action--neutral" onclick="show(\'start\')">Abbrechen</button>';
+  document.getElementById('kSetupBody').innerHTML=h;
+}
+function kratzerStart(){
+  const c=kSetup, app=c.inputKind==='app';
+  if(!c.inputKind){ toastWarn('Bitte wählen, wer zählt'); return; }
+  const pool=c.pools[c.inputKind];
+  if(app&&!pool.length){ toastWarn('Bitte mindestens ein Spiel wählen'); return; }
+  if(kNeedsLoserRule()&&!c.loserRule){ toastWarn('Bitte wählen, wer den Kratzer bekommt'); return; }
+  const players=[];
+  for(let i=0;i<c.count;i++){
+    const isBotP=app&&c.bot&&i===c.count-1;
+    const name=isBotP?'Bot':(c.names[i].trim()||('Spieler '+(i+1)));
+    if(!isBotP&&isBot(name)){ toastWarn('„Bot“ ist als Spielername reserviert'); return; }
+    if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){ toastWarn('Name doppelt: '+name); return; }
+    players.push({id:'K'+i,name,isBot:isBotP,kratzer:0,out:false,outRound:null,place:null});
+  }
+  setupSave(K_SETUP_KEY,{count:c.count,lives:c.lives,modeOrder:c.modeOrder,pools:c.pools,configs:c.configs,sonstiges:c.sonstiges,tieRule:c.tieRule,starterRule:c.starterRule,bot:c.bot,botLevel:c.botLevel});
+  kSession={schemaVersion:1,id:genMatchId(),createdAt:new Date().toISOString(),state:'active',inputKind:c.inputKind,lives:c.lives,players,
+    modePool:pool.map(m=>({modus:m,config:m==='sonstiges'?{name:c.sonstiges.trim()}:K_OPTIONS[m]?JSON.parse(JSON.stringify(kCfg(m))):{}})),
+    modeOrder:c.modeOrder,loserRule:app?(c.loserRule||'restwertung'):null,tieRule:c.tieRule,starterRule:c.starterRule,botLevel:c.botLevel,
+    round:0,history:[],next:null,pending:null,aborted:false,groups:null};
+  kPlanNext(kSession); kSave(); kratzerTafelOpen();
+}
+
+// ── Tafel ───────────────────────────────────────────────────────────────────
+function kModeText(m){
+  if(!m) return 'Freie Wahl am Automaten';
+  const c=m.config||{}, cap=x=>x.charAt(0).toUpperCase()+x.slice(1), io=()=>' · '+cap(c.inMode)+' In / '+cap(c.outMode)+' Out';
+  if(m.modus==='x01') return 'X01 '+c.startScore+io();
+  if(m.modus==='elimination') return 'Elimination '+c.goal+io();
+  if(m.modus==='highscore') return 'Highscore · '+c.totalRounds+' Runden'+(c.boost?' · Boost':'');
+  if(m.modus==='atc') return 'Around the Clock · '+cap(c.variant);
+  if(m.modus==='sonstiges') return c.name||'Sonstiges';
+  return (K_MODES.tafel.concat(K_MODES.app).find(x=>x[0]===m.modus)||[0,m.modus])[1];
+}
+// Kreidestriche: vier senkrecht, der fünfte quer durch die Gruppe
+function kStrokes(n){
+  let p='',x=0;
+  for(let i=1;i<=n;i++){
+    if(i%5===0){ p+='<line x1="'+(x-27)+'" y1="19" x2="'+(x+1)+'" y2="5"/>'; x+=9; }
+    else { p+='<line x1="'+(x+3)+'" y1="3" x2="'+(x+2)+'" y2="21"/>'; x+=7; }
+  }
+  return '<svg class="k-strokes" width="'+(x+4)+'" height="24" viewBox="0 0 '+(x+4)+' 24" aria-label="'+n+' Kratzer">'+p+'</svg>';
+}
+function kratzerTafelOpen(){
+  if(!kSession) kSession=kLoad();
+  if(!kSession){ kratzerSetupOpen(); return; }
+  document.getElementById('gameEndModal').classList.remove('active');
+  kPick=null; show('kratzerScreen'); kRender();
+  if(kSession.pending) kAskStechen();
+}
+function kRender(){
+  const s=kSession; if(!s) return;
+  clearInterval(_kDrawTimer);
+  const fin=s.state==='finished', st=fin?null:kPlayer(s,s.next.starterId);
+  const head=document.getElementById('kHead');
+  if(fin){
+    const top=s.players.filter(p=>p.place===1), draw=!s.aborted&&!kAlive(s).length;
+    head.innerHTML='<div class="k-lbl">'+(s.round===1?'1 Runde':s.round+' Runden')+' gespielt</div><div class="k-big">'+(s.aborted?'Abend beendet':draw?'Unentschieden':'🏆 '+escapeHtml(top[0].name)+' gewinnt')+'</div>'
+      +'<div class="k-sub">'+(draw?top.map(p=>escapeHtml(p.name)).join(' und ')+' sind gleichzeitig raus':'&nbsp;')+'</div>';
+  } else {
+    head.innerHTML='<div class="k-lbl">Runde '+(s.round+1)+(s.modeOrder==='random'&&s.modePool.length>1?' · ausgelost':'')+'</div><div class="k-big" id="kMode">'+escapeHtml(kModeText(s.modePool[s.next.modeIdx]))+'</div><div class="k-sub">'
+      +(s.pending?'Gleichstand: Stechen offen':'▶ '+escapeHtml(st.name)+' wirft an')+'</div>';
+    if(s.next.fresh){                            // sichtbare Ziehung; Ergebnis steht schon fest und ist gespeichert
+      let n=0; const el=document.getElementById('kMode');
+      _kDrawTimer=setInterval(()=>{
+        if(++n>=10){ clearInterval(_kDrawTimer); s.next.fresh=false; kSave(); el.textContent=kModeText(s.modePool[s.next.modeIdx]); el.classList.add('drawn'); return; }
+        el.textContent=kModeText(s.modePool[n%s.modePool.length]);
+      },90);
+    }
+  }
+  const list=fin?s.players.slice().sort((a,b)=>a.place-b.place):s.players;
+  document.getElementById('kRows').innerHTML=list.map(p=>{
+    const can=kPick&&!p.out;
+    return '<div class="k-row'+(p.out?' out':'')+(can?' pick':'')+(kPick&&kPick.has(p.id)?' picked':'')+(st&&st.id===p.id&&!kPick?' starter':'')+'" data-id="'+p.id+'"'+(can?' role="button" onclick="kPickTap(\''+p.id+'\')"':'')+'>'
+      +'<div class="k-name">'+(p.place?p.place+'. ':'')+escapeHtml(p.name)+(p.isBot?' 🤖':'')+'</div>'+kStrokes(p.kratzer)
+      +'<div class="k-lives" aria-label="'+(s.lives-p.kratzer)+' Leben">'+(p.out?'raus':'<i></i>'.repeat(s.lives-p.kratzer))+'</div></div>';
+  }).join('');
+  const b=(cls,txt,fn,id)=>'<button class="btn-action btn-action--'+cls+'"'+(id?' id="'+id+'"':'')+' onclick="'+fn+'">'+txt+'</button>';
+  let a='';
+  if(kPick){
+    if(s.tieRule==='alle') a+=b('start','Kratzer eintragen','kPickDone()','kMain');
+    a='<div class="k-hint">'+(s.tieRule==='alle'?'Verlierer antippen (bei Gleichstand mehrere)':'Verlierer antippen')+'</div>'+a+b('neutral','Abbrechen','kPick=null;kRender()');
+  } else {
+    if(fin) a+=s.aborted?b('start','Weiterspielen','kResume()','kMain'):'';
+    else if(s.pending) a+=b('start','Stechen entscheiden','kAskStechen()','kMain');
+    else if(s.inputKind==='tafel') a+=b('start','Wer hat verloren?','kPick=new Set();kRender()','kMain');
+    else a+=b('start','Spiel starten','kratzerStartGame()','kMain');
+    a+='<div class="k-two">'+((s.history.length||s.pending)&&!s.aborted?b('neutral','↩ Letzte Runde','kUndo()','kUndoBtn'):'')
+      +(fin?b('neutral','Zum Menü','kratzerLeave()','kEnd'):b('neutral','Abend beenden','kratzerEndEvening()','kEnd'))+'</div>';
+  }
+  document.getElementById('kActions').innerHTML=a;
+}
+function kPickTap(id){
+  if(!kPick) return;
+  if(kSession.tieRule!=='alle'){ kRecord([id]); kRender(); return; }
+  kPick.has(id)?kPick.delete(id):kPick.add(id); kRender();
+}
+function kPickDone(){
+  if(!kPick.size){ toastWarn('Bitte Verlierer antippen'); return; }
+  kRecord(kSession.players.filter(p=>kPick.has(p.id)).map(p=>p.id)); kRender();
+}
+async function kAskStechen(){
+  const s=kSession, pend=s.pending; if(!pend) return;
+  const id=await _showAppModal({icon:'🎯',title:'Stechen',body:'Wer war am weitesten vom Bull weg?',stack:true,
+    buttons:pend.ids.map(i=>({label:kPlayer(s,i).name,value:i,primary:true}))});
+  if(!id||s.pending!==pend||kSession!==s) return;   // Esc oder inzwischen zurückgenommen → bleibt offen
+  kRecord([id],pend.ranking); kRender();
+}
+async function kratzerEndEvening(){
+  if(!await showConfirm(kSession.history.length?'Der jetzige Stand wird das Endergebnis.':'Es wurde noch keine Runde gespielt.','Abend beenden?')) return;
+  const s=kSession;
+  if(!s.history.length){ kratzerLeave(); return; }
+  s.pending=null; s.aborted=true; s.state='finished';
+  const alive=kAlive(s); alive.forEach(p=>{ p.place=1+alive.filter(q=>q.kratzer<p.kratzer).length; });
+  kLogEnd(s); kSave(); kRender();
+}
+function kResume(){ const s=kSession; kUnlog(s); s.aborted=false; kRecalc(s); kSave(); kRender(); }
+function kratzerLeave(){ kSession=null; try{ localStorage.removeItem(K_KEY); }catch(e){} show('start'); }
+
+// ── Spiel-Anbindung („App zählt mit“) ────────────────────────────────────────
+// Der Anwerfer steht immer auf Slot 0; ctx.ids bildet Slot → Spieler ab. So bleiben die Rundenzähler der Modi unverändert.
+function kratzerStartGame(){
+  const s=kSession; if(!s||s.state!=='active'||s.pending||s.inputKind!=='app') return;
+  const m=s.modePool[s.next.modeIdx], alive=kAlive(s), i0=alive.findIndex(p=>p.id===s.next.starterId);
+  const order=alive.slice(i0).concat(alive.slice(0,i0)), names=order.map(p=>p.name);
+  clearInterval(_kDrawTimer); s.next.fresh=false; kSave();
+  kratzerMatchCleanup();
+  _kMatchConfigBackup=JSON.parse(JSON.stringify(matchConfig)); matchConfig.mode='single';
+  _kBotBackup=botDiff; if(order.some(p=>p.isBot)) setBotDiff(s.botLevel);
+  window._kratzerContext={sessionId:s.id,modus:m.modus,ids:order.map(p=>p.id),ausspielen:s.loserRule==='ausspielen'&&(m.modus==='x01'||m.modus==='atc'),final:false};
+  window._kratzerMatchActive=true;
+  document.querySelectorAll('.screen [onclick="gameExitToMenu()"]').forEach(b=>b.textContent='← Tafel');
+  ({x01:x01StartFromKratzer,elimination:elimStartFromKratzer,highscore:hsStartFromKratzer,shanghai:shanStartFromKratzer,splitscore:ssStartFromKratzer,atc:atcStartFromKratzer})[m.modus](names,m.config,order.findIndex(p=>p.isBot));
+}
+function kratzerMatchCleanup(){
+  clearTimeout(_kReturnTimer); _kReturnTimer=null;
+  window._kratzerContext=null; window._kratzerMatchActive=false;
+  if(_kMatchConfigBackup){ Object.assign(matchConfig,_kMatchConfigBackup); _kMatchConfigBackup=null; mfSetMode(matchConfig.mode); }
+  if(_kBotBackup){ if(botDiff!==_kBotBackup) setBotDiff(_kBotBackup); _kBotBackup=null; }
+  document.querySelectorAll('.screen [onclick="gameExitToMenu()"]').forEach(b=>b.textContent='← Menü');
+  document.getElementById('gameEndYes').textContent='Nochmal';
+  document.getElementById('gameEndNo').style.display='';
+}
+function x01StartFromKratzer(names,cfg,botIdx){
+  x01ClearTeamMode();
+  x01State.names=names; x01State.playerCount=names.length; x01State.botPlayer=botIdx>=0?botIdx:null;
+  x01State.inMode=cfg.inMode; x01State.outMode=cfg.outMode; x01State.legStarter=0;
+  matchInit(); x01Init(cfg.startScore); show('x01');
+}
+function elimStartFromKratzer(names,cfg){
+  const z=v=>new Array(names.length).fill(v);
+  elimState={scores:z(0),scoreBeforeTurn:z(0),names,turn:0,dartCount:0,goal:cfg.goal,active:true,gameOver:false,inMode:cfg.inMode,outMode:cfg.outMode,
+    reOpen:false,killType:cfg.killType,opened:z(cfg.inMode==='single'),eliminated:z(false),elimAt:z(0),turnSnapshot:null,matchDarts:z(0),matchPoints:z(0),turnsPlayed:z(0),matchId:genMatchId()};
+  elimBotThinking=false; matchInit(); elimSetNpMode(elimNpUserMode); show('elimination'); elimRender();
+}
+function hsStartFromKratzer(names,cfg){
+  statsGameStart('highscore');
+  hsState={players:names.map(n=>({name:n,total:0,lastRoundScore:0})),currentPlayer:0,currentDart:1,currentRound:1,totalRounds:cfg.totalRounds,boost:!!cfg.boost,
+    thisTurnScore:0,active:true,gameOver:false,suddenDeath:false,matchId:genMatchId()};
+  hsBotThinking=false; matchInit(); show('hsGame'); hsRender(); setTimeout(hsBotCheck,500);
+}
+function shanStartFromKratzer(names){
+  const z=()=>new Array(names.length).fill(0);
+  shanState={names,scores:z(),turn:0,round:1,dartCount:0,roundHits:{S:false,D:false,T:false},active:true,gameOver:false,matchDarts:z(),matchPoints:z(),matchId:genMatchId()};
+  shanBotThinking=false; matchInit(); show('shanghai'); shanRender();
+}
+function atcStartFromKratzer(names,cfg){
+  const z=()=>new Array(names.length).fill(0);
+  atcState={names,progress:z(),turn:0,dartCount:0,variant:cfg.variant,includeBull:cfg.includeBull,active:true,gameOver:false,matchDarts:z(),finishOrder:[],matchId:genMatchId()};
+  atcBotThinking=false; matchInit(); show('atc'); atcRender();
+}
+function ssStartFromKratzer(names){ ssState=ssNewState(names); matchInit(); show('splitscore'); ssRender(); }
+
+// Aufruf aus matchLegWon: X01, Elimination, Shanghai, Around the Clock
+function kratzerLegWon(w,gameCtx){
+  const ctx=window._kratzerContext, st={x01:x01State,elimination:elimState,shanghai:shanState,atc:atcState}[ctx.modus];
+  let vals;
+  if(ctx.ausspielen){
+    st.finishOrder=st.finishOrder.concat(w);
+    if(st.names.length-st.finishOrder.length>1){            // fertig → raus aus der Wurffolge, die anderen spielen weiter
+      toastSuccess(st.names[w]+' ist fertig ('+st.finishOrder.length+'.)');
+      st.gameOver=false; st.dartCount=0;
+      if(ctx.modus==='x01'){
+        st.turn=x01NextTurn();
+        st.currentTurnPoints=0; st.currentTurnDarts=0; st.currentTurnHits=[];
+        st.scoreBeforeTurn[st.turn]=st.scores[st.turn];
+        x01UpdateCheckoutChance(); x01Render();
+      } else { st.turn=atcNextTurn(); atcRender(); }
+      return;
+    }
+    ctx.final=true;
+    if(ctx.modus==='x01'){ x01CountGame(st.finishOrder[0]); x01CommitLeg(st.finishOrder[0]); }
+    w=st.finishOrder[0];
+    vals=st.names.map((n,i)=>{ const k=st.finishOrder.indexOf(i); return k<0?-1:100-k; });
+  }
+  else if(ctx.modus==='x01') vals=st.scores.map(v=>-v);
+  else if(ctx.modus==='atc') vals=st.progress.slice();
+  else if(ctx.modus==='shanghai'){ const sofort=st.roundHits.S&&st.roundHits.D&&st.roundHits.T; vals=st.scores.map((v,i)=>sofort&&i===w?1e6:v); }
+  else vals=st.scores.map((v,i)=>i===w?1e6:st.eliminated[i]?st.elimAt[i]-1e6:v);   // wer zuerst rausgekickt wurde, ist Letzter
+  gameCtx.onMatchWin(w);
+  kratzerGameEnd(vals);
+}
+// vals: je Slot ein Wert, höher = besser. Verlierer = kleinster Wert.
+function kratzerGameEnd(vals){
+  const ctx=window._kratzerContext, s=kSession;
+  if(!ctx||!s||s.id!==ctx.sessionId) return;
+  window._kratzerContext=null;                              // ab hier zählt nichts mehr doppelt
+  const ranking=ctx.ids.map((id,i)=>({id,wert:vals[i]})).sort((a,b)=>b.wert-a.wert);
+  const min=Math.min(...vals), ids=ctx.ids.filter((id,i)=>vals[i]===min), nm=i=>kPlayer(s,i).name;
+  let msg='Kratzer für '+ids.map(nm).join(' und ');
+  if(ids.length>1&&s.tieRule==='stechen'){ s.pending={ids,ranking}; msg='Gleichstand: '+ids.map(nm).join(' und '); kSave(); }
+  else kRecord(ids,ranking);
+  document.getElementById('gameEndYes').textContent='Zur Tafel';
+  document.getElementById('gameEndNo').style.display='none';
+  showGameEnd(vals.every(v=>v===min)?'Alle gleich!':nm(ranking[0].id)+' gewinnt!',msg,kratzerTafelOpen,kratzerTafelOpen);
+  _kReturnTimer=setTimeout(kratzerTafelOpen,1500);
+}
+
 // ── V20.1.1 — Neue Funktionen ────────────────────────────────────────────────
 
 // BUG-C: generischer Spiel-Exit
@@ -10799,6 +11313,10 @@ async function gameExitToMenu(){
     ||(typeof shanState!=='undefined'&&shanState&&shanState.active)
     ||(typeof atcState!=='undefined'&&atcState&&atcState.active)
     ||(typeof b27St!=='undefined'&&b27St&&b27St.active);
+  if(window._kratzerContext){   // V20.3.0: immer zur Tafel, das Spiel zählt nicht
+    if(await showConfirm('Dieses Spiel zählt dann nicht. Zurück zur Tafel?','Spiel verlassen')&&window._kratzerContext) kratzerTafelOpen();
+    return;
+  }
   if(inGame){
     const ok=await showConfirm(window._tournamentMatchContext
       ?'Dieses Match wird abgebrochen und beginnt später von vorn. Zurück zum Turnierbaum?'
