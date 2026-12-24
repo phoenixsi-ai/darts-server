@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Phoenix Darts V20.3.0</title>
+<title>Phoenix Darts V20.3.1</title>
 <!-- ─────────────────────────────────────────────────────────────────────────
      V19.0 PHOENIX BOARD-PRINZIP (ab dieser Version Architektur-Gesetz):
      - EIN globales <svg id="board"> im DOM, niemals zweites Board-SVG hinzufügen.
@@ -65,11 +65,7 @@ body { margin:0; font-family:sans-serif; background:#0f172a; color:#f0e6d0; text
 .active { display:block; }
 /* V20.2.1: aktive Spiel-Screens an die ECHTE Viewporthöhe binden (100dvh, Fallback 100vh zuerst) —
    kein fixes 640, kein Geräte-Hardcode. Gilt NUR für Spiel-Screens (Stats/Settings/Menü scrollen). */
-#x01.screen.active, #cricket.screen.active, #elimination.screen.active, #shanghai.screen.active,
-#atc.screen.active, #b27.screen.active, #checkout.screen.active, #splitscore.screen.active,
-#phoenix.screen.active, #chicago.screen.active, #killer.screen.active, #hsGame.screen.active {
-  min-height:100vh; min-height:100dvh; box-sizing:border-box;
-}
+.game-screen.active { min-height:100vh; min-height:100dvh; box-sizing:border-box; }
 /* V20.2.2: KEINE Flex-Spalte mehr (verursachte den Breiten-Collapse: margin:auto-Kinder schrumpften
    auf Inhaltsgröße). Block-Layout wie V20.2 — alle Eingabe-Elemente füllen 360 (max-width + margin:auto). */
 button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12px; -webkit-tap-highlight-color:transparent; }
@@ -150,38 +146,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .atc-progress-fill { background:#e8681a; height:8px; border-radius:6px; transition:width 200ms; }
 /* V20.2: Stats-Screen Tab-Leiste — aktiver Modus orange */
 .stats-tab.active { background:#e8681a !important; color:#f0e6d0 !important; border-color:#e8681a !important; }
-/* ── V20.1.10 No-Scroll-Kompaktierung (2-Spieler ≤640) ─────────────────────────
-   HARDREGEL: Score/Anzeige bleibt bei jeder Eingabe sichtbar. Board (360, §11)
-   bleibt eingefroren — nur das Chrome um das Board (Kacheln, Info-Cards, Margins)
-   wird verschlankt. Streng auf #x01/#shanghai/#atc/#b27 gescoped, damit der
-   W1–W4-Stand der anderen Screens unangetastet bleibt. */
-/* No-Scroll-Budget aus dem TOP-Padding holen (16→4). Bottom-Reserve bleibt 56px,
-   damit der „← Menü"-Button die fixe Bottom-Nav (56px) nicht überlappt. */
-#shanghai.screen, #atc.screen, #b27.screen { padding-top:4px; }
-#x01 .x01-player-grid[data-count="2"] .x01-pcard { min-height:122px; padding:10px 14px; }
-#x01 .x01-player-grid { margin:4px auto 4px; }
-#x01 #x01BottomBar { margin:0 auto 3px; }
-/* Shanghai / ATC / B27 — Target-Numpad-Familie */
-#shanghai .card.with-board, #atc .card.with-board, #b27 .card.with-board { padding:4px; }
-#shanghai .round-indicator, #atc .round-indicator, #b27 .round-indicator { margin:2px auto; }
-#shanghai .miss, #atc .miss, #b27 .miss { min-height:40px; }
-#shanghai .elim-player { padding:3px 12px; }
-#shanghai .elim-player .ep-score { font-size:20px; }
-#shanghai #shanRound { font-size:14px !important; }
-#shanghai #shanDart { font-size:12px !important; }
-/* ATC: Spieler-Kacheln waren volle .card-Blöcke (112px/2P) → kompakt wie Shanghai-Chips */
-#atc #atcPlayers .card { padding:3px 12px !important; margin:2px auto !important; }
-#atc .atc-progress-bar { margin:2px auto; height:6px; }
-#atc .atc-progress-fill { height:6px; }
-#atc .target-label { font-size:20px; margin:1px 0; }
-#atc #atcDart { margin:2px auto !important; }
-/* B27: Score + Info-Card kompakter (Solo-Screen) — leere Warn-Zeile ausblenden */
-#b27 .target-label { font-size:20px; margin:1px 0; }
-#b27 #b27Score { font-size:30px; margin:1px 0; }
-#b27 #b27RoundName { font-size:14px !important; }
-#b27 > .card { padding:4px 12px !important; margin:2px auto !important; }
-#b27 .info-row, #b27 .warn-label { margin:0; }
-#b27 #b27Warn:empty { display:none; }
 /* B27 warning */
 .warn-label { font-size:14px; color:#c41e24; margin:4px 0; }
 /* Checkout */
@@ -317,10 +281,8 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
    kein Flex-Collapse). Zahlen dürfen kleiner sein als die Aktionsbuttons; S/D/T = jetzige Größe.
    Kein Ausgrauen mehr. */
 .x01-actrow { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; max-width:360px; margin:0 auto 4px; }
-#x01.screen.active { padding-top:6px; padding-bottom:54px; }   /* No-Scroll-Budget (Spiel-Screen) */
-#x01 .x01-player-grid { margin:3px auto 3px; }
 /* V20.2.2: keine horizontale Card-Polsterung → Zahlenfeld füllt dieselbe Breite wie die Aktionszeilen */
-#x01 .card.with-board { margin:3px auto; padding:6px 0; }
+#x01 .card.with-board { margin:0 auto; padding:0; }
 .x01-act {
   min-height:36px; font-size:14px; font-weight:bold;
   background:#f0e6d0; color:#0f172a; border:2px solid #e8681a; border-radius:8px;
@@ -361,15 +323,13 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 /* ──────────────────────────────────────────────────────────────────────────── */
 /* V18.6: X01 Multi-Player Layout                                              */
 /* ──────────────────────────────────────────────────────────────────────────── */
-/* Player-Grid Container: dynamische Spalten via data-count */
-.x01-player-grid { display:grid; gap:6px; max-width:360px; margin:6px auto 8px; }
-.x01-player-grid[data-count="2"] { grid-template-columns:repeat(2,1fr); }
-.x01-player-grid[data-count="3"] { grid-template-columns:repeat(2,1fr); }
-.x01-player-grid[data-count="4"] { grid-template-columns:repeat(2,1fr); }
-.x01-player-grid[data-count="5"] { grid-template-columns:repeat(3,1fr); }
-.x01-player-grid[data-count="6"] { grid-template-columns:repeat(3,1fr); }
-.x01-player-grid[data-count="7"] { grid-template-columns:repeat(4,1fr); }
-.x01-player-grid[data-count="8"] { grid-template-columns:repeat(4,1fr); }
+/* V20.3.1: 2–6 Spieler in EINER Reihe, 7–8 in zwei. Ab 3 Spielern stehen Wurfliste/Aufnahme/Checkout des
+   aktiven Spielers in der gemeinsamen Zeile .x01-now unter den Kacheln. */
+.x01-player-grid { display:grid; gap:4px; max-width:360px; margin:0 auto 4px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.x01-player-grid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.x01-player-grid[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.x01-player-grid[data-count="5"] { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.x01-player-grid[data-count="6"] { grid-template-columns:repeat(6,minmax(0,1fr)); }
 
 /* Player-Card: symmetrisch für alle Spieler inkl. Bot */
 .x01-pcard {
@@ -403,46 +363,89 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 /* Eliminiert/raus (für künftige Modi reserviert) */
 .x01-pcard.out { opacity:0.45; }
 
-/* Card-Größen-Skalierung je Spielerzahl */
-.x01-player-grid[data-count="2"] .x01-pcard { min-height:140px; padding:12px 14px; }
-.x01-player-grid[data-count="2"] .x01-pcard .pc-name   { font-size:14px; }
-.x01-player-grid[data-count="2"] .x01-pcard .pc-score  { font-size:38px; }
-.x01-player-grid[data-count="2"] .x01-pcard .pc-take   { font-size:14px; }
-.x01-player-grid[data-count="2"] .x01-pcard .pc-status { font-size:11px; }
+/* Card-Größen je Spielerzahl (V20.3.1) */
+.x01-pcard .pc-name > span:not(.pc-mark):not(.pc-rnd) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.x01-pcard .pc-take, .x01-pcard .pc-status { white-space:nowrap; overflow:hidden; }
+.x01-pcard .pc-avg  { font-size:13px; font-weight:bold; color:#e8681a; }
+.x01-pcard .pc-mavg { opacity:0.65; font-size:11px; }
+.x01-player-grid[data-count="2"] .x01-pcard { min-height:128px; padding:5px 10px; display:grid; grid-template-columns:auto 1fr; align-content:start; column-gap:8px; }
+.x01-player-grid[data-count="2"] .x01-pcard > * { grid-column:1 / -1; }
+.x01-player-grid[data-count="2"] .x01-pcard > .pc-score  { grid-column:1; grid-row:2; font-size:38px; }
+.x01-player-grid[data-count="2"] .x01-pcard > .pc-status { grid-column:2; grid-row:2; flex-direction:column; align-items:flex-end; justify-content:center; font-size:11px; }
+.x01-player-grid[data-count="2"] .x01-pcard .pc-mavg { display:block; }
+.x01-player-grid[data-count="2"] .x01-pcard .pc-name { font-size:14px; }
+.x01-player-grid[data-count="2"] .x01-pcard .pc-take { font-size:13px; }
+.x01-player-grid:not([data-count="2"]) .x01-pcard { min-height:52px; padding:3px 6px; }
+.x01-player-grid:not([data-count="2"]) .pc-score { font-size:26px; letter-spacing:0; }
+.x01-player-grid:not([data-count="2"]):not([data-count="3"]) .pc-mavg { display:none; }
+.x01-player-grid[data-count="3"] .pc-score { font-size:32px; }
+.x01-player-grid[data-count="5"] .x01-pcard, .x01-player-grid[data-count="6"] .x01-pcard { padding:3px 2px; text-align:center; }
+.x01-player-grid[data-count="5"] .pc-score, .x01-player-grid[data-count="6"] .pc-score { font-size:21px; }
+.x01-player-grid[data-count="5"] .pc-name, .x01-player-grid[data-count="6"] .pc-name { font-size:11px; justify-content:center; gap:1px; }
+.x01-player-grid[data-count="5"] .pc-avg, .x01-player-grid[data-count="6"] .pc-avg { font-size:11px; }
+.x01-player-grid[data-count="5"] .pc-status, .x01-player-grid[data-count="6"] .pc-status { justify-content:center; gap:2px; }
+.x01-player-grid:not([data-count="2"]):not([data-count="3"]) .pc-rnd { display:none; }
+.x01-now .pc-round { font-size:12px; color:rgba(240,230,208,.65); }
+.x01-player-grid[data-count="7"] .pc-status, .x01-player-grid[data-count="8"] .pc-status { display:none; }
+.x01-now { grid-column:1 / -1; min-height:34px; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; align-items:center; column-gap:12px; }
+.x01-now .pc-darts { display:flex; gap:6px; font-size:12px; color:rgba(240,230,208,.65); }
+.x01-now .pc-darts b { color:#f0e6d0; margin-left:1px; }
+.x01-now .pc-take { font-size:13px; color:rgba(240,230,208,.65); }
+.x01-now .pc-take-pts, .x01-now .pc-take-rest { color:#f0e6d0; font-weight:bold; }
+.x01-now .pc-take.bust .pc-take-rest { color:#c41e24; }
+.x01-now .pc-take.checkout .pc-take-rest { color:#e8681a; }
+.x01-now .pc-checkout { font-size:13px; font-weight:bold; color:#e8681a; }
 
-.x01-player-grid[data-count="3"] .x01-pcard,
-.x01-player-grid[data-count="4"] .x01-pcard { min-height:100px; padding:10px 12px; }
-.x01-player-grid[data-count="3"] .x01-pcard .pc-score,
-.x01-player-grid[data-count="4"] .x01-pcard .pc-score { font-size:38px; }
-.x01-player-grid[data-count="3"] .x01-pcard .pc-take,
-.x01-player-grid[data-count="4"] .x01-pcard .pc-take  { font-size:13px; }
-
-.x01-player-grid[data-count="3"] > .x01-pcard:nth-child(3) { grid-column:1 / span 2; min-height:80px; }
-.x01-player-grid[data-count="3"] > .x01-pcard:nth-child(3) .pc-score { font-size:32px; }
-
-.x01-player-grid[data-count="5"] > .x01-pcard:nth-child(n+4),
-.x01-player-grid[data-count="5"] .x01-pcard { min-height:74px; padding:6px 8px; }
-.x01-player-grid[data-count="5"] .x01-pcard .pc-score { font-size:26px; }
-.x01-player-grid[data-count="6"] .x01-pcard { min-height:74px; padding:6px 8px; }
-.x01-player-grid[data-count="6"] .x01-pcard .pc-score { font-size:26px; }
-.x01-player-grid[data-count="5"] .x01-pcard .pc-name,
-.x01-player-grid[data-count="6"] .x01-pcard .pc-name { font-size:11px; }
-.x01-player-grid[data-count="5"] .x01-pcard .pc-take,
-.x01-player-grid[data-count="6"] .x01-pcard .pc-take { font-size:11px; }
-
-.x01-player-grid[data-count="7"] .x01-pcard,
-.x01-player-grid[data-count="8"] .x01-pcard { min-height:58px; padding:5px 6px; }
-.x01-player-grid[data-count="7"] .x01-pcard .pc-score,
-.x01-player-grid[data-count="8"] .x01-pcard .pc-score { font-size:20px; }
-.x01-player-grid[data-count="7"] .x01-pcard .pc-name,
-.x01-player-grid[data-count="8"] .x01-pcard .pc-name { font-size:10px; }
-.x01-player-grid[data-count="7"] .x01-pcard .pc-take,
-.x01-player-grid[data-count="8"] .x01-pcard .pc-take { font-size:10px; }
-.x01-player-grid[data-count="7"] .x01-pcard .pc-status,
-.x01-player-grid[data-count="8"] .x01-pcard .pc-status { display:none; }
+/* ── V20.3.1 (#068): GEMEINSAMER SPIEL-RAHMEN — alle 12 Spiel-Screens ──────────────
+   Kopf (.g-head) · Kacheln (.g-tiles) · Info (.g-info) · EINE Aktionsleiste (.g-bar) · Eingabe.
+   Board-Größe unangetastet; Höhe kommt nur aus dem Rahmen. Library §19. */
+.game-screen.screen { padding:4px 20px 58px; }
+.game-screen button { margin:0; }
+.g-head { display:flex; align-items:center; gap:6px; min-height:26px; max-width:360px; margin:0 auto 4px; }
+.g-head .btn-game-back { position:static; flex:none; min-height:26px; padding:0 8px; }
+.g-title { flex:1; min-width:0; text-align:center; font-size:13px; font-weight:bold; color:#e8681a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.g-tiles { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; max-width:360px; margin:0 auto 4px; }
+.g-tiles:has(> :nth-child(7)) { grid-auto-flow:row; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.g-tiles .elim-player { min-width:0; padding:3px 4px; border:2px solid #1e293b; border-radius:10px; overflow:hidden; line-height:1.15; }
+.g-tiles .elim-player.active-turn { border-color:#e8681a; }
+.g-tiles .ep-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.g-tiles .ep-score { font-size:28px; }
+.g-tiles .ep-sub { font-size:11px; color:rgba(240,230,208,.65); white-space:nowrap; overflow:hidden; }
+.g-tiles .ep-sub.hot { color:#e8681a; }
+.g-tiles .ep-short { display:none; }
+.g-tiles:has(> :nth-child(4)) .ep-score { font-size:23px; }
+.g-tiles:has(> :nth-child(5)) .ep-score { font-size:19px; }
+.g-tiles:has(> :nth-child(5)) .elim-player { padding:3px 1px; }
+.g-tiles:has(> :nth-child(5)) .ep-long { display:none; }
+.g-tiles:has(> :nth-child(5)) .ep-short { display:inline; }
+.g-tiles .atc-progress-bar { margin:2px 4px; height:6px; max-width:none; }
+.g-tiles .atc-progress-fill { height:6px; }
+.g-info { max-width:360px; margin:0 auto 4px; font-size:13px; line-height:17px; color:#f0e6d0; }
+.g-info .target-label { font-size:16px; line-height:20px; margin:0; }
+.g-info .round-indicator { margin:2px auto; gap:4px; }
+.g-info .g-note { font-size:12px; line-height:16px; min-height:16px; color:rgba(240,230,208,.65); }
+.g-info .g-sep::before { content:'· '; color:rgba(240,230,208,.65); }
+.g-match { font-size:12px; line-height:16px; color:#e8681a; max-width:360px; margin:0 auto; }
+.g-bar { display:flex; gap:4px; max-width:360px; margin:0 auto 4px; }
+.g-toggle, .g-part { display:contents; }
+.g-bar .x01-act { flex:1 1 0; min-width:0; min-height:40px; }
+.game-screen .card.with-board { margin:0 auto; padding:4px 8px; }
+#shanghai .card.with-board, #atc .card.with-board { padding:4px; }
+#b27 .card.with-board { padding:4px 12px; }
+.game-screen .cric-header { padding:0 8px; margin:0 auto; }
+.game-screen .cric-p-col { display:flex; align-items:baseline; gap:8px; }
+.game-screen .cric-p-col--right { flex-direction:row-reverse; }
+.game-screen .cric-pname { font-size:12px; }
+.game-screen .cricket-num { padding:0; line-height:15px; }
+.game-screen .numpad-display { flex:1.4; min-width:0; min-height:34px; line-height:34px; font-size:22px; padding:0 10px; margin:0; }
+.game-screen .numpad-grid { margin-bottom:0; }
+#elimination .np-btn { min-height:44px; }
+.elim-np-head { display:flex; gap:4px; margin-bottom:4px; }
+.elim-np-head .input-mode-btn { border-radius:8px; min-height:34px; font-size:12px; }
+.game-screen .indiv-dart-log { min-height:16px; margin:2px 0; text-align:center; }
 
 /* Unteres 2-Feld: Tipp + Settings (Beistreifen, ~1/3 der V18.6-Originalhöhe — nicht Hauptdarsteller) */
-.x01-bottom-bar { display:grid; grid-template-columns:1fr 1fr; gap:4px; max-width:360px; margin:0 auto 6px; }
+.x01-bottom-bar { flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; }
 .x01-bottom-bar .bb-tile { background:#0f172a; border:1px solid #1e293b; border-radius:6px; padding:2px 8px; min-height:20px; display:flex; align-items:center; }
 .x01-bottom-bar .bb-tip   { gap:4px; }
 .x01-bottom-bar .bb-tip-content { font-size:11px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
@@ -1043,52 +1046,32 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- SPLITSCORE CLASSIC -->
-<div id="splitscore" class="screen">
-  <button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button>
-  <h2>Splitscore</h2>
-  <div class="round-indicator" id="ssDots"></div>
-  <div class="score-big" id="ssScore">40</div>
-  <div class="elim-players" id="ssPlayers" style="display:none;margin:4px auto;"></div>
-  <div class="card" style="max-width:360px; margin:8px auto;">
-    <div id="ssRoundName" style="font-size:16px; font-weight:bold;"></div>
-    <div id="ssDartCount" class="info-row"></div>
-    <div id="ssTarget" class="target-label"></div>
-    <div id="ssHits" class="info-row" style="color:#1a6b3c;"></div>
-    <div id="ssRoundPts" class="info-row"></div>
+<div id="splitscore" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="ssRoundName"></div></div>
+  <div class="g-tiles" id="ssPlayers"></div>
+  <div class="g-info"><div class="target-label" id="ssTarget"></div><div><span id="ssDartCount"></span> <span id="ssHits" class="g-sep"></span></div><div class="g-note" id="ssCoach"></div><div class="round-indicator" id="ssDots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-splitscore" class="g-toggle"></div>
+    <div id="ssActionRow" class="g-part"><button class="x01-act" onclick="performUndo()" title="Zurück">↩</button><button class="x01-act x01-act-miss" id="missBtn-splitscore" onclick="ssMiss()">Miss</button></div>
   </div>
-  <div id="inputToggle-splitscore"></div>
-  <div id="board-slot-splitscore" class="board-slot"></div>
-  <div id="numpad-splitscore" style="display:none;"></div>
-  <div id="ssActionRow" style="display:flex;gap:6px;max-width:360px;margin:0 auto;">
-    <button class="miss" id="missBtn-splitscore" onclick="ssMiss()" style="flex:2;">MISS</button>
-    <button onclick="performUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;padding:0;border:none;cursor:pointer;">↩</button>
-  </div>
-  <div id="ssCoach" class="info-row" style="margin-top:6px;"></div>
+    <div id="board-slot-splitscore" class="board-slot"></div>
+    <div id="numpad-splitscore" style="display:none;"></div>
 </div>
 
 <!-- PHOENIX SPLIT -->
-<div id="phoenix" class="screen">
-  <button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button>
-  <h2>Phoenix Split</h2>
-  <div class="round-indicator" id="pDots"></div>
-  <div class="score-big" id="pScore">64</div>
-  <div id="pBotScoreRow" style="display:none;text-align:center;font-size:14px;color:rgba(240,230,208,.65);margin-top:-4px;margin-bottom:2px;">Bot: <span id="pBotScore" style="font-weight:bold;color:#e8681a;">64</span><span id="pBotLastRound" style="font-size:12px;margin-left:8px;"></span></div>
-  <div class="card" style="max-width:360px; margin:8px auto;">
-    <div id="pRoundName" style="font-size:15px; font-weight:bold;"></div>
-    <div id="pDartCount" class="info-row"></div>
-    <div id="pTarget" class="target-label"></div>
-    <div id="pBlockInfo" class="info-row"></div>
-    <div id="pHits" class="info-row" style="color:#1a6b3c;"></div>
-    <div id="pRoundScore" class="info-row"></div>
+<div id="phoenix" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="pRoundName"></div></div>
+  <div class="g-tiles">
+    <div class="elim-player active-turn"><div class="ep-name">Score</div><div class="ep-score" id="pScore">64</div></div>
+    <div class="elim-player" id="pBotScoreRow" style="display:none;"><div class="ep-name">Bot <span id="pBotLastRound"></span></div><div class="ep-score" id="pBotScore">64</div></div>
   </div>
-  <div id="inputToggle-phoenix"></div>
-  <div id="board-slot-phoenix" class="board-slot"></div>
-  <div id="numpad-phoenix" style="display:none;"></div>
-  <div id="phoenixActionRow" style="display:flex;gap:6px;max-width:360px;margin:4px auto 0;">
-    <button class="miss" id="missBtn-phoenix" onclick="phoenixMiss()" style="flex:2;">MISS</button>
-    <button onclick="performUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
+  <div class="g-info"><div class="target-label" id="pTarget"></div><div><span id="pDartCount"></span> <span id="pHits" class="g-sep"></span></div><div class="g-note" id="pBlockInfo"></div><div class="g-note" id="pCoach"></div><div class="round-indicator" id="pDots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-phoenix" class="g-toggle"></div>
+    <div id="phoenixActionRow" class="g-part"><button class="x01-act" onclick="performUndo()" title="Zurück">↩</button><button class="x01-act x01-act-miss" id="missBtn-phoenix" onclick="phoenixMiss()">Miss</button></div>
   </div>
-  <div id="pCoach" class="info-row" style="margin-top:6px;"></div>
+    <div id="board-slot-phoenix" class="board-slot"></div>
+    <div id="numpad-phoenix" style="display:none;"></div>
 </div>
 
 <!-- X01 SETUP -->
@@ -1248,8 +1231,28 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- X01 SPIEL — V18.6 Player-Grid + Multi-Player -->
-<div id="x01" class="screen">
+<div id="x01" class="screen game-screen">
+  <!-- V20.3.1: Kopfzeile = Zurück + Tipp + Einstellungen -->
+  <div class="g-head">
   <button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button>
+  <div class="x01-bottom-bar" id="x01BottomBar">
+    <div class="bb-tile bb-tip">
+      <div class="bb-label">Tipp</div>
+      <div class="bb-tip-content idle" id="x01BbTipContent">
+        <span class="bb-tip-icon" id="x01BbTipIcon"></span><span id="x01BbTipText">—</span>
+      </div>
+    </div>
+    <div class="bb-tile bb-settings" onclick="x01OpenSettings()">
+      <!-- V18.6 Patch-6: ausgeschriebener Out-Mode + Match-Stand inline -->
+      <div class="bb-row">
+        <span class="bb-mode" id="x01BbMode">501</span>
+        <span id="x01BbOut" style="margin-left:6px;">double out</span>
+        <span class="bb-match" id="x01BbMatch" style="margin-left:8px;color:#1a6b3c;font-weight:bold;display:none;"></span>
+      </div>
+      <span class="bb-tap-hint" style="margin-left:auto;">⚙</span>
+    </div>
+  </div>
+  </div>
 
   <!-- V18.6: Player-Grid (oberes 8-Felder-Layout, dynamisch skaliert 2-8) -->
   <div class="x01-player-grid" id="x01PlayerGrid" data-count="2"></div>
@@ -1287,25 +1290,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <span id="x01PlayerBanner" style="display:none;"></span>
   <span id="x01Log" style="display:none;"></span>
 
-  <!-- V18.6: Bottom-Bar (Tipp links, Settings rechts) — immer im Blick -->
-  <div class="x01-bottom-bar" id="x01BottomBar">
-    <div class="bb-tile bb-tip">
-      <div class="bb-label">Tipp</div>
-      <div class="bb-tip-content idle" id="x01BbTipContent">
-        <span class="bb-tip-icon" id="x01BbTipIcon"></span><span id="x01BbTipText">—</span>
-      </div>
-    </div>
-    <div class="bb-tile bb-settings" onclick="x01OpenSettings()">
-      <!-- V18.6 Patch-6: ausgeschriebener Out-Mode + Match-Stand inline -->
-      <div class="bb-row">
-        <span class="bb-mode" id="x01BbMode">501</span>
-        <span id="x01BbOut" style="margin-left:6px;">double out</span>
-        <span class="bb-match" id="x01BbMatch" style="margin-left:8px;color:#1a6b3c;font-weight:bold;display:none;"></span>
-      </div>
-      <span class="bb-tap-hint" style="margin-left:auto;">⚙</span>
-    </div>
-  </div>
-
   <!-- V20.2.2: 8 Aktionsbuttons, 2 Reihen à 4, ALLE identisch (Breite+Höhe), volle 360-Breite.
        Reihe 1: Board|Numpad|Aufnahme|Einzeln  ·  Reihe 2: ↩|⌫|Miss|Bull (direkt über dem Zahlenfeld). -->
   <div class="x01-input-wrap">
@@ -1321,7 +1305,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <button class="x01-act x01-act-miss" id="x01ActMiss" onclick="x01ActMiss()" title="Daneben — 0 Punkte">Miss</button>
     <button class="x01-act" id="x01ActBull" onclick="x01ActBull()" title="Bull (Einzelpfeil)">Bull</button>
   </div>
-  <div class="card with-board" style="margin:6px auto;">
+  <div class="card with-board">
     <!-- V18.6 Patch-4: Checkout-Box raus — Checkout-Weg ist jetzt in der Player-Card integriert -->
     <!-- Board area (nur SVG — Bull-Buttons + Miss + Undo wandern in Toolbar) -->
     <div id="x01BoardArea">
@@ -1637,39 +1621,22 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- CRICKET — V19.23: Alles im Blickfeld, kein Scrollen -->
-<div id="cricket" class="screen">
-  <!-- Toggle: ganz oben -->
-  <div id="inputToggle-cricket" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- Header: P1 | Dart-Counter | P2 -->
+<div id="cricket" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="cricDart"></div></div>
   <div class="cric-header">
-    <div class="cric-p-col">
-      <div class="cric-pname" id="cricP1Name"></div>
-      <div class="cric-pscore" id="cricP1Score">0</div>
-    </div>
-    <div class="cric-center-col">
-      <div class="cric-info" id="cricDart"></div>
-    </div>
-    <div class="cric-p-col cric-p-col--right">
-      <div class="cric-pname" id="cricP2Name"></div>
-      <div class="cric-pscore" id="cricP2Score">0</div>
-    </div>
+    <div class="cric-p-col"><div class="cric-pname" id="cricP1Name"></div><div class="cric-pscore" id="cricP1Score">0</div></div>
+    <div class="cric-p-col cric-p-col--right"><div class="cric-pname" id="cricP2Name"></div><div class="cric-pscore" id="cricP2Score">0</div></div>
   </div>
-  <div id="matchBarCric" style="display:none;font-size:12px;color:#e8681a;margin:2px auto;max-width:360px;text-align:center;"></div>
-  <!-- Marks-Grid -->
+  <div id="matchBarCric" class="g-match" style="display:none;"></div>
   <div id="cricketBoard" class="cricket-board"></div>
-  <!-- Eingabe-Card -->
-  <div class="card with-board" style="margin:2px auto;padding:6px 8px;">
-    <!-- Board-Modus -->
+  <div class="g-bar">
+    <div id="inputToggle-cricket" class="g-toggle"></div>
+    <div id="cricBoardActions" class="g-part"><button class="x01-act" onclick="cricUndo()" title="Zurück">↩</button><button class="x01-act x01-act-miss" id="missBtn-cricket" onclick="cricMiss()">Miss</button></div>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-cricket" class="board-slot"></div>
-    <!-- Board-Modus Action-Row: MISS + Undo kompakt, NUR bei board-Modus sichtbar -->
-    <div id="cricBoardActions" style="display:none;gap:6px;margin-top:4px;flex-direction:row;">
-      <button id="missBtn-cricket" class="cric-field-btn" onclick="cricMiss()" style="flex:2;font-size:15px;">Miss</button>
-      <button class="cric-field-btn" onclick="cricUndo()" style="flex:1;font-size:20px;">↩</button>
-    </div>
-    <!-- Numpad-Modus: renderCricketNumpad() befüllt dieses div (enthält Bull+Miss+↩ im Grid) -->
     <div id="numpad-cricket" style="display:none;"></div>
   </div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- ELIMINATION SETUP -->
@@ -1733,85 +1700,41 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- ELIMINATION SPIEL -->
-<div id="elimination" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-elimination" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="elimDart" style="text-align:center;font-weight:bold;font-size:14px;color:#f0e6d0;padding:2px 0 4px;"></div>
-    <div id="elimBoardArea">
-      <div id="board-slot-elimination" class="board-slot"></div>
-      <!-- V20.1.3: Ein Bull-Button = Single Bull (25). Doppel-Bull (50) per Inner-Bull aufs Board tippen. -->
-      <div style="display:flex;gap:6px;margin-top:4px;">
-        <button class="bull-btn" onclick="elimBullHit(25,'S',25)" style="flex:1;">Bull</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:4px;">
-        <button class="miss" onclick="elimMiss()" style="flex:2;">Miss</button>
-        <button onclick="elimUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
-      </div>
-    </div>
-    <div id="elimNumpadArea" style="display:none;margin-top:4px;">
-      <div style="display:flex;gap:0;border-radius:8px;overflow:hidden;border:1px solid #1a2030;margin-bottom:6px;">
-        <button id="elimNpModeTotal" class="input-mode-btn active" onclick="elimSetNpMode('total')" style="min-height:34px;font-size:12px;">Aufnahme</button>
-        <button id="elimNpModeIndiv" class="input-mode-btn" onclick="elimSetNpMode('indiv')" style="min-height:34px;font-size:12px;">Einzeln</button>
+<div id="elimination" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="elimGoalDisplay"></div></div>
+  <div class="g-tiles" id="elimPlayers"></div>
+  <div id="matchBarElim" class="g-match" style="display:none;"></div>
+  <div class="g-info"><div id="elimDart" style="font-weight:bold;"></div><div class="g-note" id="elimModeDisplay"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-elimination" class="g-toggle"></div>
+    <button class="x01-act" onclick="elimUndo()" title="Zurück">↩</button>
+    <button class="x01-act x01-act-miss" id="elimBarMiss" onclick="elimBarMissHit()">Miss</button>
+    <button class="x01-act" id="elimBarBull" onclick="elimBarBullHit()">Bull</button>
+  </div>
+  <div class="card with-board">
+    <div id="elimBoardArea"><div id="board-slot-elimination" class="board-slot"></div></div>
+    <div id="elimNumpadArea" style="display:none;">
+      <div class="elim-np-head">
+        <button id="elimNpModeTotal" class="input-mode-btn active" onclick="elimSetNpMode('total')">Aufnahme</button>
+        <button id="elimNpModeIndiv" class="input-mode-btn" onclick="elimSetNpMode('indiv')">Einzeln</button>
+        <div class="numpad-display" id="elimNpDisplay">—</div>
       </div>
       <div id="elimNpTotal">
-        <div class="numpad-display" id="elimNpDisplay">—</div>
-        <div class="np-area">
-          <div class="np-side-quick">
-            <button class="np-side-quick-btn" onclick="elimNpQuick(180)">180</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(140)">140</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(100)">100</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(60)">60</button>
-          </div>
-          <div class="numpad-grid">
-            <button class="np-btn" onclick="elimNpPress('7')">7</button>
-            <button class="np-btn" onclick="elimNpPress('8')">8</button>
-            <button class="np-btn" onclick="elimNpPress('9')">9</button>
-            <button class="np-btn" onclick="elimNpPress('4')">4</button>
-            <button class="np-btn" onclick="elimNpPress('5')">5</button>
-            <button class="np-btn" onclick="elimNpPress('6')">6</button>
-            <button class="np-btn" onclick="elimNpPress('1')">1</button>
-            <button class="np-btn" onclick="elimNpPress('2')">2</button>
-            <button class="np-btn" onclick="elimNpPress('3')">3</button>
-            <button class="np-btn np-del" onclick="elimNpDelete()">⌫</button>
-            <button class="np-btn" onclick="elimNpPress('0')">0</button>
-            <button class="np-btn np-ok" onclick="elimNpOK()">OK</button>
-          </div>
-          <div class="np-side-quick">
-            <button class="np-side-quick-btn" onclick="elimNpQuick(85)">85</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(45)">45</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(41)">41</button>
-            <button class="np-side-quick-btn" onclick="elimNpQuick(26)">26</button>
-          </div>
-        </div>
+        <div class="np-quick-row"><button class="np-side-quick-btn" onclick="elimNpQuick(180)">180</button><button class="np-side-quick-btn" onclick="elimNpQuick(140)">140</button><button class="np-side-quick-btn" onclick="elimNpQuick(100)">100</button><button class="np-side-quick-btn" onclick="elimNpQuick(85)">85</button></div>
+        <div class="np-quick-row"><button class="np-side-quick-btn" onclick="elimNpQuick(60)">60</button><button class="np-side-quick-btn" onclick="elimNpQuick(45)">45</button><button class="np-side-quick-btn" onclick="elimNpQuick(41)">41</button><button class="np-side-quick-btn" onclick="elimNpQuick(26)">26</button></div>
+        <div class="numpad-grid"><button class="np-btn" onclick="elimNpPress('7')">7</button><button class="np-btn" onclick="elimNpPress('8')">8</button><button class="np-btn" onclick="elimNpPress('9')">9</button><button class="np-btn" onclick="elimNpPress('4')">4</button><button class="np-btn" onclick="elimNpPress('5')">5</button><button class="np-btn" onclick="elimNpPress('6')">6</button><button class="np-btn" onclick="elimNpPress('1')">1</button><button class="np-btn" onclick="elimNpPress('2')">2</button><button class="np-btn" onclick="elimNpPress('3')">3</button><button class="np-btn np-del" onclick="elimNpDelete()">⌫</button><button class="np-btn" onclick="elimNpPress('0')">0</button><button class="np-btn np-ok" onclick="elimNpOK()">OK</button></div>
       </div>
       <div id="elimNpIndiv" style="display:none;">
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <button class="toggle-btn active" id="elimIndivS" onclick="elimIndivSetMult('S')" style="font-size:14px;min-height:40px;">S</button>
-          <button class="toggle-btn" id="elimIndivD" onclick="elimIndivSetMult('D')" style="font-size:14px;min-height:40px;">D</button>
-          <button class="toggle-btn" id="elimIndivT" onclick="elimIndivSetMult('T')" style="font-size:14px;min-height:40px;">T</button>
-        </div>
         <div class="indiv-seg-grid" id="elimIndivSegGrid"></div>
-        <!-- V20.1.3: Ein Bull-Button = Single Bull (25). Doppel-Bull (50) über D-Toggle. -->
-        <div style="display:flex;gap:6px;margin-bottom:4px;">
-          <button class="np-btn" onclick="elimIndivBull()" style="flex:1;font-size:13px;min-height:44px;color:#e8681a;border-color:#e8681a;">Bull</button>
-          <button class="np-btn" onclick="elimIndivMiss()" style="flex:1;font-size:13px;min-height:44px;background:#c41e24;border-color:#c41e24;">Miss</button>
+        <div class="indiv-sdt-row">
+          <button class="toggle-btn active" id="elimIndivS" onclick="elimIndivSetMult('S')">S</button>
+          <button class="toggle-btn" id="elimIndivD" onclick="elimIndivSetMult('D')">D</button>
+          <button class="toggle-btn" id="elimIndivT" onclick="elimIndivSetMult('T')">T</button>
         </div>
         <div class="indiv-dart-log" id="elimIndivLog"></div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:4px;">
-        <button class="miss" onclick="elimMiss()" style="flex:2;">Miss</button>
-        <button onclick="elimUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
-      </div>
     </div>
   </div>
-  <!-- 3. Info + Players darunter -->
-  <div class="info-row" id="elimGoalDisplay" style="margin:4px auto;max-width:360px;font-size:13px;"></div>
-  <div class="info-row" id="elimModeDisplay" style="font-size:12px;color:rgba(240,230,208,.65);margin:2px auto;max-width:360px;"></div>
-  <div id="matchBarElim" style="display:none;font-size:12px;color:#e8681a;margin:3px auto;max-width:360px;"></div>
-  <div class="elim-players" id="elimPlayers"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- SHANGHAI SETUP MODAL -->
@@ -1837,28 +1760,20 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- SHANGHAI SPIEL -->
-<div id="shanghai" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-shanghai" style="max-width:360px;margin:2px auto 1px;"></div>
-  <!-- 2. Input-Card mit Miss + ↩ innen -->
-  <div class="card with-board" style="margin:2px auto;">
+<div id="shanghai" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="shanRound"></div></div>
+  <div class="g-tiles" id="shanPlayers"></div>
+  <div id="matchBarShan" class="g-match" style="display:none;"></div>
+  <div class="g-info"><div><span id="shanDart" style="font-weight:bold;"></span> <span id="shanShanghai" class="g-sep"></span></div><div class="round-indicator" id="shanDots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-shanghai" class="g-toggle"></div>
+    <button class="x01-act" onclick="shanUndo()" title="Zurück">↩</button>
+    <button class="x01-act x01-act-miss" id="missBtn-shanghai" onclick="shanMiss()">Miss</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-shanghai" class="board-slot"></div>
     <div id="numpad-shanghai" style="display:none;"></div>
-    <div style="display:flex;gap:6px;margin-top:2px;">
-      <button class="miss" id="missBtn-shanghai" onclick="shanMiss()" style="flex:2;">Miss</button>
-      <button onclick="shanUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:40px;border:none;cursor:pointer;">↩</button>
-    </div>
   </div>
-  <!-- 3. Info + Players darunter — V20.1.10: weiter kompaktiert für No-Scroll 2P ≤640 -->
-  <div class="round-indicator" id="shanDots" style="margin:1px auto;"></div>
-  <div class="card" style="max-width:360px;margin:2px auto;padding:3px 10px;">
-    <div id="shanRound" style="font-size:14px;font-weight:bold;"></div>
-    <div id="shanDart" style="font-weight:bold;font-size:12px;color:#f0e6d0;padding:0;"></div>
-    <div id="shanShanghai" class="info-row" style="color:#1a6b3c;margin:0;"></div>
-  </div>
-  <div class="elim-players" id="shanPlayers" style="margin:2px auto;"></div>
-  <div id="matchBarShan" style="display:none;font-size:12px;color:#e8681a;margin:3px auto;max-width:360px;"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:2px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- ATC SETUP -->
@@ -1894,76 +1809,57 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- ATC SPIEL -->
-<div id="atc" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-atc" style="max-width:360px;margin:2px auto 1px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="atcTarget" class="target-label"></div>
+<div id="atc" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="atcDart"></div></div>
+  <div class="g-tiles" id="atcPlayers"></div>
+  <div id="matchBarAtc" class="g-match" style="display:none;"></div>
+  <div class="g-info"><div class="target-label" id="atcTarget"></div><div class="round-indicator" id="atcDots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-atc" class="g-toggle"></div>
+    <button class="x01-act x01-act-miss" id="missBtn-atc" onclick="atcMiss()">Miss</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-atc" class="board-slot"></div>
     <div id="numpad-atc" style="display:none;"></div>
-    <button class="miss" id="missBtn-atc" onclick="atcMiss()" style="width:100%;margin-top:2px;">Miss</button>
   </div>
-  <!-- 3. Dart-Info + Players darunter — V20.1.10: kompaktiert für No-Scroll 2P ≤640 -->
-  <div id="atcDart" style="font-weight:bold;font-size:13px;color:#f0e6d0;text-align:center;margin:2px auto;max-width:360px;padding:0;"></div>
-  <div class="round-indicator" id="atcDots"></div>
-  <div id="atcPlayers" style="max-width:360px;margin:2px auto;"></div>
-  <div id="matchBarAtc" style="display:none;font-size:12px;color:#e8681a;margin:3px auto;max-width:360px;"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:2px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- BOB'S 27 -->
-<div id="b27" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-b27" style="max-width:360px;margin:2px auto 1px;"></div>
-  <!-- 2. Input-Card (war zuvor cardlos floating — jetzt in Card eingehüllt) -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="b27Target" class="target-label"></div>
+<div id="b27" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="b27RoundName"></div></div>
+  <div class="g-tiles">
+    <div class="elim-player active-turn"><div class="ep-name">Score</div><div class="ep-score" id="b27Score">27</div></div>
+    <div class="elim-player"><div class="ep-name">Bestleistung</div><div class="ep-score" id="b27Best"></div></div>
+  </div>
+  <div class="g-info"><div class="target-label" id="b27Target"></div><div><span id="b27DartCount"></span> <span id="b27Hits" class="g-sep"></span></div><div class="g-note warn-label" id="b27Warn" style="margin:0;"></div><div class="round-indicator" id="b27Dots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-b27" class="g-toggle"></div>
+    <button class="x01-act x01-act-miss" id="missBtn-b27" onclick="b27Miss()">Miss</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-b27" class="board-slot"></div>
     <div id="numpad-b27" style="display:none;"></div>
-    <button class="miss" id="missBtn-b27" onclick="b27Miss()" style="width:100%;margin-top:2px;background:#c41e24;color:#f0e6d0;">Miss</button>
   </div>
-  <!-- 3. Score + Info darunter — V20.1.10: kompaktiert für No-Scroll ≤640 -->
-  <div class="score-big" id="b27Score">27</div>
-  <div class="round-indicator" id="b27Dots"></div>
-  <div class="card" style="max-width:360px;margin:3px auto;">
-    <div id="b27RoundName" style="font-size:15px;font-weight:bold;"></div>
-    <div id="b27DartCount" class="info-row"></div>
-    <div id="b27Hits" class="info-row" style="color:#1a6b3c;"></div>
-    <div id="b27Warn" class="warn-label"></div>
-    <div id="b27Best" class="info-row"></div>
-  </div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:2px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- CHECKOUT TRAINING -->
-<div id="checkout" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-checkout" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
+<div id="checkout" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title"><span id="coRound"></span> · <span id="coDart"></span></div></div>
+  <div class="g-tiles">
+    <div class="elim-player"><div class="ep-name">Ziel</div><div class="ep-score" id="coTarget">-</div></div>
+    <div class="elim-player active-turn"><div class="ep-name">Noch</div><div class="ep-score" id="coRemain"></div></div>
+    <div class="elim-player"><div class="ep-name">Getroffen</div><div class="ep-score" id="coHits"></div></div>
+  </div>
+  <div class="g-info"><div style="min-height:20px;"><div id="coPlan" style="display:none;">Optimaler Pfad: <span id="coPlanPath" style="font-weight:bold;color:#e8681a;"></span></div></div><div class="round-indicator" id="coDots"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-checkout" class="g-toggle"></div>
+    <button class="x01-act x01-act-miss" id="missBtn-checkout" onclick="coMiss()">Miss</button>
+    <button class="x01-act" id="coBullRow" onclick="coHit('B25',25,'B')">Bull</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-checkout" class="board-slot"></div>
     <div id="numpad-checkout" style="display:none;"></div>
-    <div style="display:flex;gap:6px;margin-top:4px;">
-      <!-- V20.1.3: Ein Bull-Button = Single Bull (25). Doppel-Bull (50) per Inner-Bull aufs Board, oder im Numpad-Modus über Double-Toggle. -->
-      <button class="bull-btn" onclick="coHit('B25',25,'B')" style="flex:1;">Bull</button>
-    </div>
-    <button class="miss" id="missBtn-checkout" onclick="coMiss()" style="width:100%;margin-top:4px;">Miss</button>
   </div>
-  <!-- 3. Target + Info darunter -->
-  <div class="checkout-big" id="coTarget">-</div>
-  <div class="checkout-remain" id="coRemain"></div>
-  <div id="coPlan" style="display:none;background:#0f172a;border:1px solid #1a6b3c;border-radius:8px;padding:8px 12px;margin:4px auto;max-width:360px;text-align:center;font-size:14px;">
-    <div style="font-size:11px;color:rgba(240,230,208,.65);margin-bottom:2px;">Optimaler Pfad</div>
-    <div id="coPlanPath" style="color:#1a6b3c;font-weight:bold;font-size:16px;letter-spacing:1px;"></div>
-  </div>
-  <div class="round-indicator" id="coDots"></div>
-  <div class="card" style="max-width:360px;margin:4px auto;">
-    <div id="coDart" class="info-row"></div>
-    <div id="coRound" class="info-row"></div>
-    <div id="coHits" class="info-row" style="color:#1a6b3c;"></div>
-  </div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- RESULT -->
@@ -2325,27 +2221,20 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- HIGHSCORE GAME (V16.9) -->
-<div id="hsGame" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-hs" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="hsDart" style="text-align:center;font-weight:bold;font-size:14px;color:#f0e6d0;padding:2px 0 4px;"></div>
+<div id="hsGame" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="hsRoundLabel"></div></div>
+  <div class="g-tiles" id="hsPlayers"></div>
+  <div class="g-info"><div id="hsDart" style="font-weight:bold;"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-hs" class="g-toggle"></div>
+    <button class="x01-act" onclick="hsUndo()" title="Zurück">↩</button>
+    <button class="x01-act x01-act-miss" id="hsMissBtn" onclick="hsMiss()">Miss</button>
+    <button class="x01-act" id="hsBullRow" onclick="hsBullHit(25,'S')">Bull</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-hs" class="board-slot"></div>
     <div id="numpad-hs" style="display:none;"></div>
-    <div style="display:flex;gap:6px;margin-top:4px;" id="hsBullRow">
-      <!-- V20.1.3: Ein Bull-Button = Single Bull (25). Doppel-Bull (50) per Inner-Bull aufs Board tippen. -->
-      <button class="bull-btn" onclick="hsBullHit(25,'S')" style="flex:1;">Bull</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-top:4px;">
-      <button class="miss" id="hsMissBtn" onclick="hsMiss()" style="flex:2;">Miss</button>
-      <button onclick="hsUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
-    </div>
   </div>
-  <!-- 3. Players darunter -->
-  <div class="info-row" id="hsRoundLabel" style="font-size:14px;color:#e8681a;font-weight:bold;margin:4px auto;max-width:360px;"></div>
-  <div class="elim-players" id="hsPlayers"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- KILLER SETUP (V16.8) -->
@@ -2404,51 +2293,37 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 </div>
 
 <!-- KILLER GAME (V16.8) -->
-<div id="killer" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-killer" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="killDart" style="text-align:center;font-weight:bold;font-size:14px;color:#f0e6d0;padding:2px 0 4px;"></div>
+<div id="killer" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title" id="killVariantLabel"></div></div>
+  <div class="g-tiles" id="killPlayers"></div>
+  <div class="g-info"><div id="killDart" style="font-weight:bold;min-height:34px;"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-killer" class="g-toggle"></div>
+    <button class="x01-act" onclick="killUndo()" title="Zurück">↩</button>
+    <button class="x01-act x01-act-miss" id="killMissBtn" onclick="killMiss()">Miss</button>
+    <button class="x01-act" id="killBullRow" onclick="killBullHit(50,'D')">Bull</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-killer" class="board-slot"></div>
     <div id="numpad-killer" style="display:none;"></div>
-    <div style="display:flex;gap:6px;margin-top:4px;" id="killBullRow">
-      <!-- V20.1.3: In Killer zählt nur der Doppel-Bull (Single Bull ist wirkungslos) → ein "Bull"-Button = Doppel-Bull. -->
-      <button class="bull-btn" onclick="killBullHit(50,'D')" style="flex:1;">Bull</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-top:4px;">
-      <button class="miss" id="killMissBtn" onclick="killMiss()" style="flex:2;">Miss</button>
-      <button onclick="killUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
-    </div>
   </div>
-  <!-- 3. Players darunter -->
-  <div class="info-row" id="killVariantLabel" style="font-size:12px;color:rgba(240,230,208,.65);margin:4px auto;max-width:360px;"></div>
-  <div class="elim-players" id="killPlayers"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <!-- PHOENIX CHICAGO GAME (V16.7) -->
-<div id="chicago" class="screen">
-  <!-- 1. Toggle -->
-  <div id="inputToggle-chicago" style="max-width:360px;margin:4px auto 2px;"></div>
-  <!-- 2. Input-Card -->
-  <div class="card with-board" style="margin:2px auto;">
-    <div id="chicDart" style="text-align:center;font-weight:bold;font-size:14px;color:#f0e6d0;padding:2px 0 4px;"></div>
+<div id="chicago" class="screen game-screen">
+  <div class="g-head"><button class="btn-game-back" onclick="gameExitToMenu()">← Menü</button><div class="g-title">Phoenix Chicago</div></div>
+  <div class="g-tiles" id="chicPlayers"></div>
+  <div class="g-info"><div class="g-note" id="chicPhaseLabel" style="color:#e8681a;"></div><div id="chicDart" style="font-weight:bold;"></div></div>
+  <div class="g-bar">
+    <div id="inputToggle-chicago" class="g-toggle"></div>
+    <button class="x01-act" onclick="chicUndo()" title="Zurück">↩</button>
+    <button class="x01-act x01-act-miss" id="chicMissBtn" onclick="chicMiss()">Miss</button>
+    <button class="x01-act" id="chicBullRow" onclick="chicBullHit(25,'S')">Bull</button>
+  </div>
+  <div class="card with-board">
     <div id="board-slot-chicago" class="board-slot"></div>
     <div id="numpad-chicago" style="display:none;"></div>
-    <div style="display:flex;gap:6px;margin-top:4px;" id="chicBullRow">
-      <!-- V20.1.3: Ein Bull-Button = Single Bull (25). Doppel-Bull (50) per Inner-Bull aufs Board tippen. -->
-      <button class="bull-btn" onclick="chicBullHit(25,'S')" style="flex:1;">Bull</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-top:4px;">
-      <button class="miss" id="chicMissBtn" onclick="chicMiss()" style="flex:2;">Miss</button>
-      <button onclick="chicUndo()" style="flex:1;background:#1a2030;color:#f0e6d0;border-radius:12px;font-size:20px;min-height:44px;border:none;cursor:pointer;">↩</button>
-    </div>
   </div>
-  <!-- 3. Players darunter -->
-  <div class="info-row" id="chicPhaseLabel" style="font-size:13px;color:#e8681a;font-weight:bold;margin:4px auto;max-width:360px;">Phase 1 — Deckel verteilen</div>
-  <div class="elim-players" id="chicPlayers"></div>
-  <button onclick="gameExitToMenu()" style="display:block;margin:4px auto 0;background:none;border:none;color:rgba(240,230,208,.65);font-size:13px;cursor:pointer;padding:4px 16px;">← Menü</button>
 </div>
 
 <div id="flash" class="flash"></div>
@@ -2987,10 +2862,7 @@ function ssNextDart(){
 function ssRender(){
   const r=ssRounds[ssState.round];
   const multi=ssState.names.length>1, tiles=document.getElementById('ssPlayers');
-  document.getElementById('ssScore').innerText=ssState.scores[ssState.turn];
-  document.getElementById('ssScore').style.display=multi?'none':'';
-  tiles.style.display=multi?'':'none';
-  tiles.innerHTML=multi?ssState.names.map((n,i)=>'<div class="elim-player'+(i===ssState.turn?' active-turn':'')+'"><div class="ep-name">'+escapeHtml(n)+'</div><div class="ep-score">'+ssState.scores[i]+'</div></div>').join(''):'';
+  tiles.innerHTML=ssState.names.map((n,i)=>'<div class="elim-player'+(i===ssState.turn?' active-turn':'')+'"><div class="ep-name">'+escapeHtml(n)+'</div><div class="ep-score">'+ssState.scores[i]+'</div></div>').join('');
   document.getElementById('ssRoundName').innerText='Runde '+(ssState.round+1)+'/9 — '+r.name;
   document.getElementById('ssDartCount').innerText=(multi?'▶ '+ssState.names[ssState.turn]+' — ':'')+'Pfeil '+(ssState.dart+1)+'/3';
   let tl='';
@@ -3000,7 +2872,6 @@ function ssRender(){
   if(r.type==='bull')   tl='Ziel: Bull (25 oder 50)';
   document.getElementById('ssTarget').innerText=tl;
   document.getElementById('ssHits').innerText=ssState.roundHits>0?'Treffer: '+ssState.roundHits+' (+'+ssState.roundScore+' Pkt)':'0 Treffer — Halbieren droht!';
-  document.getElementById('ssRoundPts').innerText='Rundenpunkte: +'+ssState.roundScore;
   const c=document.getElementById('ssCoach');
   if(ssState.dart===2&&ssState.roundHits===0) c.innerText='Letzter Pfeil — jetzt oder halbieren!';
   else if(ssState.roundHits>0) c.innerText='Score gesichert!';
@@ -3025,7 +2896,7 @@ function ssRender(){
       return false;
     });
     const npSS=document.getElementById('numpad-splitscore');if(npSS)npSS.style.display='none';
-    document.getElementById('ssActionRow').style.display='flex';
+    document.getElementById('ssActionRow').style.display='';
   }
 }
 
@@ -3308,7 +3179,6 @@ function phoenixRender(){
   document.getElementById('pBlockInfo').innerText = r.darts.length<=3 ? 'Block: '+r.darts.join(' · ') : 'Block: '+r.darts.length+' Würfe — Halbierung nur wenn alle verfehlt';
   document.getElementById('pHits').innerText='Treffer im Block: '+pState.roundHits+(pState.roundHits>0?' (+'+pState.roundScore+' Pkt)':'');
   const left=r.darts.length-pState.dart-1;
-  document.getElementById('pRoundScore').innerText = left>0 ? 'Noch '+(left+1)+' Würfe im Block' : 'Letzter Pfeil';
   const c=document.getElementById('pCoach');
   // V18.1: Halbieren-Warnung nur am letzten Wurf bei 0 Treffern, sonst sanfter Hinweis
   if(left===0&&pState.roundHits===0) c.innerText='⚠ Letzter Pfeil — sonst halbiert sich der Score!';
@@ -3334,7 +3204,7 @@ function phoenixRender(){
       return false;
     });
     const npPX=document.getElementById('numpad-phoenix');if(npPX)npPX.style.display='none';
-    const rowPX=document.getElementById('phoenixActionRow');if(rowPX)rowPX.style.display='flex';
+    const rowPX=document.getElementById('phoenixActionRow');if(rowPX)rowPX.style.display='';
   }
 }
 
@@ -3548,7 +3418,8 @@ function x01RenderPlayerCards(){
   grid.setAttribute('data-count', n);
   const npRaw = (document.getElementById('x01NpDisplay')?.innerText || '').trim();
   const npLive = (npRaw && npRaw!=='—') ? parseInt(npRaw,10) : null;
-  let html='';
+  let html='', nowHtml='';
+  const multi=n>2;   // V20.3.1: ab 3 Spielern Details des Aktiven in .x01-now
   for(let i=0;i<n;i++){
     const isActive  = (i===x01State.turn && !x01State.gameOver);
     const name      = x01State.names[i] || ('Spieler '+(i+1));
@@ -3559,13 +3430,14 @@ function x01RenderPlayerCards(){
     const _turn=(x01State.turnsPlayed&&x01State.turnsPlayed[i])||0;
     let openerWarn='';
     if(!isActive && x01State.opened && !x01State.opened[i] && x01State.inMode!=='single'){
-      openerWarn = ' <span style="color:rgba(240,230,208,.65);font-size:9px;">(kein '+(x01State.inMode==='double'?'D':'D/T')+')</span>';
+      openerWarn = 'kein '+(x01State.inMode==='double'?'D':'D/T');
     }
     let cardHtml = '<div class="x01-pcard'+(isActive?' active':'')+'" data-pi="'+i+'">';
-    cardHtml += '<div class="pc-name">'+mark+'<span>'+escapeHtml(name)+botMark+openerWarn+'</span><span class="pc-rnd">R'+(_turn+1)+'</span></div>';
+    cardHtml += '<div class="pc-name">'+mark+'<span>'+escapeHtml(name)+botMark+(openerWarn&&!multi?' <span style="color:rgba(240,230,208,.65);font-size:9px;">('+openerWarn+')</span>':'')+'</span><span class="pc-rnd">R'+(_turn+1)+'</span></div>';
     cardHtml += '<div class="pc-score">'+score+'</div>';
 
     if(isActive){
+      let det='';
       // ── Wurfliste (Board/Indiv) ──────────────────────────────────────────────
       const indivList = (typeof x01NpIndivDarts!=='undefined' && Array.isArray(x01NpIndivDarts)) ? x01NpIndivDarts : [];
       const turnHits = Array.isArray(x01State.currentTurnHits) ? x01State.currentTurnHits : [];
@@ -3579,7 +3451,7 @@ function x01RenderPlayerCards(){
           const d = dartsForDisplay[idx];
           return '<span class="pc-dart">D'+(idx+1)+':<b>'+(d?d.label:'—')+'</b></span>';
         }).join(' ');
-        cardHtml += '<div class="pc-darts">'+slots+'</div>';
+        det += '<div class="pc-darts">'+slots+'</div>';
       }
       // ── Aufnahme-Zeile (Live-Summe oder Total-Numpad-Preview) ────────────────
       let takePts=null, takeRest=null, takeBust=false, takeCheckout=false;
@@ -3598,15 +3470,16 @@ function x01RenderPlayerCards(){
       }
       const takeCls = takeBust ? 'bust' : (takeCheckout ? 'checkout' : '');
       if(takePts != null){
-        cardHtml += '<div class="pc-take '+takeCls+'">Aufnahme: <span class="pc-take-pts">'+takePts+'</span> → <span class="pc-take-rest">'+takeRest+'</span></div>';
+        det += '<div class="pc-take '+takeCls+'">Aufnahme: <span class="pc-take-pts">'+takePts+'</span> → <span class="pc-take-rest">'+takeRest+'</span></div>';
       } else {
-        cardHtml += '<div class="pc-take" style="opacity:0.4;">Aufnahme: —</div>';
+        det += '<div class="pc-take" style="opacity:0.4;">Aufnahme: —</div>';
       }
       // ── Checkout-Vorschlag — V20.2.2: nur bei Rest ≤170 (Original-Verhalten, keine reservierte Leerzeile)
       if(typeof getCheckout==='function'){
         const co = getCheckout(score, x01State.outMode);
-        if(co) cardHtml += '<div class="pc-checkout">◎ '+co+'</div>';
+        if(co) det += '<div class="pc-checkout">◎ '+co+'</div>';
       }
+      if(multi) nowHtml=(n>3?'<span class="pc-round">R'+(_turn+1)+'</span>':'')+det; else cardHtml+=det;
       // ── Status: Pfeil-Counter + Leg-Avg (V18.7: Live-Avg mit laufender Aufnahme) ─
       const _lp = (x01State.legPoints && x01State.legPoints[i]) || 0;
       const _ld = (x01State.legDarts  && x01State.legDarts[i])  || 0;
@@ -3617,8 +3490,8 @@ function x01RenderPlayerCards(){
       const _md2=(x01State.matchDarts&&x01State.matchDarts[i])||0;
       const _maTot=_mp2+(_livePts||0), _mdTot=_md2+(_liveDarts||0);
       const _matchAvgA=_mdTot>0?(_maTot*3/_mdTot).toFixed(1):null;
-      const _matchSpanA=(_matchAvgA&&_matchAvgA!==_legAvgA)?' <span style="opacity:0.65;font-size:11px;">M:'+_matchAvgA+'</span>':'';
-      cardHtml += '<div class="pc-status"><span style="font-size:13px;font-weight:bold;color:#e8681a;">Ø '+_legAvgA+_matchSpanA+'</span></div>';
+      const _matchSpanA=(_matchAvgA&&_matchAvgA!==_legAvgA)?' <span class="pc-mavg">M:'+_matchAvgA+'</span>':'';
+      cardHtml += '<div class="pc-status"><span class="pc-avg">Ø '+_legAvgA+_matchSpanA+'</span></div>';
     } else {
       // ── Inaktive Card: letzte Aufnahme + Avg/Legs ────────────────────────────
       let takePts=null, takeRest=null, takeBust=false, takeCheckout=false;
@@ -3628,7 +3501,7 @@ function x01RenderPlayerCards(){
         takeBust = !!lt.bust; takeCheckout = !!lt.checkout;
       }
       const takeHtml = (takePts!=null)
-        ? ('<span class="pc-take-pts">'+takePts+'</span> → <span class="pc-take-rest">'+takeRest+'</span>')
+        ? ('<span class="pc-take-pts">'+takePts+'</span>'+(n>4?(takeBust?' ✗':''):' → <span class="pc-take-rest">'+takeRest+'</span>'))
         : '<span style="opacity:0.4;">—</span>';
       const takeCls = takeBust ? 'bust' : (takeCheckout ? 'checkout' : '');
       cardHtml += '<div class="pc-take '+takeCls+'">'+takeHtml+'</div>';
@@ -3639,8 +3512,8 @@ function x01RenderPlayerCards(){
       const _md = (x01State.matchDarts  && x01State.matchDarts[i])  || 0;
       const _legAvg   = _ld>0 ? (_lp*3/_ld).toFixed(1) : '–';
       const _matchAvg = _md>0 ? (_mp*3/_md).toFixed(1) : null;
-      let leftHtml = '<span style="font-size:13px;font-weight:bold;color:#e8681a;">Ø '+_legAvg+'</span>';
-      if(_matchAvg!=null) leftHtml += ' <span style="opacity:0.65;font-size:11px;">M:'+_matchAvg+'</span>';
+      let leftHtml = '<span class="pc-avg">'+(multi&&openerWarn?(n>4?'zu':openerWarn):'Ø '+_legAvg)+'</span>';
+      if(_matchAvg!=null&&!(multi&&openerWarn)) leftHtml += ' <span class="pc-mavg">M:'+_matchAvg+'</span>';
       let rightStr = '';
       if(matchConfig && matchConfig.mode!=='single' && matchState && matchState.legsWon){
         rightStr = (matchState.legsWon[i]||0)+'L';
@@ -3651,7 +3524,7 @@ function x01RenderPlayerCards(){
     cardHtml += '</div>';
     html += cardHtml;
   }
-  grid.innerHTML = html;
+  grid.innerHTML = html+(multi?'<div class="x01-now">'+nowHtml+'</div>':'');
 }
 // einfacher HTML-Escape (Spielernamen)
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -4553,7 +4426,7 @@ function cricRender(){
     });
     const npCR=document.getElementById('numpad-cricket');if(npCR)npCR.style.display='none';
     // Board-Modus: Board-Actions zeigen, Numpad verstecken
-    const baCR=document.getElementById('cricBoardActions');if(baCR)baCR.style.display='flex';
+    const baCR=document.getElementById('cricBoardActions');if(baCR)baCR.style.display='';
     const bsCR=document.getElementById('board-slot-cricket');if(bsCR)bsCR.style.display='';
   }
   matchScoreRender('matchBarCric',cricState.names);
@@ -4871,7 +4744,7 @@ function elimRender(){
     if(elimState.eliminated[i]&&elimState.reOpen) nameDisplay='⊘ '+name;
     let openHint='';
     if(!elimState.opened[i]&&elimState.inMode!=='single'&&!elimState.eliminated[i]){
-      openHint='<div style="font-size:10px;color:#e8681a;">noch nicht geöffnet</div>';
+      openHint='<div class="ep-sub hot"><span class="ep-long">geschlossen</span><span class="ep-short">zu</span></div>';
     }
     div.innerHTML='<div class="ep-name">'+nameDisplay+'</div><div class="ep-score">'+elimState.scores[i]+'</div>'+openHint;
     playersEl.appendChild(div);
@@ -5172,10 +5045,8 @@ function atcRender(){
     const prog=atcState.progress[i];
     const pct=Math.round((prog/maxP)*100);
     let div=document.createElement('div');
-    div.className='card';div.style.maxWidth='320px';div.style.margin='4px auto';
-    div.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;">'
-      +'<span style="font-weight:bold;'+(i===p?'color:#e8681a':'')+'">'+name+'</span>'
-      +'<span>'+prog+'/'+maxP+'</span></div>'
+    div.className='elim-player'+(i===p?' active-turn':'');
+    div.innerHTML='<div class="ep-name">'+escapeHtml(name)+'</div><div class="ep-score">'+prog+'/'+maxP+'</div>'
       +'<div class="atc-progress-bar"><div class="atc-progress-fill" style="width:'+pct+'%"></div></div>';
     pl.appendChild(div);
   });
@@ -5303,7 +5174,7 @@ function b27Render(){
   const warn=document.getElementById('b27Warn');
   if(b27St.dart===2&&b27St.hits===0) warn.innerText='⚠ Kein Treffer — -'+r.bustValue+' droht!';
   else warn.innerText='';
-  document.getElementById('b27Best').innerText='Bestleistung: '+gameStats.b27.bestScore;
+  document.getElementById('b27Best').innerText=gameStats.b27.bestScore;
   // Dots
   const dotsEl=document.getElementById('b27Dots');dotsEl.innerHTML='';
   for(let i=0;i<21;i++){let d=document.createElement('div');d.className='round-dot';if(i<b27St.round)d.classList.add('done');else if(i===b27St.round)d.classList.add('active');dotsEl.appendChild(d);}
@@ -5428,10 +5299,10 @@ function coEndOrNext(){
 }
 function coRender(){
   document.getElementById('coTarget').innerText=coState.target;
-  document.getElementById('coRemain').innerText='Noch: '+coState.remaining;
+  document.getElementById('coRemain').innerText=coState.remaining;
   document.getElementById('coDart').innerText='Dart '+(coState.dart+1)+'/3';
   document.getElementById('coRound').innerText='Checkout '+(coState.round+1)+'/10';
-  document.getElementById('coHits').innerText='Getroffen: '+coState.hits;
+  document.getElementById('coHits').innerText=coState.hits;
   // V16.10.2: Optimalen Pfad anzeigen
   const planBox = document.getElementById('coPlan');
   const planPath = document.getElementById('coPlanPath');
@@ -8196,6 +8067,11 @@ function getCheckout(score,outMode){
 function renderInputToggle(containerId){
   const el=document.getElementById(containerId);
   if(!el) return;
+  if(el.classList.contains('g-toggle')){   // V20.3.1: Teil der gemeinsamen Aktionsleiste
+    const eff=containerId==='inputToggle-elimination'?elimGetEffectiveInput():(inputMode==='numpad'?'numpad':'board');
+    el.innerHTML=['board','numpad'].map(m=>'<button class="x01-act'+(eff===m?' active':'')+'" onclick="simpleSetInputMode(\''+m+'\')">'+(m==='board'?'Board':'Numpad')+'</button>').join('');
+    return;
+  }
   el.innerHTML='<div class="input-toggle">'
     +'<button onclick="simpleSetInputMode(\'board\')" class="'+(inputMode==='board'?'active':'')+'">🎯 Board</button>'
     +'<button onclick="simpleSetInputMode(\'numpad\')" class="'+(inputMode==='numpad'?'active':'')+'">⌨ Numpad</button>'
@@ -8741,6 +8617,14 @@ function elimUpdateInputUI(){
     if(disp&&disp.innerText==='—'||!elimNpBuffer) {if(disp) disp.innerText='—';}
   }
 }
+// V20.3.1: Leiste — bei „Einzeln" läuft Miss/Bull über die Pfeilliste, sonst wie bisher direkt
+function elimBarIndiv(){ return elimGetEffectiveInput()==='numpad'&&elimNpUserMode==='indiv'; }
+function elimBarMissHit(){ elimBarIndiv()?elimIndivMiss():elimMiss(); }
+function elimBarBullHit(){ elimBarIndiv()?elimIndivBull():elimBullHit(25,'S',25); }
+function elimBarUpdate(){
+  const b=document.getElementById('elimBarBull'); if(b) b.style.display=(elimGetEffectiveInput()==='board'||elimBarIndiv())?'':'none';
+  const d=document.getElementById('elimNpDisplay'); if(d) d.style.display=elimNpUserMode==='total'?'':'none';
+}
 function elimNpPress(d){
   if(elimNpBuffer.length>=3) return;
   elimNpBuffer+=d;
@@ -8782,6 +8666,7 @@ function elimSetNpMode(mode){
   document.getElementById('elimNpTotal').style.display=mode==='total'?'':'none';
   document.getElementById('elimNpIndiv').style.display=mode==='indiv'?'':'none';
   if(mode==='indiv'){elimIndivReset();elimIndivBuildGrid();}
+  elimBarUpdate();
 }
 function elimIndivBuildGrid(){
   const grid=document.getElementById('elimIndivSegGrid');
@@ -8853,7 +8738,7 @@ function elimIndivCommit(){
 
 // Hook elimRender to update input UI
 const _elimRenderOrig=elimRender;
-elimRender=function(){_elimRenderOrig();elimUpdateInputUI();};
+elimRender=function(){_elimRenderOrig();renderInputToggle('inputToggle-elimination');elimUpdateInputUI();elimBarUpdate();};
 
 // Init on load
 initInputModeUI();
@@ -9166,7 +9051,7 @@ function hsRender(){
     div.className=cls;
     div.innerHTML='<div class="ep-name">'+(rank+1)+'. '+o.p.name+'</div>'+
       '<div class="ep-score">'+o.p.total+'</div>'+
-      '<div style="font-size:11px;color:rgba(240,230,208,.65);">letzte: '+o.p.lastRoundScore+'</div>';
+      '<div class="ep-sub"><span class="ep-long">letzte: </span><span class="ep-short">+</span>'+o.p.lastRoundScore+'</div>';
     wrap.appendChild(div);
   });
   // HS — V19.0: globales Board
@@ -9421,7 +9306,7 @@ function killRender(){
     let dblLabel = p.revealed ? p.doubleField.label : '???';
     div.innerHTML='<div class="ep-name">'+killerIcon+p.name+'</div>'+
       '<div class="ep-score">'+(p.eliminated?'×':p.lives)+'</div>'+
-      '<div style="font-size:11px;color:rgba(240,230,208,.65);">'+dblLabel+'</div>';
+      '<div class="ep-sub">'+dblLabel+'</div>';
     wrap.appendChild(div);
   });
   // Killer — V19.0: globales Board
@@ -9483,7 +9368,7 @@ function chicNpRender(){
   const el=document.getElementById('numpad-chicago');if(!el)return;
   const disp=chicNpBuffer||'0';
   el.innerHTML='<div style="font-size:28px;font-weight:bold;text-align:center;padding:8px 0;color:#f0e6d0;">'+disp+'</div>'
-    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:0 auto;">'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">'
     +[7,8,9,4,5,6,1,2,3].map(d=>'<button onclick="chicNpPress('+d+')" style="padding:14px;font-size:20px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">'+d+'</button>').join('')
     +'<button onclick="chicNpPress(\'back\')" style="padding:14px;font-size:18px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">⌫</button>'
     +'<button onclick="chicNpPress(0)" style="padding:14px;font-size:20px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">0</button>'
@@ -9554,16 +9439,13 @@ function killNpRender(){
   const el=document.getElementById('numpad-killer');if(!el)return;
   const p=killerState.players[killerState.currentPlayer];
   const myDouble=p&&p.revealed?p.doubleField.label:'???';
-  const _phaseHint=p.isKiller
-    ? '<div style="font-size:12px;color:#e8681a;font-weight:bold;text-align:center;margin-bottom:4px;">🗡️ Du bist Killer — triff ein fremdes Doppel!</div>'
-    : '<div style="font-size:12px;color:#e8681a;font-weight:bold;text-align:center;margin-bottom:4px;">Triff dein eigenes Doppel <b>'+myDouble+'</b> um Killer zu werden!</div>';
-  let html=_phaseHint+'<div style="font-size:11px;color:rgba(240,230,208,.65);text-align:center;margin-bottom:6px;">Dein Doppel: <b style="color:#e8681a;">'+myDouble+'</b></div>';
-  html+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:260px;margin:0 auto;">';
+  let html='<div style="font-size:12px;color:rgba(240,230,208,.65);text-align:center;margin-bottom:4px;">Dein Doppel: <b style="color:#e8681a;">'+myDouble+'</b></div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">';
   for(let n=1;n<=20;n++){
     const isOwn=p&&p.revealed&&p.doubleField.value===n&&p.doubleField.mult===2;
     html+='<button onclick="killerDblNpHit('+n+')" style="padding:10px 4px;font-size:14px;border-radius:8px;background:'+(isOwn?'#1a6b3c':'#1e293b')+';color:#f0e6d0;border:1px solid '+(isOwn?'#1a6b3c':'#1a2030')+';">D'+n+'</button>';
   }
-  html+='</div><button onclick="killMiss()" style="width:100%;margin-top:6px;padding:12px;border-radius:10px;background:#c41e24;color:#f0e6d0;border:none;font-size:16px;">Kein Doppel (Miss)</button>';
+  html+='</div>';
   el.innerHTML=html;
 }
 function killerDblNpHit(n){killerProcessDart(n,2);}
@@ -9590,7 +9472,7 @@ function hsNpRender(){
   const el=document.getElementById('numpad-hs');if(!el)return;
   const disp=hsNpBuffer||'0';
   el.innerHTML='<div style="font-size:28px;font-weight:bold;text-align:center;padding:8px 0;color:#f0e6d0;">'+disp+'</div>'
-    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:0 auto;">'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">'
     +[7,8,9,4,5,6,1,2,3].map(d=>'<button onclick="hsNpPress('+d+')" style="padding:14px;font-size:20px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">'+d+'</button>').join('')
     +'<button onclick="hsNpPress(\'back\')" style="padding:14px;font-size:18px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">⌫</button>'
     +'<button onclick="hsNpPress(0)" style="padding:14px;font-size:20px;border-radius:10px;background:#1e293b;color:#f0e6d0;border:1px solid #1a2030;">0</button>'
@@ -10103,7 +9985,7 @@ function chicRender(){
     if(pl.eliminated) label='× '+label;
     div.innerHTML='<div class="ep-name">'+label+'</div>'+
       '<div class="ep-score">'+pl.totalScore+'</div>'+
-      '<div style="font-size:11px;color:#e8681a;">'+'⏺'.repeat(pl.deckel)+(pl.deckel===0?'(0)':'')+'</div>';
+      '<div class="ep-sub hot">'+(pl.deckel>3?'⏺ '+pl.deckel:'⏺'.repeat(pl.deckel))+(pl.deckel===0?'(0)':'')+'</div>';
     wrap.appendChild(div);
   });
   const _chicNp=document.getElementById('numpad-chicago'),_chicBr=document.getElementById('chicBullRow'),_chicMiss=document.getElementById('chicMissBtn');
