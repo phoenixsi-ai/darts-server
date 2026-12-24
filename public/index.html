@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Phoenix Darts V20.3.1</title>
+<title>Phoenix Darts V20.3.2</title>
 <!-- ─────────────────────────────────────────────────────────────────────────
      V19.0 PHOENIX BOARD-PRINZIP (ab dieser Version Architektur-Gesetz):
      - EIN globales <svg id="board"> im DOM, niemals zweites Board-SVG hinzufügen.
@@ -580,7 +580,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .board-segment-btn.last {
   border-radius: 0 0 60px 60px / 0 0 20px 20px;
 }
-#app-wrapper { max-width:360px; margin:0 auto; background:#0f172a; min-height:100vh; position:relative; }
+#app-wrapper { max-width:360px; margin:0 auto; background:#0f172a; min-height:100vh; min-height:100dvh; position:relative; } /* V20.3.2: 100vh ist auf dem Handy höher als der sichtbare Bereich mit Adressleiste */
 /* ── V19.10 HAUPTMENÜ ──────────────────────────────────────────── */
 #start { padding: 0; background: var(--bg-deep); }
 
@@ -595,12 +595,13 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 /* ── V19.11 Bottom-Row: 4 Segment-Buttons ── */
 .hm-bottom-row {
   display: flex;
-  gap: 3px;
+  gap: 6px;
   max-width: 360px;
   margin: 4px auto 0;
   padding: 0 3px;
   align-items: flex-end;
 }
+.hm-bottom-row button { margin-left: 0; margin-right: 0; }   /* V20.3.2: globaler button-Rand schob „Statistik“ aus dem Bild */
 /* Profil + Statistik: Pill, Beige/Rot */
 .hm-btm-pill {
   flex: 1;
@@ -2714,6 +2715,7 @@ function startFromModal(mode){closeModal();if(mode==='phoenix'){phoenixSetupOpen
 function startMode(mode){state.sessionStart=Date.now();state.sessionScore=0;state.sessionActive=true;show(mode);render();}
 
 function show(id){
+  const neu=!document.getElementById(id).classList.contains('active');
   // V20.2.5 (#065): Turnier-Match verlassen (egal über welchen Knopf) → Kontext + Format zurücksetzen,
   // sonst landet das Ergebnis des nächsten freien Spiels im Turnierbaum.
   if(window._tournamentMatchActive&&!T_GAME_SCREENS.includes(id)){ window._tournamentMatchActive=false; tMatchCleanup(); }
@@ -2737,6 +2739,7 @@ function show(id){
   document.getElementById('bottomNav').style.display=(id==='start')?'none':'flex';
   if(id==='x01') x01DrawBoard();
   if(id==='classic') render(); // V19.0: stellt sicher, dass Board gebunden wird
+  if(neu) window.scrollTo(0,0);   // V20.3.2: neuer Screen beginnt immer oben
 }
 
 function toggleExpand(trigger, contentId){
