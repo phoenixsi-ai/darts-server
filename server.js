@@ -1,5 +1,5 @@
 /**
- * Darts Trainer Server — V18.0 (deploy-ping 20.05.2026)
+ * Darts Trainer Server — V20.3.7 (deploy-ping 20.05.2026)
  * Node.js + Express + Socket.io
  *
  * Start: node server.js
@@ -37,7 +37,7 @@ app.get('/ping', (_req, res) => res.send('pong'));
 // Health-Check (für Uptime-Monitoring / Cron-Ping)
 // /status als Alias für Backwards-Kompat mit alten render.yaml-Configs
 function healthHandler(_req, res) {
-  res.json({ status: 'ok', version: '18.0.0', uptime: process.uptime() });
+  res.json({ status: 'ok', version: '20.3.7', uptime: process.uptime() });
 }
 app.get('/health', healthHandler);
 app.get('/status', healthHandler);
@@ -207,6 +207,6 @@ io.on('connection', (socket) => {
 
 // ── Start ─────────────────────────────────────────────────────────────────────
 httpServer.listen(PORT, () => {
-  console.log(`Darts Trainer Server V18.0 — Port ${PORT}`);
+  console.log(`Darts Trainer Server V20.3.7 — Port ${PORT}`);
   console.log(`Lokal: http://localhost:${PORT}`);
 });

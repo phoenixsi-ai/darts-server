@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Phoenix Darts V20.3.6</title>
+<title>Phoenix Darts V20.3.7</title>
 <!-- V20.3.3 (#071): installierbare App. Begleitdateien liegen daneben (manifest.webmanifest, sw.js, icons/) -->
 <link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
 <script>if(location.protocol==='file:') document.getElementById('pwaManifest').remove();</script>
@@ -121,6 +121,11 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .toggle-btn.active { background:#e8681a; color:#f0e6d0; border-color:#f0e6d0; }
 .bull-row { display:flex; gap:6px; margin:6px 0; }
 .bull-btn { flex:1; background:#0f172a; color:#f0e6d0; border:1px solid #1a2030; border-radius:8px; font-size:15px; font-weight:bold; min-height:40px; padding:0; margin:0; cursor:pointer; }
+/* V20.3.7: Bot-Karte im Setup aller Modi (renderBotCard) */
+.card.bot-karte { padding:8px; margin:0 auto; }
+.bot-schalter { width:100%; }
+.bot-lbl { font-size:12px; color:rgba(240,230,208,.65); margin:6px 0 4px; text-align:left; }
+.bot-karte select { width:100%; background:#0f172a; color:#f0e6d0; border:1px solid #1a2030; border-radius:8px; padding:6px; font-size:13px; box-sizing:border-box; }
 /* Shared — V19.13: Board skaliert in Container, aspect-ratio fix für iOS Safari */
 .game-board { width:100%; max-width:360px; aspect-ratio:1/1; height:auto; margin:0 auto; display:block; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
 @media (min-width:768px)  { .game-board { max-width:440px; } }
@@ -253,15 +258,8 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 .checkout-box { background:#0f172a; border:1px solid #1a6b3c; border-radius:8px; padding:6px 10px; margin:0 0 8px; text-align:left; }
 .checkout-box .co-label { font-size:10px; color:rgba(240,230,208,.65); margin-bottom:2px; }
 .checkout-box .co-way { font-size:13px; font-weight:bold; color:#1a6b3c; }
-/* Hybrid switch */
-.hybrid-switch { display:flex; gap:4px; justify-content:flex-end; margin-bottom:6px; }
-.hybrid-switch-btn { background:#1a2030; color:rgba(240,230,208,.65); border:none; border-radius:6px; font-size:11px; padding:4px 8px; cursor:pointer; margin:0; min-height:auto; }
-.hybrid-switch-btn.active { background:#e8681a; color:#f0e6d0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Simple Numpad Alternative */
-.input-toggle { display:flex; justify-content:center; margin:4px auto; max-width:360px; }
-.input-toggle button { background:none; border:1px solid #1a2030; color:rgba(240,230,208,.65); font-size:12px; padding:6px 14px; cursor:pointer; border-radius:6px; min-height:auto; margin:2px; }
-.input-toggle button.active { background:#e8681a; color:#f0e6d0; border-color:#e8681a; }
 .snp-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin:6px auto; max-width:360px; }
 .snp-btn { background:#0f172a; color:#f0e6d0; border:1px solid #1a2030; border-radius:8px; padding:0; font-size:17px; font-weight:bold; cursor:pointer; margin:0; width:100%; }
 .snp-btn:active { background:#e8681a; }
@@ -1175,7 +1173,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 <!-- CLASSIC -->
 <div id="classic" class="screen">
   <h2>Classic</h2>
-  <div id="inputToggle-classic"></div>
+  <div class="g-bar"><div id="inputToggle-classic" class="g-toggle"></div></div>
   <div id="board-slot-classic" class="board-slot"></div>
   <div id="numpad-classic" style="display:none;"></div>
   <button class="miss" id="missBtn-classic" onclick="miss()">Miss</button>
@@ -1187,7 +1185,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
 <!-- FLOW -->
 <div id="flow" class="screen">
   <div class="micro" id="micro"></div>
-  <div id="inputToggle-flow"></div>
+  <div class="g-bar"><div id="inputToggle-flow" class="g-toggle"></div></div>
   <div id="board-slot-flow" class="board-slot"></div>
   <div id="numpad-flow" style="display:none;"></div>
   <button class="miss" id="missBtn-flow" onclick="miss()">Miss</button>
@@ -1200,7 +1198,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div class="g-info"><div class="target-label" id="ssTarget"></div><div><span id="ssDartCount"></span> <span id="ssHits" class="g-sep"></span></div><div class="g-note" id="ssCoach"></div><div class="round-indicator" id="ssDots"></div></div>
   <div class="g-bar">
     <div id="inputToggle-splitscore" class="g-toggle"></div>
-    <div id="ssActionRow" class="g-part"><button class="x01-act" onclick="performUndo()" title="Zurück">↩</button><button class="x01-act x01-act-miss" id="missBtn-splitscore" onclick="ssMiss()">Miss</button></div>
+    <div id="ssActionRow" class="g-part"><button class="x01-act" onclick="ssUndo()" title="Zurück">↩</button><button class="x01-act x01-act-miss" id="missBtn-splitscore" onclick="ssMiss()">Miss</button></div>
   </div>
     <div id="board-slot-splitscore" class="board-slot"></div>
     <div id="numpad-splitscore" style="display:none;"></div>
@@ -1283,15 +1281,15 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div class="setup-section">
     <div class="setup-label">Gegner / Mitspieler</div>
     <div class="opponent-select" id="opponentSelect">
-      <button onclick="setOpponent('none',this)" class="is-active">Niemand</button>
-      <button onclick="setOpponent('bot',this)">Bot</button>
-      <button onclick="setOpponent('2',this)">2</button>
-      <button onclick="setOpponent('3',this)">3</button>
-      <button onclick="setOpponent('4',this)">4</button>
-      <button onclick="setOpponent('5',this)">5</button>
-      <button onclick="setOpponent('6',this)">6</button>
-      <button onclick="setOpponent('7',this)">7</button>
-      <button onclick="setOpponent('8',this)">8</button>
+      <button onclick="setOpponent('none')" class="is-active">Niemand</button>
+      <button onclick="setOpponent('bot')">Bot</button>
+      <button onclick="setOpponent('2')">2</button>
+      <button onclick="setOpponent('3')">3</button>
+      <button onclick="setOpponent('4')">4</button>
+      <button onclick="setOpponent('5')">5</button>
+      <button onclick="setOpponent('6')">6</button>
+      <button onclick="setOpponent('7')">7</button>
+      <button onclick="setOpponent('8')">8</button>
     </div>
   </div>
 
@@ -1317,49 +1315,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       </div>
     </div>
   </div>
-  <!-- Bot-Einstellungen (klappt aus bei Auswahl "Bot") -->
-  <div class="extra-players" id="botSettings">
-  <div class="card" id="botSetupCard">
-    <button class="toggle-btn" id="botToggle" onclick="x01ToggleBot()" style="width:100%;">🤖 Bot: AUS</button>
-    <div id="botDiffCard" style="display:none;margin-top:6px;">
-      <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Schwierigkeit</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;">
-        <button class="toggle-btn" id="botDiffLv1" onclick="setBotDiff('lv1')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Couch-Profi<br><span style="font-size:9px;opacity:0.7;">Ø 27</span></button>
-        <button class="toggle-btn" id="botDiffLv2" onclick="setBotDiff('lv2')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Gelegenheitstäter<br><span style="font-size:9px;opacity:0.7;">Ø 33</span></button>
-        <button class="toggle-btn" id="botDiffLv3" onclick="setBotDiff('lv3')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Kneipenhocker<br><span style="font-size:9px;opacity:0.7;">Ø 37</span></button>
-        <button class="toggle-btn" id="botDiffLv4" onclick="setBotDiff('lv4')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Hobbyist<br><span style="font-size:9px;opacity:0.7;">Ø 43</span></button>
-        <button class="toggle-btn" id="botDiffLv5" onclick="setBotDiff('lv5')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Vereinsmitglied<br><span style="font-size:9px;opacity:0.7;">Ø 47</span></button>
-        <button class="toggle-btn" id="botDiffLv6" onclick="setBotDiff('lv6')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stammtisch<br><span style="font-size:9px;opacity:0.7;">Ø 53</span></button>
-        <button class="toggle-btn" id="botDiffLv7" onclick="setBotDiff('lv7')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Hobby-Held<br><span style="font-size:9px;opacity:0.7;">Ø 57</span></button>
-        <button class="toggle-btn" id="botDiffLv8" onclick="setBotDiff('lv8')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Vereinsspieler<br><span style="font-size:9px;opacity:0.7;">Ø 63</span></button>
-        <button class="toggle-btn" id="botDiffLv9" onclick="setBotDiff('lv9')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stammtischkönig<br><span style="font-size:9px;opacity:0.7;">Ø 67</span></button>
-        <button class="toggle-btn" id="botDiffLv10" onclick="setBotDiff('lv10')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Liga-Kämpfer<br><span style="font-size:9px;opacity:0.7;">Ø 72</span></button>
-        <button class="toggle-btn" id="botDiffLv11" onclick="setBotDiff('lv11')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Amateurgoat<br><span style="font-size:9px;opacity:0.7;">Ø 79</span></button>
-        <button class="toggle-btn" id="botDiffLv12" onclick="setBotDiff('lv12')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Bundesliga<br><span style="font-size:9px;opacity:0.7;">Ø 85</span></button>
-        <button class="toggle-btn" id="botDiffLv13" onclick="setBotDiff('lv13')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Fast Profi<br><span style="font-size:9px;opacity:0.7;">Ø 88</span></button>
-        <button class="toggle-btn" id="botDiffLv14" onclick="setBotDiff('lv14')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Pro<br><span style="font-size:9px;opacity:0.7;">Ø 92</span></button>
-        <button class="toggle-btn" id="botDiffLv15" onclick="setBotDiff('lv15')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stabil Pro<br><span style="font-size:9px;opacity:0.7;">Ø 97</span></button>
-        <button class="toggle-btn" id="botDiffLv16" onclick="setBotDiff('lv16')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Weltklasse<br><span style="font-size:9px;opacity:0.7;">Ø 101</span></button>
-        <button class="toggle-btn" id="botDiffLv17" onclick="setBotDiff('lv17')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Elite<br><span style="font-size:9px;opacity:0.7;">Ø 107</span></button>
-        <button class="toggle-btn" id="botDiffLv18" onclick="setBotDiff('lv18')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Semi-Legende (MVG)<br><span style="font-size:9px;opacity:0.7;">Ø 111</span></button>
-        <button class="toggle-btn" id="botDiffLv19" onclick="setBotDiff('lv19')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Legende (Gary)<br><span style="font-size:9px;opacity:0.7;">Ø 117</span></button>
-        <button class="toggle-btn" id="botDiffLv20" onclick="setBotDiff('lv20')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Phil<br><span style="font-size:9px;opacity:0.7;">Ø 121</span></button>
-        <button class="toggle-btn" id="botDiffLv21" onclick="setBotDiff('lv21')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Peter<br><span style="font-size:9px;opacity:0.7;">Ø 123,53</span></button>
-        <button class="toggle-btn" id="botDiffLv22" onclick="setBotDiff('lv22')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">GOAT<br><span style="font-size:9px;opacity:0.7;">Ø 127,11</span></button>
-      </div>
-      <!-- V16.5: Varianz-Selector -->
-      <div style="margin-top:6px;">
-        <label style="font-size:12px;color:rgba(240,230,208,.65);display:block;margin-bottom:4px;">Varianz</label>
-        <select id="botVarianceSelect" onchange="botVarianceChange(this.value)" style="width:100%;background:#0f172a;color:#f0e6d0;border:1px solid #1a2030;border-radius:8px;padding:6px;font-size:13px;box-sizing:border-box;">
-          <option value="eng">Gering (±5) — wenig Schwankung</option>
-          <option value="normal" selected>Mittel (±10) — mittlere Schwankung</option>
-          <option value="breit">Hoch (±15) — starke Schwankung</option>
-          <option value="sehr_breit">Sehr hoch (±20) — sehr starke Schwankung</option>
-        </select>
-      </div>
-    </div>
-  </div>
-  </div><!-- /#botSettings -->
+  <div id="botKarte-x01"></div>
   <!-- V19.29c: Anwurf -->
   <button class="expandable-trigger" onclick="toggleExpand(this,'x01AnwExpand')">Anwurf <span class="expand-arrow">&#9660;</span></button>
   <div class="expandable-content" id="x01AnwExpand">
@@ -1371,7 +1327,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       <button class="toggle-btn" id="x01AnwRand" onclick="x01SetAnwurf(2)" style="flex:1;">Zufällig</button>
     </div>
   </div>  </div>
-  <!-- V18.6: Eingabe-Modus-Selector entfernt — Hybrid ist Default, in-Game-Switch übernimmt -->
   <button type="button" class="expandable-trigger mfOpenBtn x01-action-btn" onclick="mfToggle(this)"><span class="mfLabel">Format: Einzelleg</span><span class="expand-arrow">▼</span></button>
   <div class="expandable-content mfSlot"></div>
   <button class="primary x01-action-btn" id="x01StartBtn">Spiel starten</button>
@@ -1442,8 +1397,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
        Reihe 1: Board|Numpad|Aufnahme|Einzeln  ·  Reihe 2: ↩|⌫|Miss|Bull (direkt über dem Zahlenfeld). -->
   <div class="x01-input-wrap">
   <div class="x01-actrow" id="x01ActRowA">
-    <button class="x01-act" id="x01HybridBoard" onclick="x01HybridOverride('board')">Board</button>
-    <button class="x01-act" id="x01HybridNumpad" onclick="x01HybridOverride('numpad')">Numpad</button>
+    <div id="inputToggle-x01" class="g-toggle"></div>
     <button class="x01-act" id="x01NpModeTotal" onclick="x01ChooseNpMode('total')">Aufnahme</button>
     <button class="x01-act" id="x01NpModeIndiv" onclick="x01ChooseNpMode('indiv')">Einzeln</button>
   </div>
@@ -1552,12 +1506,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
       <button class="toggle-btn" id="x01SetModalStratOff" onclick="strategySetEnabled(false);x01SettingsRefresh();">Aus</button>
       <button class="toggle-btn" id="x01SetModalStratOn" onclick="strategySetEnabled(true);x01SettingsRefresh();">An</button>
     </div>
-    <div style="font-size:12px;color:rgba(240,230,208,.65);margin-bottom:4px;">Eingabe-Modus</div>
-    <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <button class="toggle-btn" onclick="setInputMode('board');x01SettingsRefresh();" id="x01SetModalModeBoard">Board</button>
-      <button class="toggle-btn" onclick="setInputMode('numpad');x01SettingsRefresh();" id="x01SetModalModeNumpad">Numpad</button>
-      <button class="toggle-btn" onclick="setInputMode('hybrid');x01SettingsRefresh();" id="x01SetModalModeHybrid">Hybrid</button>
-    </div>
     <button class="primary" onclick="x01CloseSettings()">Schließen</button>
   </div>
 </div>
@@ -1569,49 +1517,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <div id="cricSoloSetup">
     <input id="cricName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="cricName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
-    <button class="expandable-trigger" onclick="toggleExpand(this,'cricBotExpand')">Bot-Gegner <span class="expand-arrow">&#9660;</span></button>
-    <div class="expandable-content" id="cricBotExpand">
-    <div style="display:flex; gap:8px; margin:8px 0;">
-      <button class="toggle-btn" id="cricBotToggle" onclick="cricToggleBot()">🤖 Bot: AUS</button>
-    </div>
-    <div id="cricBotDiffCard" style="display:none; margin-bottom:6px;">
-      <div style="font-size:12px; color:rgba(240,230,208,.65); margin-bottom:4px;">Schwierigkeit</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;">
-        <button class="toggle-btn" id="cricBotDiffLv1" onclick="setBotDiff('lv1')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Couch-Profi<br><span style="font-size:9px;opacity:0.7;">Ø 27</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv2" onclick="setBotDiff('lv2')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Gelegenheitstäter<br><span style="font-size:9px;opacity:0.7;">Ø 33</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv3" onclick="setBotDiff('lv3')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Kneipenhocker<br><span style="font-size:9px;opacity:0.7;">Ø 37</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv4" onclick="setBotDiff('lv4')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Hobbyist<br><span style="font-size:9px;opacity:0.7;">Ø 43</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv5" onclick="setBotDiff('lv5')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Vereinsmitglied<br><span style="font-size:9px;opacity:0.7;">Ø 47</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv6" onclick="setBotDiff('lv6')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stammtisch<br><span style="font-size:9px;opacity:0.7;">Ø 53</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv7" onclick="setBotDiff('lv7')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Hobby-Held<br><span style="font-size:9px;opacity:0.7;">Ø 57</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv8" onclick="setBotDiff('lv8')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Vereinsspieler<br><span style="font-size:9px;opacity:0.7;">Ø 63</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv9" onclick="setBotDiff('lv9')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stammtischkönig<br><span style="font-size:9px;opacity:0.7;">Ø 67</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv10" onclick="setBotDiff('lv10')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Liga-Kämpfer<br><span style="font-size:9px;opacity:0.7;">Ø 72</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv11" onclick="setBotDiff('lv11')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Amateurgoat<br><span style="font-size:9px;opacity:0.7;">Ø 79</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv12" onclick="setBotDiff('lv12')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Bundesliga<br><span style="font-size:9px;opacity:0.7;">Ø 85</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv13" onclick="setBotDiff('lv13')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Fast Profi<br><span style="font-size:9px;opacity:0.7;">Ø 88</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv14" onclick="setBotDiff('lv14')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Pro<br><span style="font-size:9px;opacity:0.7;">Ø 92</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv15" onclick="setBotDiff('lv15')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Stabil Pro<br><span style="font-size:9px;opacity:0.7;">Ø 97</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv16" onclick="setBotDiff('lv16')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Weltklasse<br><span style="font-size:9px;opacity:0.7;">Ø 101</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv17" onclick="setBotDiff('lv17')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Elite<br><span style="font-size:9px;opacity:0.7;">Ø 107</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv18" onclick="setBotDiff('lv18')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Semi-Legende (MVG)<br><span style="font-size:9px;opacity:0.7;">Ø 111</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv19" onclick="setBotDiff('lv19')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Legende (Gary)<br><span style="font-size:9px;opacity:0.7;">Ø 117</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv20" onclick="setBotDiff('lv20')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Phil<br><span style="font-size:9px;opacity:0.7;">Ø 121</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv21" onclick="setBotDiff('lv21')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">Peter<br><span style="font-size:9px;opacity:0.7;">Ø 123,53</span></button>
-        <button class="toggle-btn" id="cricBotDiffLv22" onclick="setBotDiff('lv22')" style="font-size:10px;min-height:32px;padding:2px 2px;line-height:1.2;box-sizing:border-box;max-width:100%;">GOAT<br><span style="font-size:9px;opacity:0.7;">Ø 127,11</span></button>
-      </div>
-      <!-- V16.5: Varianz-Selector -->
-      <div style="margin-top:6px;">
-        <label style="font-size:12px;color:rgba(240,230,208,.65);display:block;margin-bottom:4px;">Varianz</label>
-        <select id="cricBotVarianceSelect" onchange="botVarianceChange(this.value)" style="width:100%;background:#0f172a;color:#f0e6d0;border:1px solid #1a2030;border-radius:8px;padding:6px;font-size:13px;box-sizing:border-box;">
-          <option value="eng">Gering (±5)</option>
-          <option value="normal" selected>Mittel (±10)</option>
-          <option value="breit">Hoch (±15)</option>
-          <option value="sehr_breit">Sehr hoch (±20)</option>
-        </select>
-      </div>
-    </div>
-    </div>
+    <div id="botKarte-cricket"></div>
     <!-- V19.29c: Anwurf -->
     <button class="expandable-trigger" onclick="toggleExpand(this,'cricAnwExpand')">Anwurf <span class="expand-arrow">&#9660;</span></button>
     <div class="expandable-content" id="cricAnwExpand">
@@ -1644,6 +1550,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="ssName4" class="input-name" type="text" placeholder="Spieler 4" maxlength="12" style="display:none;">
     <input id="ssName5" class="input-name" type="text" placeholder="Spieler 5" maxlength="12" style="display:none;">
     <input id="ssName6" class="input-name" type="text" placeholder="Spieler 6" maxlength="12" style="display:none;">
+<div id="botKarte-splitscore"></div>
     <button class="primary" onclick="splitscoreStart()">Spiel starten</button>
     <button onclick="show('start')" style="background:#1e293b;color:#f0e6d0;">Abbrechen</button>
   </div>
@@ -1670,39 +1577,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
         <button onclick="psResetRoundsToOriginal()" style="flex:1;background:#1e293b;color:#f0e6d0;border:none;border-radius:6px;padding:6px;font-size:13px;cursor:pointer;">↺ Original</button>
       </div>
     </div>
-    <button class="expandable-trigger" onclick="toggleExpand(this,'pxBotExpand')">Bot-Gegner <span class="expand-arrow">&#9660;</span></button>
-    <div class="expandable-content" id="pxBotExpand">
-    <div style="display:flex; gap:8px; margin:8px 0;">
-      <button class="toggle-btn" id="pxBotToggle" onclick="pxToggleBot()">🤖 Bot: AUS</button>
-    </div>
-    <div id="pxBotDiffCard" style="display:none; margin-bottom:6px;">
-      <div style="font-size:12px; color:rgba(240,230,208,.65); margin-bottom:4px;">Bot-Schwierigkeit</div>
-      <select id="pxBotDiffSelect" onchange="setBotDiff(this.value)" style="width:100%;background:#0f172a;color:#f0e6d0;border:1px solid #1a2030;border-radius:8px;padding:6px;font-size:13px;box-sizing:border-box;">
-        <option value="lv1">Couch-Profi (Ø 27)</option>
-        <option value="lv2">Gelegenheitstäter (Ø 33)</option>
-        <option value="lv3">Kneipenhocker (Ø 37)</option>
-        <option value="lv4">Hobbyist (Ø 43)</option>
-        <option value="lv5">Vereinsmitglied (Ø 47)</option>
-        <option value="lv6">Stammtisch (Ø 53)</option>
-        <option value="lv7" selected>Hobby-Held (Ø 57)</option>
-        <option value="lv8">Vereinsspieler (Ø 63)</option>
-        <option value="lv9">Stammtischkönig (Ø 67)</option>
-        <option value="lv10">Liga-Kämpfer (Ø 72)</option>
-        <option value="lv11">Amateurgoat (Ø 79)</option>
-        <option value="lv12">Bundesliga (Ø 85)</option>
-        <option value="lv13">Fast Profi (Ø 88)</option>
-        <option value="lv14">Pro (Ø 92)</option>
-        <option value="lv15">Stabil Pro (Ø 97)</option>
-        <option value="lv16">Weltklasse (Ø 101)</option>
-        <option value="lv17">Elite (Ø 107)</option>
-        <option value="lv18">Semi-Legende (MVG) (Ø 111)</option>
-        <option value="lv19">Legende (Gary) (Ø 117)</option>
-        <option value="lv20">Phil (Ø 121)</option>
-        <option value="lv21">Peter (Ø 123,53)</option>
-        <option value="lv22">GOAT (Ø 127,11)</option>
-      </select>
-    </div>
-    </div><!-- /pxBotExpand -->
+    <div id="botKarte-phoenix"></div>
     </div><!-- /#pxSoloSetup -->
     <button class="primary" onclick="phoenixStart()">Spiel starten</button>
     <button onclick="show('start')" style="background:#1e293b;color:#f0e6d0;">Abbrechen</button>
@@ -1733,7 +1608,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Elimination</h2>
   <div class="card" style="max-width:360px; margin:4px auto;">
     <div class="info-row" style="margin-bottom:4px;">Spielernamen (min. 2, max. 6)</div>
-    <div class="info-row" style="color:#e8681a; margin-bottom:8px;">Tipp: "Bot" als Name = KI-Gegner</div>
     <input id="elimName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="elimName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
     <input id="elimName3" class="input-name" type="text" placeholder="Spieler 3 (opt.)" maxlength="12">
@@ -1741,6 +1615,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="elimName5" class="input-name" type="text" placeholder="Spieler 5 (opt.)" maxlength="12">
     <input id="elimName6" class="input-name" type="text" placeholder="Spieler 6 (opt.)" maxlength="12">
   </div>
+<div id="botKarte-elimination"></div>
   <div class="card" style="max-width:360px; margin:4px auto;">
     <div class="info-row" style="margin-bottom:6px;">Zielscore</div>
     <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
@@ -1831,7 +1706,6 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <div class="setup-box">
     <h3>Shanghai</h3>
     <div class="info-row" style="margin-bottom:4px;">2–6 Spieler | 7 Runden | Segmente 1–7</div>
-    <div class="info-row" style="color:#e8681a; margin-bottom:8px;">Tipp: "Bot" als Name = KI-Gegner</div>
     <input id="shanName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="shanName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
     <button class="expandable-trigger" onclick="toggleExpand(this,'shanMoreExpand')">Weitere Spieler (3-6) <span class="expand-arrow">&#9660;</span></button>
@@ -1840,6 +1714,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="shanName4" class="input-name" type="text" placeholder="Spieler 4 (opt.)" maxlength="12">
     <input id="shanName5" class="input-name" type="text" placeholder="Spieler 5 (opt.)" maxlength="12">
     <input id="shanName6" class="input-name" type="text" placeholder="Spieler 6 (opt.)" maxlength="12">    </div>
+<div id="botKarte-shanghai"></div>
 
     <button type="button" class="expandable-trigger mfOpenBtn" onclick="mfToggle(this)"><span class="mfLabel">Format: Einzelleg</span><span class="expand-arrow">▼</span></button>
     <div class="expandable-content mfSlot"></div>
@@ -1870,12 +1745,12 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Around the Clock</h2>
   <div class="card" style="max-width:360px; margin:4px auto;">
     <div class="info-row" style="margin-bottom:4px;">Spielernamen (1–4)</div>
-    <div class="info-row" style="color:#e8681a; margin-bottom:8px;">Tipp: "Bot" als Name = KI-Gegner</div>
     <input id="atcName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="atcName2" class="input-name" type="text" placeholder="Spieler 2 (opt.)" maxlength="12">
     <input id="atcName3" class="input-name" type="text" placeholder="Spieler 3 (opt.)" maxlength="12">
     <input id="atcName4" class="input-name" type="text" placeholder="Spieler 4 (opt.)" maxlength="12">
   </div>
+<div id="botKarte-atc"></div>
   <div class="card" style="max-width:360px; margin:4px auto;">
     <div class="info-row" style="margin-bottom:6px;">Variante</div>
     <div style="display:flex; gap:8px;">
@@ -2195,7 +2070,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Phoenix Chicago</h2>
   <p style="font-size:13px;color:rgba(240,230,208,.65);max-width:360px;margin:4px auto 14px;">Race-to-Score + Kill durch Score-Match. Wer trifft, drückt den anderen Deckel rein. Letzter mit Deckel verliert.</p>
   <div class="card" style="max-width:360px;margin:4px auto;">
-    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-6, "Bot" = KI)</div>
+    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-6)</div>
     <input id="chicName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="chicName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
     <input id="chicName3" class="input-name" type="text" placeholder="Spieler 3 (opt.)" maxlength="12">
@@ -2203,6 +2078,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="chicName5" class="input-name" type="text" placeholder="Spieler 5 (opt.)" maxlength="12">
     <input id="chicName6" class="input-name" type="text" placeholder="Spieler 6 (opt.)" maxlength="12">
   </div>
+<div id="botKarte-chicago"></div>
 
   <!-- Pool pro Spieler -->
   <div class="card" style="max-width:360px;margin:4px auto;">
@@ -2283,7 +2159,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Highscore</h2>
   <p style="font-size:13px;color:rgba(240,230,208,.65);max-width:360px;margin:4px auto 14px;">Jeder wirft eine bestimmte Anzahl Runden. Höchster Gesamtscore gewinnt. Klassisches Aufwärm-Spiel.</p>
   <div class="card" style="max-width:360px;margin:4px auto;">
-    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-6, "Bot" = KI)</div>
+    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-6)</div>
     <input id="hsName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="hsName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
     <input id="hsName3" class="input-name" type="text" placeholder="Spieler 3 (opt.)" maxlength="12">
@@ -2291,6 +2167,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="hsName5" class="input-name" type="text" placeholder="Spieler 5 (opt.)" maxlength="12">
     <input id="hsName6" class="input-name" type="text" placeholder="Spieler 6 (opt.)" maxlength="12">
   </div>
+<div id="botKarte-highscore"></div>
   <div class="card" style="max-width:360px;margin:4px auto;">
     <div style="font-size:13px;color:rgba(240,230,208,.65);margin-bottom:8px;">Rundenanzahl</div>
     <div style="display:flex;gap:8px;">
@@ -2332,7 +2209,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
   <h2>Killer</h2>
   <p style="font-size:13px;color:rgba(240,230,208,.65);max-width:360px;margin:4px auto 14px;">Doubles werden zugelost. Eigenes Double trifft = Leben aufbauen. Killer-Schwelle erreicht = Gegner-Doubles treffen, Leben abziehen, eliminieren. Letzter übrig gewinnt.</p>
   <div class="card" style="max-width:360px;margin:4px auto;">
-    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-8, "Bot" = KI)</div>
+    <div class="info-row" style="margin-bottom:4px;">Spielernamen (2-8)</div>
     <input id="killName1" class="input-name" type="text" placeholder="Spieler 1" maxlength="12">
     <input id="killName2" class="input-name" type="text" placeholder="Spieler 2" maxlength="12">
     <input id="killName3" class="input-name" type="text" placeholder="Spieler 3 (opt.)" maxlength="12">
@@ -2342,6 +2219,7 @@ button { padding:15px; font-size:18px; margin:8px; border:none; border-radius:12
     <input id="killName7" class="input-name" type="text" placeholder="Spieler 7 (opt.)" maxlength="12">
     <input id="killName8" class="input-name" type="text" placeholder="Spieler 8 (opt.)" maxlength="12">
   </div>
+<div id="botKarte-killer"></div>
   <div class="card" style="max-width:360px;margin:4px auto;">
     <div style="font-size:13px;color:rgba(240,230,208,.65);margin-bottom:6px;">Lebensanzahl</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
@@ -2686,15 +2564,16 @@ function coaching(){
 }
 function render(){
   // Classic
-  // V19.0: Classic nutzt globales Board via bindBoardToSlot
+  // V19.0: Classic nutzt globales Board via bindBoardToSlot. V20.3.7: nur der sichtbare Screen bekommt die eine Scheibe
+  const flowAktiv=document.getElementById('flow').classList.contains('active');
   renderInputToggle('inputToggle-classic');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npC=document.getElementById('numpad-classic');
     if(npC){npC.style.display='';renderNumpad('numpad-classic',(pts,type,num)=>{if(num===25||num===50)hit('B'+num);else hit(type+num);},()=>miss());}
     const mbC=document.getElementById('missBtn-classic');if(mbC)mbC.style.display='none';
   } else {
-    bindBoardToSlot('board-slot-classic',(id)=>hit(id),(id,type)=>{
+    if(!flowAktiv) bindBoardToSlot('board-slot-classic',(id)=>hit(id),(id,type)=>{
       const tgt=currentTarget();
       if(tgt===id) return true;
       if(tgt==='T'&&type==='T') return true;
@@ -2706,13 +2585,13 @@ function render(){
   }
   // Flow — V19.0: globales Board
   renderInputToggle('inputToggle-flow');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npF=document.getElementById('numpad-flow');
     if(npF){npF.style.display='';renderNumpad('numpad-flow',(pts,type,num)=>{if(num===25||num===50)hit('B'+num);else hit(type+num);},()=>miss());}
     const mbF=document.getElementById('missBtn-flow');if(mbF)mbF.style.display='none';
   } else {
-    bindBoardToSlot('board-slot-flow',(id)=>hit(id),(id,type)=>{
+    if(flowAktiv) bindBoardToSlot('board-slot-flow',(id)=>hit(id),(id,type)=>{
       const tgt=currentTarget();
       if(tgt===id) return true;
       if(tgt==='T'&&type==='T') return true;
@@ -2822,8 +2701,10 @@ function ssNewState(names){
 let ssSetupCount=1;
 function ssSetCount(n){
   ssSetupCount=n;
+  if(n===1&&botAn('splitscore')) botSetzen('splitscore',false);   // allein = ohne Bot
   document.querySelectorAll('#ssCountRow button').forEach((b,i)=>{ b.classList.toggle('btn-toggle--on',i+1===n); b.classList.toggle('btn-toggle--off',i+1!==n); });
   for(let i=1;i<=6;i++) document.getElementById('ssName'+i).style.display=(n>1&&i<=n)?'':'none';
+  botFelder('splitscore');
 }
 
 // V20.1.8 — fehlte seit V20.1: Menü-Button rief splitscoreSetup() auf, war aber nie definiert
@@ -2831,16 +2712,16 @@ function ssSetCount(n){
 function splitscoreSetup(){
   const me=getActiveProfile(), p1=document.getElementById('ssName1');
   if(me&&me.name&&!p1.value) p1.value=me.name;
-  ssSetCount(setupLoad('dartsSplitscoreSetup',{players:1}).players);
+  ssSetCount(Math.max(botSetupLoad('splitscore').players||1,botAn('splitscore')?2:1));
+  botSetupOpen('splitscore');
   show('splitscoreSetup');
 }
 function splitscoreStart(){
+  const names=setupNamen('splitscore',true); if(!names) return;
   // Setup-Modal (falls offen) schließen, dann Spiel starten
   const m=document.getElementById('splitscoreSetup'); if(m) m.classList.remove('active');
-  setupSave('dartsSplitscoreSetup',{players:ssSetupCount});
-  const names=[];
-  for(let i=1;i<=ssSetupCount;i++) names.push(document.getElementById('ssName'+i).value.trim()||('Spieler '+i));
-  matchInit(); ssState=ssNewState(names);
+  botSetupSave('splitscore',{players:ssSetupCount});
+  matchInit(); ssState=ssNewState(names); ssBotThinking=false;
   show('splitscore');ssRender();
 }
 function ssIsValid(boardId){
@@ -2858,6 +2739,7 @@ function ssHit(boardId){
   flashFeedback(valid);ssNextDart();
 }
 function ssMiss(){snapshotPush(); flashFeedback(false);ssNextDart();}
+function ssUndo(){ ssBotThinking=false; undoOverBot(()=>ssState); }
 // V18.8 — Splitscore Match-Ende-Hook
 function ssFinalize(sieger){   // sieger: Platz nach dem Ausbullen (Turnier), sonst zählt der höchste Score
   const n=ssState.names.length, solo=n===1, mySlot=solo?0:getMyPosition(ssState), max=Math.max(...ssState.scores);
@@ -2929,10 +2811,10 @@ function ssRender(){
   // Board / Numpad
   // Splitscore — V19.0: globales Board
   renderInputToggle('inputToggle-splitscore');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npSS=document.getElementById('numpad-splitscore');
-    if(npSS){npSS.style.display='';renderNumpad('numpad-splitscore',(pts,type,num)=>{if(num===25||num===50)ssHit('B'+num);else ssHit(type+num);},()=>ssMiss());}
+    if(npSS){npSS.style.display='';renderNumpad('numpad-splitscore',(pts,type,num)=>{if(num===25||num===50)ssHit('B'+num);else ssHit(type+num);},()=>ssMiss(),()=>ssUndo());}
     document.getElementById('ssActionRow').style.display='none';
   } else {
     bindBoardToSlot('board-slot-splitscore',(id)=>ssHit(id),(id,type,num)=>{
@@ -2945,6 +2827,7 @@ function ssRender(){
     const npSS=document.getElementById('numpad-splitscore');if(npSS)npSS.style.display='none';
     document.getElementById('ssActionRow').style.display='';
   }
+  ssBotCheck();
 }
 
 // ── Phoenix Split ──────────────────────────────────────────────────────────────
@@ -2976,26 +2859,18 @@ let pxRounds=PS_ROUNDS_PHOENIX_ORIGINAL;
 let psSetupConfig={mode:'original',customRounds:null};
 let pState={score:64,round:0,dart:0,roundScore:0,roundHits:0,active:false,totalDarts:0,matchId:null,
   botEnabled:false,botScore:64,botRoundResults:[],modeUsed:'original'};
-let pxBotEnabled=false;
 
 // V20.2.4 §13: Phoenix-Split-Setup persistieren (Key dartsPxSplitSetup) — Variante/Runden + Bot/Level
-function pxSaveSetup(){ setupSave('dartsPxSplitSetup', {mode:psSetupConfig.mode, customRounds:psSetupConfig.customRounds, bot:pxBotEnabled, botLevel:botDiff}); }
+function pxSaveSetup(){ botSetupSave('phoenix',{mode:psSetupConfig.mode, customRounds:psSetupConfig.customRounds}); }
 // V19.29b: Phoenix Split Setup + Bot
 function phoenixSetupOpen(){
   const _s=setupLoad('dartsPxSplitSetup', null);   // V20.2.4 §13: gespeicherte Werte laden (vor UI-Sync unten)
   if(_s){
     if(_s.mode) psSetupConfig.mode=_s.mode;
     if(_s.customRounds) psSetupConfig.customRounds=_s.customRounds;
-    pxBotEnabled=!!_s.bot;
-    if(_s.bot && _s.botLevel) setBotDiff(_s.botLevel);
   }
   show('phoenixSetup');
-  const sel=document.getElementById('pxBotDiffSelect');
-  if(sel) sel.value=botDiff;
-  const tog=document.getElementById('pxBotToggle');
-  if(tog){tog.innerText='🤖 Bot: '+(pxBotEnabled?'EIN':'AUS');tog.classList.toggle('active',pxBotEnabled);}
-  const card=document.getElementById('pxBotDiffCard');
-  if(card) card.style.display=pxBotEnabled?'':'none';
+  botSetupOpen('phoenix');
   // V20.1.2: Spielvariante-Buttons sync
   document.querySelectorAll('#phoenixSetup .ps-mode-grid .btn-toggle').forEach(b=>{
     b.classList.toggle('selected',b.dataset.psmode===psSetupConfig.mode);
@@ -3003,13 +2878,6 @@ function phoenixSetupOpen(){
   const crs=document.getElementById('psCustomRoundsSetup');
   if(crs) crs.style.display=psSetupConfig.mode==='custom'?'':'none';
   if(psSetupConfig.mode==='custom'&&psSetupConfig.customRounds) psRenderRoundsList();
-}
-function pxToggleBot(){
-  pxBotEnabled=!pxBotEnabled;
-  const tog=document.getElementById('pxBotToggle');
-  if(tog){tog.innerText='🤖 Bot: '+(pxBotEnabled?'EIN':'AUS');tog.classList.toggle('active',pxBotEnabled);}
-  const card=document.getElementById('pxBotDiffCard');
-  if(card) card.style.display=pxBotEnabled?'':'none';
 }
 
 // V20.1.2: Custom-Runden in engine-format konvertieren
@@ -3077,10 +2945,11 @@ function phoenixStart(){
     toastWarn('Mindestens eine Runde nötig');return;
   }
   pxRounds=activeRounds;
+  const mitBot=botAn('phoenix'); if(mitBot) setBotDiff(botWahl('phoenix').lv);
   pState={score:64,round:0,dart:0,roundScore:0,roundHits:0,active:true,totalDarts:0,matchId:genMatchId(),
-    botEnabled:pxBotEnabled,botScore:64,botRoundResults:[],modeUsed:psSetupConfig.mode};
+    botEnabled:mitBot,botScore:64,botRoundResults:[],modeUsed:psSetupConfig.mode};
   const row=document.getElementById('pBotScoreRow');
-  if(row) row.style.display=pxBotEnabled?'':'none';
+  if(row) row.style.display=mitBot?'':'none';
   show('phoenix');phoenixRender();
 }
 
@@ -3230,7 +3099,7 @@ function phoenixRender(){
   for(let i=0;i<pxRounds.length;i++){let d=document.createElement('div');d.className='round-dot';if(i<pState.round)d.classList.add('done');else if(i===pState.round)d.classList.add('active');dotsEl.appendChild(d);}
   // Phoenix — V19.0: globales Board
   renderInputToggle('inputToggle-phoenix');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npPX=document.getElementById('numpad-phoenix');
     if(npPX){npPX.style.display='';renderNumpad('numpad-phoenix',(pts,type,num)=>{if(num===25||num===50)phoenixHit('B'+num);else phoenixHit(type+num);},()=>phoenixMiss());}
@@ -3272,35 +3141,6 @@ let x01State={
 };
 let x01LastState=null;
 
-// V18.6: Setup-Helper Spielerzahl
-let x01SetupPlayerCount=2;
-function x01SetPlayerCount(n){
-  if(n<1||n>8) return;
-  x01SetupPlayerCount=n;
-  document.querySelectorAll('.x01-pcount-btn').forEach(btn=>{
-    btn.classList.toggle('active', +btn.dataset.pcount===n);
-  });
-  for(let i=1;i<=8;i++){
-    const inp=document.getElementById('nameP'+i);
-    if(inp) inp.style.display = i<=n ? '' : 'none';
-  }
-  // Bot-Card bei Solo-Spiel ausblenden
-  const botCard=document.getElementById('botSetupCard');
-  if(botCard) botCard.style.display = n===1 ? 'none' : '';
-  if(n===1 && x01BotEnabled) x01ToggleBot();
-  // Reset bot if player count changes — bot stays on last slot
-  if(x01BotEnabled){
-    const prevLast=document.querySelector('#botSetupCard');
-    if(prevLast){
-      for(let s=1;s<=8;s++){
-        const inp=document.getElementById('nameP'+s);
-        if(inp) inp.disabled=false;
-      }
-      const pLast=document.getElementById('nameP'+n);
-      if(pLast){ pLast.value='Bot'; pLast.disabled=true; }
-    }
-  }
-}
 
 function x01SetIn(mode){
   x01State.inMode=mode;
@@ -3308,32 +3148,13 @@ function x01SetIn(mode){
     document.getElementById('in'+m.charAt(0).toUpperCase()+m.slice(1)).classList.toggle('active',m===mode);
   });
 }
-let x01BotEnabled=false;
-function x01ToggleBot(){
-  x01BotEnabled=!x01BotEnabled;
-  const btn=document.getElementById('botToggle');
-  const lastSlot=x01SetupPlayerCount;
-  const pLast=document.getElementById('nameP'+lastSlot);
-  const dc=document.getElementById('botDiffCard');
-  if(x01BotEnabled){
-    btn.innerText='🤖 Bot: EIN';btn.classList.add('active');
-    if(pLast){ pLast.value='Bot'; pLast.disabled=true; }
-    dc.style.display='block';setBotDiff('lv6');
-  } else {
-    btn.innerText='🤖 Bot: AUS';btn.classList.remove('active');
-    if(pLast){ pLast.value=''; pLast.disabled=false; }
-    dc.style.display='none';
-  }
-}
 // V20.2.4 §13: X01-Setup persistieren (Key dartsX01Setup). Spieler-NAMEN nicht (kommen aus Profilen).
 function x01SaveSetup(){
-  setupSave('dartsX01Setup', {
+  botSetupSave('x01', {
     startScore: (x01State&&x01State.startScore) || parseInt((document.getElementById('x01StartScore')||{}).value) || 501,
     inMode: x01State?x01State.inMode:'single',
     outMode: x01State?x01State.outMode:'double',
     anwurf: x01AnwurfChoice,
-    bot: x01BotEnabled,
-    botLevel: botDiff,
     match: { mode:matchConfig.mode, legsFirstTo:matchConfig.legsFirstTo, setsFirstTo:matchConfig.setsFirstTo, displayAs:matchConfig.displayAs, setsDisplayAs:matchConfig.setsDisplayAs }
   });
 }
@@ -3350,27 +3171,16 @@ function x01ApplySetup(){
     matchConfig.setsDisplayAs=s.match.setsDisplayAs;
     if(typeof mfSetMode==='function') mfSetMode(s.match.mode);
   }
-  if(s.bot){   // V20.2.5: Gegner-Auswahl mitziehen, sonst startete ein Solo-Spiel mit dem Bot als einzigem Spieler
-    setOpponent('bot',document.querySelector('#opponentSelect button[onclick*="bot"]'));
-    x01ToggleBot();
-  }
-  if(s.bot && s.botLevel) setBotDiff(s.botLevel);
 }
 function x01Setup(startScore){
   x01SetStartScore(startScore);
   x01State.startScore=startScore;
   x01SetIn('single');x01SetOut('double');
-  // Reset bot UI
-  x01BotEnabled=false;
-  const btn=document.getElementById('botToggle');if(btn){btn.innerText='Bot: AUS';btn.classList.remove('active');}
-  // V19.5: Opponent-Select auf "Niemand" zurücksetzen
-  const noneBtn=document.querySelector('#opponentSelect button');
-  if(noneBtn && typeof setOpponent==='function') setOpponent('none',noneBtn);
+  setOpponent(botAn('x01')?'bot':'none'); botSetupOpen('x01');   // V20.3.7: letzte Wahl gegen den Bot bleibt
   // V19.5: Profil-Name in P1-Strip laden
   const active=(typeof getActiveProfile==='function')?getActiveProfile():null;
   const p1el=document.getElementById('x01P1Name');
   if(p1el) p1el.textContent=(active&&active.name)||'Spieler 1';
-  const dc=document.getElementById('botDiffCard');if(dc)dc.style.display='none';
   x01SetAnwurf(0);
   document.getElementById('x01StartBtn').onclick=function(){
     // V20.1.1: Team-Modus abzweigen
@@ -3378,9 +3188,9 @@ function x01Setup(startScore){
       x01TeamStart(); return;
     }
     const names=(typeof x01GetPlayerNames==='function')?x01GetPlayerNames():['Spieler 1'];
-    const n=names.length;
-    // Bot auf letztem Slot (V18.6: 1 Bot, fix Position n)
-    if(x01BotEnabled){ names[n-1]='Bot'; }
+    const n=names.length, mitBot=botAn('x01');       // Bot sitzt auf dem letzten Platz
+    if(!botNameFrei(names.slice(1,mitBot?-1:n))) return;
+    if(mitBot) setBotDiff(botWahl('x01').lv);
     // V19.29c: Anwurf — bei Zufällig + 3+ Spieler: Reihenfolge würfeln
     if(x01AnwurfChoice===2 && n>2){
       for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
@@ -3388,8 +3198,7 @@ function x01Setup(startScore){
     x01ClearTeamMode();
     x01State.names=names;
     x01State.playerCount=n;
-    x01State.botPlayer=x01BotEnabled?(n-1):null;
-    // V20.2.3 §13: x01HybridManual NICHT mehr pro Spiel nullen — die gewählte Board/Numpad-Präferenz bleibt bestehen.
+    x01State.botPlayer=mitBot?names.lastIndexOf('Bot'):null;
     // V19.29c: Anwurf — Starter festlegen
     let x01Starter=x01AnwurfChoice===2?Math.floor(Math.random()*2):Math.min(x01AnwurfChoice,n-1);
     if(x01AnwurfChoice===2 && n>2) x01Starter=0; // schon durch Shuffle randomisiert
@@ -3653,11 +3462,6 @@ function x01SettingsRefresh(){
   const off=document.getElementById('x01SetModalStratOff');
   if(on)  on.classList.toggle('active',  !!strategyHintsEnabled);
   if(off) off.classList.toggle('active', !strategyHintsEnabled);
-  const mode = (typeof inputMode!=='undefined') ? inputMode : 'hybrid';
-  ['board','numpad','hybrid'].forEach(m=>{
-    const el=document.getElementById('x01SetModalMode'+m.charAt(0).toUpperCase()+m.slice(1));
-    if(el) el.classList.toggle('active', mode===m);
-  });
 }
 function x01DrawBoard(){
   // V19.0: globales Board statt #board-x01
@@ -3690,13 +3494,14 @@ function x01Undo(){
   // Ende des Menschen-Turns (nicht Wurf für Wurf), und der Bot bleibt danach ruhig (Suppress),
   // bis der Mensch wieder wirft. Online/Mehrspieler-Pfad unverändert (kein botPlayer dort).
   x01BotThinking=false;
-  const myPos = getMyPosition(x01State);
-  const atMyTurnStart = (x01State.turn===myPos && (x01State.dartCount||0)===0 && (x01State.currentTurnDarts||0)===0);
+  // V20.3.7: gilt für jeden Menschen am Tisch, nicht nur für das aktive Profil
+  const atMyTurnStart = (x01State.turn!==x01State.botPlayer && (x01State.dartCount||0)===0 && (x01State.currentTurnDarts||0)===0);
   if(x01State.botPlayer!=null && atMyTurnStart && undoStack.length>0){
     // Über die ganze Bot-Aufnahme zurück: bis der Zustand wieder Bot-Turn-Anfang ist
     // (= unmittelbar nach dem letzten Menschen-Wurf), höchstens UNDO_DEPTH Schritte.
     let did = performUndo(), guard = 0;
-    while(did && undoStack.length>0 && guard++ < UNDO_DEPTH
+    const botWarDran = x01State.turn===x01State.botPlayer;   // sonst warf davor ein Mensch → ein Schritt genügt
+    while(did && botWarDran && undoStack.length>0 && guard++ < UNDO_DEPTH
           && !(x01State.turn===x01State.botPlayer && (x01State.dartCount||0)===0)){
       did = performUndo();
     }
@@ -4104,7 +3909,7 @@ function x01ProcessThrow(mult,num,points,type){
   snapshotPush(); // V16.6: vor jedem Wurf Snapshot
   let player=x01State.turn;
   // V20.2.1: Mensch wirft wieder → Bot-Suppress aufheben (Bot darf danach normal weiterlaufen)
-  if(x01Mine(player)) x01BotSuppressed=false;
+  if(player!==x01State.botPlayer) x01BotSuppressed=false;
   // V20.2: Turn-Start erkennen (erster Dart) → Doppel-Chance-Flag zurücksetzen
   if((x01State.currentTurnDarts||0)===0 && (x01State.dartCount||0)===0) x01State.turnHadDoubleDart=false;
   // V20.2: Rest VOR diesem Dart ≤50 (Double-Out) ⇒ ein Doppel war erreichbar → Turn-Ende fragt nach Doppel-Versuchen
@@ -4278,7 +4083,6 @@ const CRICKET_NUMS=[20,19,18,17,16,15,'B'];
 let cricState={marks:[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],scores:[0,0],names:['Spieler 1','Spieler 2'],turn:0,dartCount:0,botPlayer:null,gameOver:false,matchDarts:[0,0],matchPoints:[0,0],turnsPlayed:[0,0],matchId:null};
 let cricLastState=null;
 
-let cricBotEnabled=false;
 let cricAnwurfChoice=0;
 function cricSetAnwurf(n){
   cricAnwurfChoice=n;
@@ -4295,48 +4099,25 @@ function x01SetAnwurf(n){
     if(el) el.classList.toggle('active',i===n);
   });
 }
-function cricToggleBot(){
-  cricBotEnabled=!cricBotEnabled;
-  const btn=document.getElementById('cricBotToggle');
-  const p2=document.getElementById('cricName2');
-  const dc=document.getElementById('cricBotDiffCard');
-  if(cricBotEnabled){
-    btn.innerText='🤖 Bot: EIN';btn.classList.add('active');
-    p2.value='Bot';p2.disabled=true;
-    dc.style.display='block';setBotDiff('lv6');
-    const p2btn=document.getElementById('cricAnwP2');if(p2btn)p2btn.innerText='Bot';
-  } else {
-    btn.innerText='🤖 Bot: AUS';btn.classList.remove('active');
-    p2.value='';p2.disabled=false;dc.style.display='none';
-    const p2btn=document.getElementById('cricAnwP2');if(p2btn)p2btn.innerText='P2';
-  }
-}
 // V20.2.4 §13: Cricket-Setup persistieren (Key dartsCricketSetup) — Anwurf + Bot/Level
-function cricSaveSetup(){ setupSave('dartsCricketSetup', {anwurf:cricAnwurfChoice, bot:cricBotEnabled, botLevel:botDiff}); }
+function cricSaveSetup(){ botSetupSave('cricket',{anwurf:cricAnwurfChoice}); }
 function cricApplySetup(){
   const s=setupLoad('dartsCricketSetup', null);
   if(!s) return;
   if(s.anwurf!=null) cricSetAnwurf(s.anwurf);
-  if(s.bot && !cricBotEnabled) cricToggleBot();
-  if(s.bot && s.botLevel) setBotDiff(s.botLevel);
 }
 function cricketSetup(){
-  cricBotEnabled=false;
-  const btn=document.getElementById('cricBotToggle');if(btn){btn.innerText='🤖 Bot: AUS';btn.classList.remove('active');}
-  const p2=document.getElementById('cricName2');if(p2)p2.disabled=false;
-  const dc=document.getElementById('cricBotDiffCard');if(dc)dc.style.display='none';
   cricSetAnwurf(0);
-  const p2btn=document.getElementById('cricAnwP2');if(p2btn)p2btn.innerText='P2';
   cricApplySetup();          // V20.2.4 §13: gespeicherte Werte laden (nach den Default-Resets)
+  botSetupOpen('cricket');
   show('cricketSetup');
 }
 function cricketStart(){
+  const names=setupNamen('cricket',true); if(!names) return;
   cricSaveSetup();           // V20.2.4 §13: Setup vor Spielstart persistieren
-  let n1=document.getElementById('cricName1').value.trim()||'Spieler 1';
-  let n2=cricBotEnabled?'Bot':(document.getElementById('cricName2').value.trim()||'Spieler 2');
   document.getElementById('cricketSetup').classList.remove('active');
   const cricStarter=cricAnwurfChoice===2?(Math.random()<0.5?0:1):cricAnwurfChoice;
-  cricState={marks:[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],scores:[0,0],names:[n1,n2],turn:cricStarter,dartCount:0,botPlayer:cricBotEnabled?1:null,gameOver:false,matchDarts:[0,0],matchPoints:[0,0],turnsPlayed:[0,0],matchId:null,legStarter:cricStarter};
+  cricState={marks:[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],scores:[0,0],names,turn:cricStarter,dartCount:0,botPlayer:botAn('cricket')?1:null,gameOver:false,matchDarts:[0,0],matchPoints:[0,0],turnsPlayed:[0,0],matchId:null,legStarter:cricStarter};
   cricBotThinking=false;
   matchInit();
   show('cricket');cricRender();
@@ -4362,6 +4143,7 @@ function cricHitNum(num,mult,fromOnline){
 function cricMiss(fromOnline){
   if(!fromOnline&&!isMyOnlineTurn('cricket')) return;
   if(!fromOnline) sendOnlineAction({mode:'cricket',fn:'miss'});
+  snapshotPush();   // V20.3.7: auch ein Miss ist einzeln zurücknehmbar
   cricLastState=JSON.parse(JSON.stringify(cricState));
   flashFeedback(false);cricNextDart();
   updateOnlineTurnLabel();
@@ -4369,7 +4151,7 @@ function cricMiss(fromOnline){
 function cricUndo(){
   // V16.6
   cricBotThinking=false;
-  if(!performUndo()){ if(cricLastState){cricState=cricLastState;cricLastState=null;cricRender();} }
+  if(!undoOverBot(()=>cricState)){ if(cricLastState){cricState=cricLastState;cricLastState=null;cricRender();} }
   updateOnlineTurnLabel();
 }
 function cricNextDart(){
@@ -4453,7 +4235,7 @@ function cricRender(){
   });
   // Cricket — V19.0: globales Board
   renderInputToggle('inputToggle-cricket');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npCR=document.getElementById('numpad-cricket');
     if(npCR){npCR.style.display='';renderCricketNumpad('numpad-cricket',(pts,type,num)=>{
@@ -4466,7 +4248,7 @@ function cricRender(){
   } else {
     bindBoardToSlot('board-slot-cricket',(id,num,type)=>{
       if(id==='B25'){cricHitNum('B',1,false);}else if(id==='B50'){cricHitNum('B',2,false);}
-      else{let m=type==='T'?3:type==='D'?2:1;if(CRICKET_NUMS.includes(num))cricHitNum(num,m,false);else{if(isMyOnlineTurn('cricket')){cricLastState=JSON.parse(JSON.stringify(cricState));cricNextDart();}}}
+      else{let m=type==='T'?3:type==='D'?2:1;if(CRICKET_NUMS.includes(num))cricHitNum(num,m,false);else cricMiss();}
     },(id,type,num)=>{
       return CRICKET_NUMS.includes(num)||(id==='B25'||id==='B50');
     });
@@ -4507,11 +4289,11 @@ function canKillEliminate(killType, type, num){
 }
 
 // V20.2.4 §13: Elimination-Setup persistieren (Key dartsElimSetup)
-function elimSaveSetup(){ setupSave('dartsElimSetup', {goal:elimGoalVal,inMode:elimInVal,outMode:elimOutVal,reOpen:elimReOpenVal,killType:elimKillTypeVal}); }
+function elimSaveSetup(){ botSetupSave('elimination', {goal:elimGoalVal,inMode:elimInVal,outMode:elimOutVal,reOpen:elimReOpenVal,killType:elimKillTypeVal}); }
 function eliminationSetup(){
   const s=setupLoad('dartsElimSetup', {goal:301,inMode:'single',outMode:'single',reOpen:false,killType:'standard'});
   elimSetGoal(s.goal);elimSetIn(s.inMode);elimSetOut(s.outMode);elimSetReOpen(s.reOpen);elimSetKillType(s.killType);
-  show('eliminationSetup');
+  botSetupOpen('elimination'); show('eliminationSetup');
 }
 function elimSetKillType(t){
   elimKillTypeVal=t;
@@ -4549,8 +4331,7 @@ function elimSetReOpen(val){
   if(yesEl){ yesEl.classList.toggle('btn-toggle--on',  val); yesEl.classList.toggle('btn-toggle--off', !val); }
 }
 function eliminationStart(){
-  let names=[];
-  for(let i=1;i<=6;i++){let v=document.getElementById('elimName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('elimination'); if(!names) return;
   if(names.length<2){showInfo('Mindestens 2 Spieler!','Setup');return;}
   const allOpened=elimInVal==='single'?new Array(names.length).fill(true):new Array(names.length).fill(false);
   elimState={
@@ -4596,6 +4377,7 @@ function elimBullHit(pts,typeOrOnline,num,fromOnline){
 function elimMiss(fromOnline){
   if(!fromOnline&&!isMyOnlineTurn('elim')) return;
   if(!fromOnline) sendOnlineAction({mode:'elim',fn:'miss'});
+  snapshotPush();   // V20.3.7: auch ein Miss ist einzeln zurücknehmbar
   elimLastState=JSON.parse(JSON.stringify(elimState));
   if(elimState.dartCount===0&&!elimState.turnSnapshot){
     elimState.turnSnapshot={scores:[...elimState.scores],opened:[...elimState.opened],eliminated:[...elimState.eliminated]};
@@ -4606,7 +4388,7 @@ function elimMiss(fromOnline){
 function elimUndo(){
   // V16.6
   elimBotThinking=false;
-  if(!performUndo()){ if(elimLastState){elimState=elimLastState;elimLastState=null;elimRender();} }
+  if(!undoOverBot(()=>elimState)){ if(elimLastState){elimState=elimLastState;elimLastState=null;elimRender();} }
   updateOnlineTurnLabel();
 }
 function elimProcessHit(points,type,num){
@@ -4819,10 +4601,9 @@ function elimRender(){
 let shanState={names:[],scores:[],turn:0,round:1,dartCount:0,roundHits:{S:false,D:false,T:false},active:false,gameOver:false};
 let shanLastState=null;
 
-function shanghaiSetup(){show('shanghaiSetup');}
+function shanghaiSetup(){botSetupOpen('shanghai');show('shanghaiSetup');}
 function shanghaiStart(){
-  let names=[];
-  for(let i=1;i<=6;i++){let v=document.getElementById('shanName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('shanghai'); if(!names) return;
   if(names.length<2){showInfo('Mindestens 2 Spieler!','Setup');return;}
   document.getElementById('shanghaiSetup').classList.remove('active');
   shanState={names:names,scores:new Array(names.length).fill(0),turn:0,round:1,dartCount:0,roundHits:{S:false,D:false,T:false},active:true,gameOver:false,matchDarts:new Array(names.length).fill(0),matchPoints:new Array(names.length).fill(0),matchId:genMatchId()};shanBotThinking=false;
@@ -4959,7 +4740,7 @@ function shanRender(){
   // Board / Numpad
   // Shanghai — V19.0: globales Board
   renderInputToggle('inputToggle-shanghai');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npSH=document.getElementById('numpad-shanghai');
     if(npSH){
@@ -4986,7 +4767,7 @@ let atcState={names:[],progress:[],turn:0,dartCount:0,variant:'single',includeBu
 
 function atcSetup(){
   atcSetVar('single');atcSetBull(true);
-  show('atcSetup');
+  botSetupOpen('atc'); show('atcSetup');
 }
 function atcSetVar(v){
   atcState.variant=v;
@@ -5003,8 +4784,7 @@ function atcSetBull(b){
   if(noEl){  noEl.classList.toggle('btn-toggle--on',  !b); noEl.classList.toggle('btn-toggle--off',  b);  }
 }
 function atcStart(){
-  let names=[];
-  for(let i=1;i<=4;i++){let v=document.getElementById('atcName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('atc'); if(!names) return;
   if(names.length<1){showInfo('Mindestens 1 Spieler!','Setup');return;}
   atcState={names:names,progress:new Array(names.length).fill(0),turn:0,dartCount:0,
     variant:atcState.variant,includeBull:atcState.includeBull,active:true,gameOver:false,
@@ -5057,7 +4837,8 @@ function atcHit(id,num,type){
 }
 function atcMiss(){snapshotPush();flashFeedback(false);atcNextDart();}   // V20.3.4: auch ein MISS ist einzeln zurücknehmbar
 // ↩ gegen den Bot: über seine Pfeile hinweg bis zum letzten eigenen Pfeil, sonst wirft er sofort neu
-function undoOverBot(st){ let ok=performUndo(); while(ok&&undoStack.length&&isBot(st().names[st().turn])) ok=performUndo(); return ok; }
+function botDran(st){ return isBot(st.players?st.players[st.currentPlayer].name:st.names[st.turn]); }
+function undoOverBot(st){ let ok=performUndo(); while(ok&&undoStack.length&&botDran(st())) ok=performUndo(); return ok; }
 function atcUndo(){ atcBotThinking=false; undoOverBot(()=>atcState); }
 function atcNextDart(){
   if(atcState.matchDarts)atcState.matchDarts[atcState.turn]=(atcState.matchDarts[atcState.turn]||0)+1;
@@ -5104,7 +4885,7 @@ function atcRender(){
   });
   // ATC — V19.0: globales Board
   renderInputToggle('inputToggle-atc');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npAT=document.getElementById('numpad-atc');
     if(npAT){
@@ -5232,7 +5013,7 @@ function b27Render(){
   for(let i=0;i<21;i++){let d=document.createElement('div');d.className='round-dot';if(i<b27St.round)d.classList.add('done');else if(i===b27St.round)d.classList.add('active');dotsEl.appendChild(d);}
   // B27 — V19.0: globales Board
   renderInputToggle('inputToggle-b27');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     const npB27=document.getElementById('numpad-b27');
     if(npB27){
@@ -5389,7 +5170,7 @@ function coRender(){
   // Checkout — V19.0: globales Board
   const coBullRow=document.getElementById('coBullRow');
   renderInputToggle('inputToggle-checkout');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     if(coBullRow) coBullRow.style.display='none';
     const npCO=document.getElementById('numpad-checkout');
@@ -6621,10 +6402,18 @@ function setupSave(key,obj){ try{ localStorage.setItem(key, JSON.stringify(obj))
 function setupLoad(key,def){ try{ const v=JSON.parse(localStorage.getItem(key)); return (v&&typeof v==='object')?Object.assign({},def,v):def; }catch(e){ return def; } }
 
 // Early declarations needed before first render()
-// V20.2.3 Setting-Souveränität (§13): gespeicherten inputMode LADEN statt hart auf 'hybrid' zwingen.
-// Schreiben passiert weiterhin in setInputMode/simpleSetInputMode — hier nur noch defensiv lesen.
-let inputMode='hybrid';
-try{ const _im=localStorage.getItem('inputMode'); if(['board','numpad','hybrid'].includes(_im)) inputMode=_im; }catch(e){}
+// V20.3.7 (#074): EINE Eingabewahl für alle Modi, genau 'board' oder 'numpad'. Umgeschaltet wird nur per Knopf im Spiel (§13).
+// Alte Schlüssel (inputMode, dartsX01HybridManual) werden einmal übernommen und dann entfernt.
+let dartsInput=(function(){
+  let v='numpad';
+  try{
+    v=['dartsInput','inputMode','dartsX01HybridManual'].map(k=>localStorage.getItem(k)).find(x=>x==='board'||x==='numpad')||v;
+    localStorage.setItem('dartsInput',v);
+    localStorage.removeItem('inputMode'); localStorage.removeItem('dartsX01HybridManual');
+  }catch(e){}
+  return v;
+})();
+function getInput(){ return dartsInput; }
 let npMults={};
 
 load();loadStats();render();
@@ -6781,27 +6570,11 @@ let botState={streakDelta:0,streakLength:0,streakDirection:0};
 
 function setBotDiff(d){
   botDiff=d;
-  // V16.5: bei Stufe-Wechsel User-Override aus localStorage lesen, sonst Default-Varianz
-  botVariance = localStorage.getItem('dartsBotVariance_'+d) || botVarianceDefault(d);
-  ['lv1','lv2','lv3','lv4','lv5','lv6','lv7','lv8','lv9','lv10','lv11','lv12','lv13','lv14','lv15','lv16','lv17','lv18','lv19','lv20','lv21','lv22'].forEach(x=>{
-    const cap=x.charAt(0).toUpperCase()+x.slice(1);
-    const el=document.getElementById('botDiff'+cap);if(el)el.classList.toggle('active',x===d);
-    const cel=document.getElementById('cricBotDiff'+cap);if(cel)cel.classList.toggle('active',x===d);
-  });
-  // Varianz-Selector + Phoenix-Level-Selector synchronisieren
-  ['botVarianceSelect','cricBotVarianceSelect'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.value=botVariance;
-  });
-  const pxSel=document.getElementById('pxBotDiffSelect');if(pxSel)pxSel.value=d;
+  botVariance=botVarianz(d);
   botResetStreak();
 }
-function botVarianceChange(v){
-  botVariance=v;
-  localStorage.setItem('dartsBotVariance_'+botDiff, v);
-  ['botVarianceSelect','cricBotVarianceSelect'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.value=v;
-  });
-}
+// V16.5: eigene Varianz-Wahl je Stufe, sonst der Standard der Stufe
+function botVarianz(lv){ return localStorage.getItem('dartsBotVariance_'+lv)||botVarianceDefault(lv); }
 function botResetStreak(){ botState={streakDelta:0,streakLength:0,streakDirection:0}; }
 
 // V16.5: nach jeder Bot-Aufnahme (3 Darts) aufrufen mit Punkte-Summe
@@ -6858,6 +6631,80 @@ function botSimThrow(aimNum,aimMult){
 }
 
 function isBot(name){return name&&name.toLowerCase().trim()==='bot';}
+
+// ── BOT-KARTE (V20.3.7, #074) ─────────────────────────────────────────────────
+// Ein Bauteil für das Setup aller 10 Spielmodi: Schalter, 22 Stufen, Varianz. Container im Setup: <div id="botKarte-<modus>">.
+// Der Bot sitzt auf dem letzten Platz, dessen Namensfeld ist dann gesperrt. An/aus und Stärke stehen im Setup-Schlüssel des Modus (§13).
+const BOT_STUFEN=[['Couch-Profi','27'],['Gelegenheitstäter','33'],['Kneipenhocker','37'],['Hobbyist','43'],['Vereinsmitglied','47'],['Stammtisch','53'],['Hobby-Held','57'],['Vereinsspieler','63'],
+  ['Stammtischkönig','67'],['Liga-Kämpfer','72'],['Amateurgoat','79'],['Bundesliga','85'],['Fast Profi','88'],['Pro','92'],['Stabil Pro','97'],['Weltklasse','101'],['Elite','107'],
+  ['Semi-Legende (MVG)','111'],['Legende (Gary)','117'],['Phil','121'],['Peter','123,53'],['GOAT','127,11']].map(([name,avg],i)=>({lv:'lv'+(i+1),name,avg}));
+const BOT_VARIANZ_TEXT={eng:'Gering (±5) — wenig Schwankung',normal:'Mittel (±10) — mittlere Schwankung',breit:'Hoch (±15) — starke Schwankung',sehr_breit:'Sehr hoch (±20) — sehr starke Schwankung'};
+// key: Setup-Schlüssel · feld: id-Anfang der Namensfelder · platz: letzter Platz
+const BOT_MODI={
+  x01:{key:'dartsX01Setup',feld:'x01ExtraName',platz:()=>x01Gegner==='none'?1:x01Gegner==='bot'?2:+x01Gegner},
+  cricket:{key:'dartsCricketSetup',feld:'cricName',platz:()=>2},
+  phoenix:{key:'dartsPxSplitSetup'},
+  splitscore:{key:'dartsSplitscoreSetup',feld:'ssName',platz:()=>ssSetupCount},
+  elimination:{key:'dartsElimSetup',feld:'elimName',platz:()=>6},
+  shanghai:{key:'dartsShanghaiSetup',feld:'shanName',platz:()=>6},
+  atc:{key:'dartsAtcSetup',feld:'atcName',platz:()=>4},
+  highscore:{key:'dartsHighscoreSetup',feld:'hsName',platz:()=>6},
+  killer:{key:'dartsKillerSetup',feld:'killName',platz:()=>8},
+  chicago:{key:'dartsChicagoSetup',feld:'chicName',platz:()=>6}
+};
+const _botWahl={};    // Modus → {an, lv, offen}
+function botWahl(m){
+  if(!_botWahl[m]){ const s=setupLoad(BOT_MODI[m].key,{}); _botWahl[m]={an:!!s.bot,lv:BOT_AVG[s.botLevel]?s.botLevel:'lv6',offen:false}; }
+  return _botWahl[m];
+}
+function botAn(m){ return botWahl(m).an; }
+// Setup speichern/laden ohne dass sich Bot-Wahl und übrige Werte gegenseitig überschreiben
+function botSetupSave(m,obj){ setupSave(BOT_MODI[m].key,Object.assign({},obj,{bot:botWahl(m).an,botLevel:botWahl(m).lv})); }
+function botSetupLoad(m){ const {bot,botLevel,...rest}=setupLoad(BOT_MODI[m].key,{}); return rest; }
+function botSetupOpen(m){ botWahl(m).offen=false; renderBotCard(m); }
+function botKlappen(m){ const w=botWahl(m); w.offen=!w.offen; renderBotCard(m); }
+function botSetzen(m,an){ const w=botWahl(m); w.an=an; if(an) w.offen=true; botSetupSave(m,botSetupLoad(m)); renderBotCard(m); }
+function botToggle(m){
+  const an=!botAn(m);
+  if(m==='x01'&&x01Gegner===(an?'none':'bot')){ setOpponent(an?'bot':'none'); return; }   // 1 gegen 1: Gegner-Auswahl zieht mit
+  if(m==='splitscore'&&an&&ssSetupCount<2) ssSetCount(2);
+  botSetzen(m,an);
+}
+function botStufe(m,lv){ botWahl(m).lv=lv; botSetupSave(m,botSetupLoad(m)); renderBotCard(m); }
+function botVarianzSetzen(m,v){ try{ localStorage.setItem('dartsBotVariance_'+botWahl(m).lv,v); }catch(e){} }
+function botStufenOptionen(lv){ return BOT_STUFEN.map(b=>'<option value="'+b.lv+'"'+(b.lv===lv?' selected':'')+'>'+b.name+' (Ø '+b.avg+')</option>').join(''); }
+function renderBotCard(m){
+  const el=document.getElementById('botKarte-'+m); if(!el) return;
+  const w=botWahl(m), auf=w.offen?' is-open':'', v=botVarianz(w.lv);
+  el.innerHTML='<button type="button" class="expandable-trigger'+auf+'" onclick="botKlappen(\''+m+'\')"><span>Bot-Gegner'+(w.an?': '+BOT_STUFEN.find(b=>b.lv===w.lv).name:'')+'</span><span class="expand-arrow">▼</span></button>'
+    +'<div class="expandable-content'+auf+'"><div class="card bot-karte">'
+    +'<button type="button" class="toggle-btn bot-schalter'+(w.an?' active':'')+'" onclick="botToggle(\''+m+'\')">🤖 Bot: '+(w.an?'EIN':'AUS')+'</button>'
+    +(w.an?'<div class="bot-lbl">Schwierigkeit</div><select class="bot-stufe" onchange="botStufe(\''+m+'\',this.value)">'+botStufenOptionen(w.lv)+'</select>'
+      +'<div class="bot-lbl">Varianz</div><select onchange="botVarianzSetzen(\''+m+'\',this.value)">'
+      +Object.keys(BOT_VARIANZ_TEXT).map(k=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+BOT_VARIANZ_TEXT[k]+'</option>').join('')+'</select>':'')
+    +'</div></div>';
+  botFelder(m);
+  if(m==='cricket') document.getElementById('cricAnwP2').innerText=w.an?'Bot':'P2';
+}
+// letzter Platz = Bot: Feld sperren, ein eingetippter Name kommt beim Ausschalten zurück
+function botFelder(m){
+  const c=BOT_MODI[m]; if(!c.feld) return;
+  for(let i=1;i<=8;i++){
+    const e=document.getElementById(c.feld+i); if(!e) continue;
+    const soll=botAn(m)&&i===c.platz();
+    if(soll&&!e.disabled){ e.dataset.name=e.value; e.value='Bot'; e.disabled=true; }
+    else if(!soll&&e.disabled){ e.value=e.dataset.name||''; e.disabled=false; }
+  }
+}
+// Namen für den Spielstart, der Bot zuletzt. leer: leere Felder werden „Spieler N“. null = Start abgebrochen (Hinweis kam schon)
+function setupNamen(m,leer){
+  const c=BOT_MODI[m], an=botAn(m), n=c.platz(), names=[];
+  for(let i=1;i<=(an?n-1:n);i++){ const v=document.getElementById(c.feld+i).value.trim()||(leer?'Spieler '+i:''); if(v) names.push(v); }
+  if(!botNameFrei(names)) return null;
+  if(an){ const me=getActiveProfile(); if(!names.length) names.push(me&&me.name&&!isBot(me.name)?me.name:'Spieler 1'); names.push('Bot'); setBotDiff(botWahl(m).lv); }
+  return names;
+}
+function botNameFrei(names){ if(!names.some(isBot)) return true; toastWarn('„Bot“ ist als Spielername reserviert'); return false; }
 
 // ── X01 BOT ───────────────────────────────────────────────────────────────────
 let x01BotThinking=false;
@@ -6972,7 +6819,7 @@ function cricBotDart(){
     const hitNum=(aim.num==='B')?'B':r.num;
     const hitMult=r.mult||1;
     if(CRICKET_NUMS.includes(hitNum)){cricHitNum(hitNum,hitMult);}
-    else{cricLastState=JSON.parse(JSON.stringify(cricState));cricNextDart();}
+    else cricMiss();
   }
   if(!cricState.gameOver&&cricState.turn===cricState.botPlayer) setTimeout(cricBotDart,700);
   else cricBotThinking=false;
@@ -7071,6 +6918,32 @@ function elimBotDart(){
   }
   if(!elimState.gameOver&&isBot(elimState.names[elimState.turn])) setTimeout(elimBotDart,700);
   else elimBotThinking=false;
+}
+
+// ── SPLITSCORE BOT (V20.3.7, #074) ────────────────────────────────────────────
+// Wertung und Halbieren macht allein ssHit/ssMiss, der Bot wirft nur.
+let ssBotThinking=false;
+
+function ssBotCheck(){
+  if(ssState.round>=ssRounds.length||!isBot(ssState.names[ssState.turn])||ssBotThinking) return;
+  ssBotThinking=true;
+  setTimeout(ssBotDart,700);
+}
+// Freie Doppel-/Triple-Runde: bis Stufe 7 die Einsteiger-Felder D16/T19, darüber die höchsten Punkte D20/T20
+function ssBotZiel(r){
+  const n=parseInt(botDiff.replace('lv',''));
+  if(r.type==='double') return {num:n<=7?16:20,mult:2};
+  if(r.type==='triple') return {num:n<=7?19:20,mult:3};
+  if(r.type==='bull')   return {num:25,mult:cricBotLevelMult(true)};
+  return {num:r.num,mult:cricBotLevelMult(false)};
+}
+function ssBotDart(){
+  if(ssState.round>=ssRounds.length||!isBot(ssState.names[ssState.turn])||!document.getElementById('splitscore').classList.contains('active')){ssBotThinking=false;return;}
+  const z=ssBotZiel(ssRounds[ssState.round]), r=botSimThrow(z.num,z.mult);
+  if(r.num===0) ssMiss();
+  else ssHit(r.num===25?(r.mult===2?'B50':'B25'):'SDT'[r.mult-1]+r.num);
+  if(ssState.round<ssRounds.length&&isBot(ssState.names[ssState.turn])) setTimeout(ssBotDart,700);
+  else ssBotThinking=false;
 }
 
 // ── SHANGHAI BOT ──────────────────────────────────────────────────────────────
@@ -8303,47 +8176,20 @@ function getCheckout(score,outMode){
 }
 
 // ── SIMPLE NUMPAD HELPERS ─────────────────────────────────────────────────────
+// V20.3.7: der eine Umschalter für alle Spiel- und Trainings-Screens
 function renderInputToggle(containerId){
   const el=document.getElementById(containerId);
   if(!el) return;
-  if(el.classList.contains('g-toggle')){   // V20.3.1: Teil der gemeinsamen Aktionsleiste
-    const eff=containerId==='inputToggle-elimination'?elimGetEffectiveInput():(inputMode==='numpad'?'numpad':'board');
-    el.innerHTML=['board','numpad'].map(m=>'<button class="x01-act'+(eff===m?' active':'')+'" onclick="simpleSetInputMode(\''+m+'\')">'+(m==='board'?'Board':'Numpad')+'</button>').join('');
-    return;
-  }
-  el.innerHTML='<div class="input-toggle">'
-    +'<button onclick="simpleSetInputMode(\'board\')" class="'+(inputMode==='board'?'active':'')+'">🎯 Board</button>'
-    +'<button onclick="simpleSetInputMode(\'numpad\')" class="'+(inputMode==='numpad'?'active':'')+'">⌨ Numpad</button>'
-    +'</div>';
+  el.innerHTML=[['board','Board'],['numpad','Numpad']].map(([m,l])=>'<button class="x01-act'+(getInput()===m?' active':'')+'" data-input="'+m+'" onclick="setInput(\''+m+'\')">'+l+'</button>').join('');
 }
-function simpleSetInputMode(mode){
-  inputMode=mode;
-  localStorage.setItem('inputMode',mode);
-  // Update X01 + Elim setup toggles
-  ['board','numpad','hybrid'].forEach(m=>{
-    const e1=document.getElementById('x01SetupMode'+m.charAt(0).toUpperCase()+m.slice(1));
-    if(e1) e1.classList.toggle('active',m===mode);
-    const e2=document.getElementById('elimSetupMode'+m.charAt(0).toUpperCase()+m.slice(1));
-    if(e2) e2.classList.toggle('active',m===mode);
-  });
-  // Re-render active screen
-  const activeScreen=document.querySelector('.screen.active');
-  if(!activeScreen) return;
-  const id=activeScreen.id;
-  if(id==='classic') render();
-  else if(id==='flow') render();
-  else if(id==='splitscore') ssRender();
-  else if(id==='phoenix') phoenixRender();
-  else if(id==='cricket') cricRender();
-  else if(id==='shanghai') shanRender();
-  else if(id==='atc') atcRender();
-  else if(id==='b27') b27Render();
-  else if(id==='checkout') coRender();
-  else if(id==='x01') x01Render();
-  else if(id==='elimination') elimRender();
-  else if(id==='chicago') chicRender();
-  else if(id==='killer') killRender();
-  else if(id==='hsGame') hsRender();
+function setInput(mode){
+  if(mode!=='board'&&mode!=='numpad') return;
+  dartsInput=mode;
+  try{ localStorage.setItem('dartsInput',mode); }catch(e){}
+  const aktiv=document.querySelector('.screen.active');
+  const neu=aktiv&&{classic:render,flow:render,splitscore:ssRender,phoenix:phoenixRender,cricket:cricRender,shanghai:shanRender,atc:atcRender,b27:b27Render,
+    checkout:coRender,x01:x01UpdateInputUI,elimination:elimRender,chicago:chicRender,killer:killRender,hsGame:hsRender}[aktiv.id];
+  if(neu) neu();
 }
 // ── V18.2: CRICKET NUMPAD — 7 Felder (15-20 + Bull) + S/D/T-Selector ─────────
 // ── V19.23: CRICKET NUMPAD — 3×3-Grid (15-20+Bull+Miss+Undo) + S/D/T compact ──
@@ -8477,48 +8323,22 @@ function npBull(containerId){
 }
 
 // ── INPUT MODE ────────────────────────────────────────────────────────────────
-// inputMode declared early (before first render) — see above
 let x01NpBuffer='';
 let x01NpIndivMult='S';
 let x01NpIndivDarts=[];
 let elimNpBuffer='';
 let elimNpIndivMult='S';
 let elimNpIndivDarts=[];
-// V20.2.3 §13: Board/Numpad-Wahl im Hybrid persistent (dartsX01HybridManual), Default = Numpad (siehe x01GetEffectiveInput)
-let x01HybridManual=(function(){ try{ const v=localStorage.getItem('dartsX01HybridManual'); return (v==='board'||v==='numpad')?v:null; }catch(e){ return null; } })(); // 'board'|'numpad'|null
 // V20.2.3 §13: Aufnahme/Einzeln-Wahl (X01-Numpad) persistent, souverän — wird NIE automatisch überschrieben
 let x01NpUserMode=(function(){ try{ const v=localStorage.getItem('dartsX01NpMode'); return (v==='total'||v==='indiv')?v:'total'; }catch(e){ return 'total'; } })(); // 'total'|'indiv'
 // V20.2.3 §13: Aufnahme/Einzeln-Wahl (Elimination) persistent
 let elimNpUserMode=(function(){ try{ const v=localStorage.getItem('dartsElimNpMode'); return (v==='total'||v==='indiv')?v:'total'; }catch(e){ return 'total'; } })(); // 'total'|'indiv'
 
-function setInputMode(mode){
-  inputMode=mode;
-  localStorage.setItem('inputMode',mode);
-  // Update all setup toggles
-  ['board','numpad','hybrid'].forEach(m=>{
-    const e1=document.getElementById('x01SetupMode'+m.charAt(0).toUpperCase()+m.slice(1));
-    if(e1) e1.classList.toggle('active',m===mode);
-    const e2=document.getElementById('elimSetupMode'+m.charAt(0).toUpperCase()+m.slice(1));
-    if(e2) e2.classList.toggle('active',m===mode);
-  });
-  if(typeof x01UpdateInputUI==='function') x01UpdateInputUI();
-}
 
-function initInputModeUI(){
-  setInputMode(inputMode); // refresh toggle highlights
-}
 
-// Determines what input to show during X01 game
-// V20.2.3 §13: Hybrid bleibt auf zuletzt manuell gewähltem Mode (persistent), Default = Numpad
-// (V18.6-Intention; Numpad ist der Standard-Eingabeweg). User entscheidet über den Hybrid-Switch in der Toolbar.
-function x01GetEffectiveInput(){
-  if(inputMode==='board') return 'board';
-  if(inputMode==='numpad') return 'numpad';
-  return x01HybridManual || 'numpad';
-}
 
 function x01UpdateInputUI(){
-  const eff=x01GetEffectiveInput();
+  const eff=getInput();
   const prevEff = x01State ? x01State._effInput : undefined;
   const boardArea=document.getElementById('x01BoardArea');
   const numpadArea=document.getElementById('x01NumpadArea');
@@ -8538,10 +8358,7 @@ function x01UpdateInputUI(){
   // V20.2.2: nur aktiver Zustand (orange), KEIN Ausgrauen/.dim. Buttons sind immer voll bedienbar.
   const npIndiv = document.getElementById('x01NpIndiv');
   const sub = (npIndiv && npIndiv.style.display!=='none') ? 'indiv' : 'total';
-  const hb=document.getElementById('x01HybridBoard');
-  const hn=document.getElementById('x01HybridNumpad');
-  if(hb) hb.classList.toggle('active',eff==='board');
-  if(hn) hn.classList.toggle('active',eff==='numpad');
+  renderInputToggle('inputToggle-x01');
   const mt=document.getElementById('x01NpModeTotal');
   const mi=document.getElementById('x01NpModeIndiv');
   if(mt) mt.classList.toggle('active', eff==='numpad'&&sub==='total');
@@ -8558,7 +8375,7 @@ function x01UpdateInputUI(){
 // V20.2.1: Aktionszeile-B Dispatcher — Miss/Bull verhalten sich je nach Eingabe-Modus, Layout bleibt stehend.
 function x01ActMiss(){
   if(x01State.gameOver || !isMyOnlineTurn('x01')) return;
-  if(x01GetEffectiveInput()==='board'){ x01BoardMiss(); return; }
+  if(getInput()==='board'){ x01BoardMiss(); return; }
   const npIndiv = document.getElementById('x01NpIndiv');
   if(npIndiv && npIndiv.style.display!=='none') x01IndivMiss();   // Einzelpfeil: ein Miss-Pfeil
   else x01NpQuick(0);                                             // Aufnahme: kompletter 0-Turn
@@ -8566,15 +8383,10 @@ function x01ActMiss(){
 function x01ActBull(){
   if(x01State.gameOver || !isMyOnlineTurn('x01')) return;
   const npIndiv = document.getElementById('x01NpIndiv');
-  if(x01GetEffectiveInput()==='numpad' && npIndiv && npIndiv.style.display!=='none'){ x01IndivBull(); return; }
+  if(getInput()==='numpad' && npIndiv && npIndiv.style.display!=='none'){ x01IndivBull(); return; }
   flashFeedback(false);   // Board/Aufnahme: kein Einzel-Bull hier (Board → Scheibe, Aufnahme → Zahl tippen)
 }
 
-function x01HybridOverride(mode){
-  x01HybridManual=mode;
-  try{ localStorage.setItem('dartsX01HybridManual', mode); }catch(e){} // V20.2.3 §13: Board/Numpad-Wahl persistent
-  x01UpdateInputUI();
-}
 
 // V20.2.3 §13: User-Wahl Aufnahme/Einzeln (X01-Numpad) — persistent + souverän.
 // Ableitung übernimmt x01UpdateInputUI: ≤170 zeigt Pflicht-Einzeln, sonst gilt diese Wahl (auch nach Bust wieder).
@@ -8835,12 +8647,8 @@ const _x01RenderOrig=x01Render;
 x01Render=function(){_x01RenderOrig();x01UpdateInputUI();};
 
 // Elimination Numpad
-function elimGetEffectiveInput(){
-  if(inputMode==='board') return 'board';
-  return 'numpad'; // hybrid not applicable for Elim (no checkout)
-}
 function elimUpdateInputUI(){
-  const eff=elimGetEffectiveInput();
+  const eff=getInput();
   const boardArea=document.getElementById('elimBoardArea');
   const numpadArea=document.getElementById('elimNumpadArea');
   if(boardArea) boardArea.style.display=eff==='board'?'':'none';
@@ -8852,11 +8660,11 @@ function elimUpdateInputUI(){
   }
 }
 // V20.3.1: Leiste — bei „Einzeln" läuft Miss/Bull über die Pfeilliste, sonst wie bisher direkt
-function elimBarIndiv(){ return elimGetEffectiveInput()==='numpad'&&elimNpUserMode==='indiv'; }
+function elimBarIndiv(){ return getInput()==='numpad'&&elimNpUserMode==='indiv'; }
 function elimBarMissHit(){ elimBarIndiv()?elimIndivMiss():elimMiss(); }
 function elimBarBullHit(){ elimBarIndiv()?elimIndivBull():elimBullHit(25,'S',25); }
 function elimBarUpdate(){
-  const b=document.getElementById('elimBarBull'); if(b) b.style.display=(elimGetEffectiveInput()==='board'||elimBarIndiv())?'':'none';
+  const b=document.getElementById('elimBarBull'); if(b) b.style.display=(getInput()==='board'||elimBarIndiv())?'':'none';
   const d=document.getElementById('elimNpDisplay'); if(d) d.style.display=elimNpUserMode==='total'?'':'none';
 }
 function elimNpPress(d){
@@ -8975,7 +8783,7 @@ const _elimRenderOrig=elimRender;
 elimRender=function(){_elimRenderOrig();renderInputToggle('inputToggle-elimination');elimUpdateInputUI();elimBarUpdate();};
 
 // Init on load
-initInputModeUI();
+x01UpdateInputUI();
 
 // ── X01 STRATEGY ENGINE (V16.10) — Konstanten zuerst (V16.10.2: TDZ-Fix) ────
 // Big-Fish-Targets: gute Reststände vor Checkout-Bereich
@@ -9127,13 +8935,13 @@ let hsState = {
   active: false, gameOver: false, suddenDeath: false
 };
 let hsSetupCfg = {rounds:10, boost:false};
-function hsLoadSetup(){ Object.assign(hsSetupCfg, setupLoad('dartsHighscoreSetup', {})); } // V20.2.4: auf Helfer umgezogen
-function hsSaveSetup(){ setupSave('dartsHighscoreSetup', hsSetupCfg); }
+function hsLoadSetup(){ Object.assign(hsSetupCfg, botSetupLoad('highscore')); } // V20.2.4: auf Helfer umgezogen
+function hsSaveSetup(){ botSetupSave('highscore', hsSetupCfg); }
 function hsSetupOpen(){
   hsLoadSetup();
   hsSetRounds(hsSetupCfg.rounds);
   hsSetBoost(hsSetupCfg.boost);
-  show('hsSetup');
+  botSetupOpen('highscore'); show('hsSetup');
 }
 function hsSetRounds(n){
   hsSetupCfg.rounds=n;
@@ -9156,8 +8964,7 @@ function hsSetBoost(b){
 }
 
 function hsStart(){
-  let names=[];
-  for(let i=1;i<=6;i++){let v=document.getElementById('hsName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('highscore'); if(!names) return;
   if(names.length<2){showInfo('Mindestens 2 Spieler!','Setup');return;}
   statsGameStart('highscore'); // V17.0b
   hsState={
@@ -9271,7 +9078,7 @@ function hsMiss(){
   hsRender();
   setTimeout(hsBotCheck,500);
 }
-function hsUndo(){ performUndo(); }
+function hsUndo(){ undoOverBot(()=>hsState); setTimeout(hsBotCheck,500); }
 function hsRender(){
   const roundLbl = hsState.suddenDeath ? 'Sudden Death — Runde ' + (hsState.currentRound - hsState.suddenDeathStartRound + 1) : 'Runde ' + hsState.currentRound + ' / ' + hsState.totalRounds;
   document.getElementById('hsRoundLabel').innerText = roundLbl + (hsState.boost && hsState.currentRound===hsState.totalRounds ? ' (×2 BOOST)' : '');
@@ -9292,7 +9099,7 @@ function hsRender(){
   // HS — V19.0: globales Board
   const _hsNp=document.getElementById('numpad-hs'),_hsBr=document.getElementById('hsBullRow'),_hsMiss=document.getElementById('hsMissBtn');
   renderInputToggle('inputToggle-hs');
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     if(_hsBr)_hsBr.style.display='none';
     if(_hsMiss)_hsMiss.style.display='none';
@@ -9339,8 +9146,8 @@ let killerState = {
   thisTurnHits: [], active: false, gameOver: false
 };
 let killSetupCfg = {lives:5, variant:'klassisch', threshold:'full', steal:false, multiCap:false};
-function killLoadSetup(){ Object.assign(killSetupCfg, setupLoad('dartsKillerSetup', {})); } // V20.2.4: auf Helfer umgezogen
-function killSaveSetup(){ setupSave('dartsKillerSetup', killSetupCfg); }
+function killLoadSetup(){ Object.assign(killSetupCfg, botSetupLoad('killer')); } // V20.2.4: auf Helfer umgezogen
+function killSaveSetup(){ botSetupSave('killer', killSetupCfg); }
 function killerSetupOpen(){
   killLoadSetup();
   document.getElementById('killLivesLabel').innerText=killSetupCfg.lives;
@@ -9348,7 +9155,7 @@ function killerSetupOpen(){
   document.getElementById('killThresholdSelect').value=killSetupCfg.threshold;
   killSetSteal(killSetupCfg.steal);
   killSetMultiCap(killSetupCfg.multiCap);
-  show('killerSetup');
+  botSetupOpen('killer'); show('killerSetup');
 }
 function killSetupChange(field,delta){
   if(field==='lives'){
@@ -9397,8 +9204,7 @@ function killerAssignDoubles(playerCount){
 }
 
 function killerStart(){
-  let names=[];
-  for(let i=1;i<=8;i++){let v=document.getElementById('killName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('killer'); if(!names) return;
   if(names.length<2){showInfo('Mindestens 2 Spieler!','Setup');return;}
   if(names.length>20){showInfo('Maximal 20 Spieler (Doubles-Pool)!','Setup');return;}
   statsGameStart('killer'); // V17.0b
@@ -9525,7 +9331,7 @@ function killMiss(){
   killAdvanceDart();
   killerSendState();
 }
-function killUndo(){ performUndo(); }
+function killUndo(){ undoOverBot(()=>killerState); setTimeout(killBotCheck,500); }
 
 function killRender(){
   document.getElementById('killVariantLabel').innerText=killerState.variant==='blind'?'Blind Killer (Doubles geheim außer eigenem)':'Klassisch (Doubles offen)';
@@ -9552,7 +9358,7 @@ function killRender(){
   const _killPhase=_killMe.isKiller
     ? '🗡️ Killer — fremde Doppel treffen! · Pfeil '+killerState.currentDart+'/3'
     : 'Noch kein Killer — erst '+(_killMe.doubleField.label)+' treffen! · Pfeil '+killerState.currentDart+'/3';
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     if(_killBr)_killBr.style.display='none';
     if(_killNp){_killNp.style.display='';killNpRender();}
@@ -9856,8 +9662,8 @@ let chicSetup = {
   highscoreDistribution:'lowest',// 'all' | 'lowest'
   chicagoDef:'bull3'
 };
-function chicLoadSetup(){ Object.assign(chicSetup, setupLoad('dartsChicagoSetup', {})); } // V20.2.4: auf Helfer umgezogen (Keys/Verhalten unverändert)
-function chicSaveSetup(){ setupSave('dartsChicagoSetup', chicSetup); }
+function chicLoadSetup(){ Object.assign(chicSetup, botSetupLoad('chicago')); } // V20.2.4: auf Helfer umgezogen (Keys/Verhalten unverändert)
+function chicSaveSetup(){ botSetupSave('chicago', chicSetup); }
 function chicagoSetupOpen(){
   chicLoadSetup();
   document.getElementById('chicDeckelLabel').innerText=chicSetup.deckel;
@@ -9867,7 +9673,7 @@ function chicagoSetupOpen(){
   chicSetHsOutMode(chicSetup.highscoreOutMode);
   chicSetHsDistribution(chicSetup.highscoreDistribution);
   document.getElementById('chicChicagoDef').value=chicSetup.chicagoDef;
-  show('chicagoSetup');
+  botSetupOpen('chicago'); show('chicagoSetup');
 }
 function chicSetupChange(field,delta){
   if(field==='deckel'){
@@ -9927,8 +9733,7 @@ function chicSetHsDistribution(d){
 function chicSetChicagoDef(v){ chicSetup.chicagoDef=v; chicSaveSetup(); }
 
 function chicagoStart(){
-  let names=[];
-  for(let i=1;i<=6;i++){let v=document.getElementById('chicName'+i).value.trim();if(v)names.push(v);}
+  const names=setupNamen('chicago'); if(!names) return;
   if(names.length<2){showInfo('Mindestens 2 Spieler!','Setup');return;}
   statsGameStart('phoenixChicago'); // V17.0b
   chicagoState={
@@ -10103,9 +9908,7 @@ function chicMiss(){
   else chicRender();
   chicSendState();
 }
-function chicUndo(){
-  if(!performUndo()) return;
-}
+function chicUndo(){ undoOverBot(()=>chicagoState); setTimeout(chicBotCheck,500); }
 function chicEndTurn(){
   const p=chicagoState.currentPlayer;
   // Chicago-Check: 3 Würfe gegen ChicagoDef
@@ -10222,7 +10025,7 @@ function chicRender(){
   const _chicNp=document.getElementById('numpad-chicago'),_chicBr=document.getElementById('chicBullRow'),_chicMiss=document.getElementById('chicMissBtn');
   renderInputToggle('inputToggle-chicago');
   const _chicPName=chicagoState.players[chicagoState.currentPlayer].name;
-  if(inputMode==='numpad'){
+  if(getInput()==='numpad'){
     releaseBoard();
     if(_chicBr)_chicBr.style.display='none';
     if(_chicNp){_chicNp.style.display='';chicNpRender();}
@@ -10471,27 +10274,16 @@ function homeSettings() {
 // ── Ende V19.4 Hauptmenü ───────────────────────────────────────────────────
 
 // ── V19.5 Spieler-Setup ───────────────────────────────────────────────────
-function setOpponent(type, btn) {
+let x01Gegner='none';   // 'none' | 'bot' | '2'…'8' (Spieler insgesamt)
+function setOpponent(type) {
+  x01Gegner=String(type);
   document.querySelectorAll('#opponentSelect button').forEach(b => {
-    b.classList.toggle('is-active', b === btn);
+    b.classList.toggle('is-active', b.getAttribute('onclick').includes("'"+type+"'"));
   });
-
-  const botEl   = document.getElementById('botSettings');
   const extraEl = document.getElementById('extraPlayers');
-
-  // Reset
-  if(botEl)   botEl.classList.remove('is-open');
   if(extraEl) { extraEl.classList.remove('is-open'); extraEl.innerHTML = ''; }
 
-  // Reset bot state
-  x01BotEnabled = false;
-  const botTgl = document.getElementById('botToggle');
-  if(botTgl){ botTgl.innerText='🤖 Bot: AUS'; botTgl.classList.remove('active'); }
-  const dc = document.getElementById('botDiffCard');
-  if(dc) dc.style.display = 'none';
-
   if (type === 'bot') {
-    if(botEl) botEl.classList.add('is-open');
     if(typeof x01State !== 'undefined') x01State.playerCount = 2;
   } else if (type === 'none') {
     if(typeof x01State !== 'undefined') x01State.playerCount = 1;
@@ -10507,6 +10299,7 @@ function setOpponent(type, btn) {
       extraEl.innerHTML = html;
     }
   }
+  botSetzen('x01',type==='bot');
 }
 
 function x01GetPlayerNames() {
@@ -10514,12 +10307,7 @@ function x01GetPlayerNames() {
   const p1 = p1el ? p1el.textContent.trim() : 'Spieler 1';
   const names = [p1 || 'Spieler 1'];
 
-  // Bot-Modus: 2 Spieler, zweiter ist Bot
-  const botEl = document.getElementById('botSettings');
-  if(botEl && botEl.classList.contains('is-open')) {
-    names.push('Bot');
-    return names;
-  }
+  if(x01Gegner==='bot') return names.concat('Bot');
 
   // Mehrspieler: Extra-Inputs einsammeln
   let i = 2;
@@ -10967,13 +10755,6 @@ function kToggleMode(m){
   const pool=kSetup.pools[kSetup.inputKind], i=pool.indexOf(m);
   if(kSetup.modeOrder==='fixed') pool.splice(0,pool.length,m);
   else if(i>=0) pool.splice(i,1); else pool.push(m);
-  if(m==='splitscore'&&pool.includes(m)&&kSetup.bot&&kSetup.inputKind==='app'){ pool.splice(pool.indexOf(m),1); toastWarn('Der Bot kann kein Splitscore'); }
-  kSetupRender();
-}
-function kSetBot(b){
-  kSetup.bot=b;
-  const pool=kSetup.pools.app, i=pool.indexOf('splitscore');
-  if(b&&i>=0){ pool.splice(i,1); toastWarn('Splitscore entfernt: Der Bot kann es nicht'); }
   kSetupRender();
 }
 function kBtns(opts,cur,fn,cls){
@@ -11013,9 +10794,9 @@ function kSetupRender(){
       pl+='<input class="input-name" type="text" maxlength="12" id="kName'+i+'" placeholder="Spieler '+(i+1)+'" value="'+escapeHtml(bot?'Bot':c.names[i])+'"'+(bot?' disabled':'')+' oninput="kSetup.names['+i+']=this.value">';
     }
     if(app&&!liste){
-      pl+='<div class="k-lbl">Bot spielt mit</div>'+kBtns([[0,'Nein'],[1,'Ja']],c.bot?1:0,v=>'kSetBot('+!!v+')');
+      pl+='<div class="k-lbl">Bot spielt mit</div>'+kBtns([[0,'Nein'],[1,'Ja']],c.bot?1:0,v=>"kSet('bot',"+!!v+')');
       if(c.bot) pl+='<div class="k-lbl">Bot-Stärke</div><select class="k-select" onchange="kSetup.botLevel=this.value">'
-        +[...document.querySelectorAll('#botDiffCard [id^="botDiffLv"]')].map(b=>{ const lv=b.id.slice(7).toLowerCase(); return '<option value="'+lv+'"'+(lv===c.botLevel?' selected':'')+'>'+b.textContent.trim()+'</option>'; }).join('')+'</select>';
+        +botStufenOptionen(c.botLevel)+'</select>';
     }
     h+=card(liste?'Teilnehmer':'Spieler',pl);
     if(liste) h+=card('Spieler pro Gruppe',kBtns([2,3,4,5,6].map(n=>[n,n]),c.groupSize,set('groupSize'))+'<div class="k-note" id="kGruppenInfo"></div>')
@@ -11221,7 +11002,7 @@ function atcStartFromKratzer(names,cfg){
   atcState={names,progress:z(),turn:0,dartCount:0,variant:cfg.variant,includeBull:cfg.includeBull,active:true,gameOver:false,matchDarts:z(),finishOrder:[],matchId:genMatchId()};
   atcBotThinking=false; matchInit(); show('atc'); atcRender();
 }
-function ssStartFromKratzer(names){ ssState=ssNewState(names); matchInit(); show('splitscore'); ssRender(); }
+function ssStartFromKratzer(names){ ssState=ssNewState(names); ssBotThinking=false; matchInit(); show('splitscore'); ssRender(); }
 
 // Aufruf aus matchLegWon: X01, Elimination, Shanghai, Around the Clock
 function kratzerLegWon(w,gameCtx){
@@ -11911,7 +11692,7 @@ function hsTurnierEnde(winner){
 }
 // Splitscore: echtes 1 gegen 1, Runde für Runde abwechselnd
 function ssStartFromTournament(names,cfg,s){ matchInit(); ssTurnierLeg(names,s); }
-function ssTurnierLeg(names,s){ clearUndoStack(); ssState=ssNewState(names); ssState.turn=ssState.starter=s; show('splitscore'); ssRender(); }
+function ssTurnierLeg(names,s){ clearUndoStack(); ssState=ssNewState(names); ssBotThinking=false; ssState.turn=ssState.starter=s; show('splitscore'); ssRender(); }
 // Phoenix Split hat nur einen Spielstand auf dem Screen → nacheinander, je Leg beide Durchgänge
 let _tDualRunState=null;
 function psStartFromTournament(names,cfg,s){
@@ -12052,7 +11833,7 @@ function x01TeamLaden(){
 }
 function x01SetupTeamMode(checked){
   document.getElementById('x01TeamSetup').style.display=checked?'':'none';
-  document.getElementById('x01SoloSetup').style.display=document.getElementById('botSettings').style.display=checked?'none':'';
+  document.getElementById('x01SoloSetup').style.display=document.getElementById('botKarte-x01').style.display=checked?'none':'';
   document.getElementById('x01AnwP1').textContent=checked?'Team 1':'P1'; document.getElementById('x01AnwP2').textContent=checked?'Team 2':'P2';
   if(checked) x01TeamRender();
 }
