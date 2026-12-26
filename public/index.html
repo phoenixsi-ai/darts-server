@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Phoenix Darts V20.3.7</title>
+<title>Phoenix Darts V20.3.8</title>
 <!-- V20.3.3 (#071): installierbare App. Begleitdateien liegen daneben (manifest.webmanifest, sw.js, icons/) -->
 <link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
 <script>if(location.protocol==='file:') document.getElementById('pwaManifest').remove();</script>
@@ -2654,16 +2654,17 @@ function show(id){
   document.getElementById('app-wrapper').classList.toggle('is-leitung',document.getElementById(id).classList.contains('k-leitung'));   // V20.3.4
   // V19.0: Board beim Screen-Wechsel ausblenden — Modus-Renderer bindet es neu
   releaseBoard();
+  const navVorher=(document.querySelector('.bottom-nav button.active')||{}).id;
   document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
-  const map={
-    'start':'nav-home','classic':'nav-training','flow':'nav-training',
-    'phoenix':'nav-training','splitscore':'nav-training',
+  const map={   // V20.3.8 (#083): Spielmodi → Home, Trainingsmodi → Training, Ergebnis behält die Markierung des Spiels
+    'start':'nav-home','classic':'nav-training','flow':'nav-training','b27':'nav-training','checkout':'nav-training',
+    'phoenix':'nav-home','splitscore':'nav-home','result':navVorher,
+    'hsGame':'nav-home','hsSetup':'nav-home','killer':'nav-home','killerSetup':'nav-home','chicago':'nav-home','chicagoSetup':'nav-home',
     'stats':'nav-stats','profil':'nav-profil',
     'x01':'nav-home','x01Setup':'nav-home',
     'cricket':'nav-home','cricketSetup':'nav-home','phoenixSetup':'nav-home','splitscoreSetup':'nav-home','elimination':'nav-home','eliminationSetup':'nav-home',
     'shanghai':'nav-home','shanghaiSetup':'nav-home','tournamentSetup':'nav-home','tournamentScreen':'nav-home','kratzerSetup':'nav-home','kratzerScreen':'nav-home','kratzerLeitung':'nav-home',
-    'atc':'nav-home','atcSetup':'nav-home',
-    'b27':'nav-home','checkout':'nav-home'
+    'atc':'nav-home','atcSetup':'nav-home'
   };
   if(map[id]) document.getElementById(map[id]).classList.add('active');
   document.getElementById('bottomNav').style.display=(id==='start')?'none':'flex';
@@ -6634,23 +6635,23 @@ function isBot(name){return name&&name.toLowerCase().trim()==='bot';}
 
 // ── BOT-KARTE (V20.3.7, #074) ─────────────────────────────────────────────────
 // Ein Bauteil für das Setup aller 10 Spielmodi: Schalter, 22 Stufen, Varianz. Container im Setup: <div id="botKarte-<modus>">.
-// Der Bot sitzt auf dem letzten Platz, dessen Namensfeld ist dann gesperrt. An/aus und Stärke stehen im Setup-Schlüssel des Modus (§13).
+// Der Bot sitzt direkt nach den Menschen, sein Namensfeld ist dann gesperrt. An/aus und Stärke stehen im Setup-Schlüssel des Modus (§13).
 const BOT_STUFEN=[['Couch-Profi','27'],['Gelegenheitstäter','33'],['Kneipenhocker','37'],['Hobbyist','43'],['Vereinsmitglied','47'],['Stammtisch','53'],['Hobby-Held','57'],['Vereinsspieler','63'],
   ['Stammtischkönig','67'],['Liga-Kämpfer','72'],['Amateurgoat','79'],['Bundesliga','85'],['Fast Profi','88'],['Pro','92'],['Stabil Pro','97'],['Weltklasse','101'],['Elite','107'],
   ['Semi-Legende (MVG)','111'],['Legende (Gary)','117'],['Phil','121'],['Peter','123,53'],['GOAT','127,11']].map(([name,avg],i)=>({lv:'lv'+(i+1),name,avg}));
 const BOT_VARIANZ_TEXT={eng:'Gering (±5) — wenig Schwankung',normal:'Mittel (±10) — mittlere Schwankung',breit:'Hoch (±15) — starke Schwankung',sehr_breit:'Sehr hoch (±20) — sehr starke Schwankung'};
-// key: Setup-Schlüssel · feld: id-Anfang der Namensfelder · platz: letzter Platz
+// key: Setup-Schlüssel · feld: id-Anfang der Namensfelder · platz: fester letzter Platz · max: Zahl der Felder, der Bot rückt nach (V20.3.8)
 const BOT_MODI={
   x01:{key:'dartsX01Setup',feld:'x01ExtraName',platz:()=>x01Gegner==='none'?1:x01Gegner==='bot'?2:+x01Gegner},
   cricket:{key:'dartsCricketSetup',feld:'cricName',platz:()=>2},
   phoenix:{key:'dartsPxSplitSetup'},
   splitscore:{key:'dartsSplitscoreSetup',feld:'ssName',platz:()=>ssSetupCount},
-  elimination:{key:'dartsElimSetup',feld:'elimName',platz:()=>6},
-  shanghai:{key:'dartsShanghaiSetup',feld:'shanName',platz:()=>6},
-  atc:{key:'dartsAtcSetup',feld:'atcName',platz:()=>4},
-  highscore:{key:'dartsHighscoreSetup',feld:'hsName',platz:()=>6},
-  killer:{key:'dartsKillerSetup',feld:'killName',platz:()=>8},
-  chicago:{key:'dartsChicagoSetup',feld:'chicName',platz:()=>6}
+  elimination:{key:'dartsElimSetup',feld:'elimName',max:6},
+  shanghai:{key:'dartsShanghaiSetup',feld:'shanName',max:6},
+  atc:{key:'dartsAtcSetup',feld:'atcName',max:4},
+  highscore:{key:'dartsHighscoreSetup',feld:'hsName',max:6},
+  killer:{key:'dartsKillerSetup',feld:'killName',max:8},
+  chicago:{key:'dartsChicagoSetup',feld:'chicName',max:6}
 };
 const _botWahl={};    // Modus → {an, lv, offen}
 function botWahl(m){
@@ -6689,6 +6690,7 @@ function renderBotCard(m){
 // letzter Platz = Bot: Feld sperren, ein eingetippter Name kommt beim Ausschalten zurück
 function botFelder(m){
   const c=BOT_MODI[m]; if(!c.feld) return;
+  if(c.max){ botNachruecken(m); return; }
   for(let i=1;i<=8;i++){
     const e=document.getElementById(c.feld+i); if(!e) continue;
     const soll=botAn(m)&&i===c.platz();
@@ -6696,10 +6698,28 @@ function botFelder(m){
     else if(!soll&&e.disabled){ e.value=e.dataset.name||''; e.disabled=false; }
   }
 }
+// V20.3.8 (#083): Menschen rücken auf, der Bot sitzt auf dem nächsten Platz dahinter, frühestens auf Platz 2.
+// Sind alle Felder belegt, macht der letzte Name Platz und kommt zurück, sobald wieder ein Feld frei ist.
+function botNachruecken(m){
+  const c=BOT_MODI[m], f=Array.from({length:c.max},(_,i)=>document.getElementById(c.feld+(i+1))), alt=f.find(e=>e.disabled);
+  const an=botAn(m), warte=alt&&alt.dataset.name||'';
+  if(alt){ alt.value=an?'':warte; alt.disabled=false; delete alt.dataset.name; }
+  if(!an) return;
+  const n=f.map(e=>e.value.trim()).filter(Boolean); if(warte) n.push(warte);
+  const rest=n.splice(c.max-1)[0], platz=Math.max(1,n.length);
+  f.forEach((e,i)=>{ e.value=n[i]||''; });
+  const b=f[platz]; b.value='Bot'; b.disabled=true; if(rest) b.dataset.name=rest;
+  const zu=b.closest('.expandable-content:not(.is-open)');   // Bot nie in „Weitere Spieler“ verstecken
+  if(zu) toggleExpand(zu.previousElementSibling,zu.id);
+}
+document.addEventListener('change',e=>{
+  const m=e.target.matches('.input-name')&&Object.keys(BOT_MODI).find(k=>BOT_MODI[k].max&&e.target.id.replace(/\d+$/,'')===BOT_MODI[k].feld);
+  if(m&&botAn(m)) botNachruecken(m);
+});
 // Namen für den Spielstart, der Bot zuletzt. leer: leere Felder werden „Spieler N“. null = Start abgebrochen (Hinweis kam schon)
 function setupNamen(m,leer){
-  const c=BOT_MODI[m], an=botAn(m), n=c.platz(), names=[];
-  for(let i=1;i<=(an?n-1:n);i++){ const v=document.getElementById(c.feld+i).value.trim()||(leer?'Spieler '+i:''); if(v) names.push(v); }
+  const c=BOT_MODI[m], an=botAn(m), n=c.max||c.platz(), names=[];
+  for(let i=1;i<=n;i++){ const e=document.getElementById(c.feld+i); if(an&&e.disabled) continue; const v=e.value.trim()||(leer?'Spieler '+i:''); if(v) names.push(v); }
   if(!botNameFrei(names)) return null;
   if(an){ const me=getActiveProfile(); if(!names.length) names.push(me&&me.name&&!isBot(me.name)?me.name:'Spieler 1'); names.push('Bot'); setBotDiff(botWahl(m).lv); }
   return names;
@@ -10596,17 +10616,21 @@ async function kUndo(){
 }
 
 // ── Gruppen-Phase (V20.3.4, #069) ────────────────────────────────────────────
-// Größen ausgeglichen, nie eine Einer-Gruppe (bei Zweier-Gruppen und ungerader Zahl wird eine Gruppe zu dritt).
-function kGroupSizes(n,max){
-  let g=Math.ceil(n/max); while(g>1&&Math.floor(n/g)<2) g--;
-  return Array.from({length:g},(_,i)=>Math.floor(n/g)+(i<n%g?1:0));
+// V20.3.8 (#083): Gruppenzahl aus Teilnehmern und Automaten. Höchstens 6 pro Gruppe, freie Automaten werden
+// mitbenutzt, solange jede Gruppe mindestens 3 Spieler hat. Größen ausgeglichen, nie eine Einer-Gruppe.
+const K_MAX_GROUP=6;
+function kGroupSizes(n,automaten){
+  return kAusgeglichen(n,n<=K_MAX_GROUP?1:Math.max(Math.ceil(n/K_MAX_GROUP),Math.min(automaten,Math.floor(n/3))));
 }
+function kAusgeglichen(n,g){ while(g>1&&Math.floor(n/g)<2) g--; return tGroupSizes(n,g); }
+// Ein Abend aus V20.3.4 bis V20.3.7 (ohne autoGruppen) läuft mit seiner eingestellten Gruppengröße zu Ende.
+function kSessionGroups(s,n){ return s.autoGruppen?kGroupSizes(n,s.automaten):kAusgeglichen(n,Math.ceil(n/s.groupSize)); }
 function kDraw(){
   const s=kSession; if(!s||s.state!=='active'||s.phase!=='gruppen'||kOpenRound(s)) return;
   const ids=kAlive(s).map(p=>p.id), m=s.modePool[s.next.modeIdx];
   for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
   let at=0;
-  const groups=kGroupSizes(ids.length,s.groupSize).map((k,i)=>{ const playerIds=ids.slice(at,at+=k);
+  const groups=kSessionGroups(s,ids.length).map((k,i)=>{ const playerIds=ids.slice(at,at+=k);
     return {idx:i,automat:i%s.automaten,welle:Math.floor(i/s.automaten),playerIds,starterId:playerIds[0],status:'wartet',loserIds:[],ranking:[],playedInApp:false}; });
   s.rounds.push({round:s.rounds.length+1,modus:m?m.modus:null,modeIdx:s.next.modeIdx,groups,closed:false,fresh:true});
   s.next.fresh=false; kTab='runde'; kLeave=false; kRecalc(s); kSave(); kRender();
@@ -10668,7 +10692,7 @@ function kLeitungRender(){
   else if(last&&!fin){
     const raus=s.players.filter(p=>p.out&&!p.left&&p.outRound===last.round).map(p=>escapeHtml(p.name));
     h='<div class="k-hist">Runde '+last.round+' ist ausgewertet.<br>'+(raus.length?'Raus: <b>'+raus.join(', ')+'</b>':'Niemand ist raus.')+'</div>';
-  } else if(!fin) h='<div class="k-hist">'+alive+' Teilnehmer, '+kGroupsText(alive,s.groupSize)+'.</div>';
+  } else if(!fin) h='<div class="k-hist">'+alive+' Teilnehmer, '+kGroupsText(kSessionGroups(s,alive))+'.</div>';
   $('kLAutos').innerHTML=h;
   // Tafel
   $('kLTafel').lastElementChild.innerHTML=(kLeave?'<div class="k-hint" style="grid-column:1/-1">Wer geht? Namen antippen.</div>':'')+kSorted(s).map(p=>{ const can=kLeave&&!p.out;
@@ -10697,7 +10721,7 @@ function kGroupHtml(s,r,g,nm){
   }
   return h+'</div>';
 }
-function kGroupsText(n,max){ const g=kGroupSizes(n,max); return g.length===1?'eine Gruppe':g.length+' Gruppen ('+[...new Set(g)].map(k=>g.filter(x=>x===k).length+'× '+k).join(', ')+')'; }
+function kGroupsText(g){ return g.length===1?'eine Gruppe':g.length+' Gruppen ('+[...new Set(g)].map(k=>g.filter(x=>x===k).length+'× '+k).join(', ')+')'; }
 function kAushangHtml(){
   const s=kSession; if(!s) return null;
   const r=kOpenRound(s), nm=id=>escapeHtml(kPlayer(s,id).name);
@@ -10739,7 +10763,7 @@ function kratzerSetupOpen(){
   const me=getActiveProfile();
   kSetup={
     inputKind:null, loserRule:null,             // bewusst ohne Vorauswahl
-    count:s.count||3, liste:'', groupSize:s.groupSize||6, automaten:s.automaten||1, lives:s.lives||3, modeOrder:s.modeOrder||'fixed',
+    count:s.count||3, liste:'', automaten:s.automaten||1, lives:s.lives||3, modeOrder:s.modeOrder||'fixed',
     pools:{app:((s.pools||{}).app||[]).slice(),tafel:((s.pools||{}).tafel||[]).slice()},
     configs:Object.assign({},s.configs), sonstiges:s.sonstiges||'',
     tieRule:s.tieRule||'stechen', starterRule:s.starterRule||'rotate',
@@ -10775,7 +10799,8 @@ function kListeNote(){
   const n=kListeNames(), c=kSetup, el=document.getElementById('kListeInfo'); if(!el) return;
   el.textContent=leitListeInfo(n);
   document.getElementById('kAutoInfo').textContent='Empfohlen: 1 Automat je 12 Teilnehmer'+(n.length>1?' → hier '+Math.ceil(n.length/12):'');
-  document.getElementById('kGruppenInfo').textContent='3–4 = flüssiger Wurfrhythmus, 6 = Maximum'+(n.length>1?'. Runde 1: '+kGroupsText(n.length,c.groupSize):'');
+  const g=kGroupSizes(n.length,c.automaten), a=Math.min(c.automaten,g.length);
+  document.getElementById('kGruppenInfo').textContent=n.length>1?'Runde 1: '+kGroupsText(g)+' an '+a+(a===1?' Automat':' Automaten')+' · höchstens '+K_MAX_GROUP+' pro Gruppe':'Die Gruppen teilt die App selbst auf, höchstens '+K_MAX_GROUP+' pro Gruppe.';
 }
 function kListeLaden(){ const l=setupLoad(LEIT_LISTE_KEY,{}).namen; if(Array.isArray(l)){ kSetup.liste=l.join('\n'); kSetupRender(); } }
 function kNeedsLoserRule(){ return kSetup.inputKind==='app'&&kSetup.pools.app.some(m=>m==='x01'||m==='atc'); }
@@ -10799,8 +10824,7 @@ function kSetupRender(){
         +botStufenOptionen(c.botLevel)+'</select>';
     }
     h+=card(liste?'Teilnehmer':'Spieler',pl);
-    if(liste) h+=card('Spieler pro Gruppe',kBtns([2,3,4,5,6].map(n=>[n,n]),c.groupSize,set('groupSize'))+'<div class="k-note" id="kGruppenInfo"></div>')
-      +card('Automaten',step('automaten',c.automaten,1,16)+'<div class="k-note" id="kAutoInfo"></div>');
+    if(liste) h+=card('Automaten',step('automaten',c.automaten,1,16)+'<div class="k-note" id="kGruppenInfo"></div><div class="k-note" id="kAutoInfo"></div>');
     h+=card('Leben',leitStep('kLives',c.lives,"kSet('lives',Math.max(1,kSetup.lives-1))","kSet('lives',Math.min(10,kSetup.lives+1))"));
     h+=card('Welche Spiele?',kBtns([['fixed','Fest'],['rotate','Im Wechsel'],['random','Ausgelost']],c.modeOrder,set('modeOrder'))
       +'<div class="k-opts k-modes">'+K_MODES[c.inputKind].map(([m,l])=>{ const i=pool.indexOf(m);
@@ -10838,11 +10862,11 @@ function kratzerStart(){
     players.push({id:'K'+i,name,isBot:isBotP,kratzer:0,out:false,outRound:null,place:null});
   }
   if(liste) setupSave(LEIT_LISTE_KEY,{namen:ln});
-  setupSave(K_SETUP_KEY,{count:c.count,groupSize:c.groupSize,automaten:c.automaten,lives:c.lives,modeOrder:c.modeOrder,pools:c.pools,configs:c.configs,sonstiges:c.sonstiges,tieRule:c.tieRule,starterRule:c.starterRule,bot:c.bot,botLevel:c.botLevel});
+  setupSave(K_SETUP_KEY,{count:c.count,automaten:c.automaten,lives:c.lives,modeOrder:c.modeOrder,pools:c.pools,configs:c.configs,sonstiges:c.sonstiges,tieRule:c.tieRule,starterRule:c.starterRule,bot:c.bot,botLevel:c.botLevel});
   kSession={schemaVersion:2,id:genMatchId(),createdAt:new Date().toISOString(),state:'active',inputKind:c.inputKind,lives:c.lives,players,
     modePool:pool.map(m=>({modus:m,config:m==='sonstiges'?{name:c.sonstiges.trim()}:K_OPTIONS[m]?JSON.parse(JSON.stringify(kCfg(m))):{}})),
     modeOrder:c.modeOrder,loserRule:app?(c.loserRule||'restwertung'):null,tieRule:c.tieRule,starterRule:c.starterRule,botLevel:c.botLevel,
-    round:0,automaten:liste?c.automaten:1,groupSize:liste?c.groupSize:6,phase:'final',rounds:[],leaves:[],history:[],next:null,pending:null,aborted:false};
+    round:0,automaten:liste?c.automaten:1,groupSize:K_MAX_GROUP,autoGruppen:true,phase:'final',rounds:[],leaves:[],history:[],next:null,pending:null,aborted:false};
   kTab='runde'; kLeave=false; kRecalc(kSession); kPlanNext(kSession); kSave(); kratzerTafelOpen();
 }
 

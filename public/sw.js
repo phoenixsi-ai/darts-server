@@ -1,6 +1,6 @@
 // Service Worker Phoenix Darts (#071): Sofortstart + offline.
 // VERSION bei jedem Release mit der App-Version hochzählen (Richtlinie §10).
-const VERSION='20.3.7', CACHE='darts-'+VERSION, APP='/';
+const VERSION='20.3.8', CACHE='darts-'+VERSION, APP='/';
 const FILES=['/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png','/icons/icon-maskable-512.png','/icons/apple-touch-icon-180.png','/icons/favicon-32.png'];
 
 const version=html=>(html.match(/<title>Phoenix Darts (V[\d.]+)<\/title>/)||[])[1];
